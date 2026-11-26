@@ -1,0 +1,88 @@
+# LadderGP
+
+LadderGP is a research prototype for amplifier-aware genetic programming of
+compact numerical approximations. An individual is a core DAG, an amplifier
+DAG, and a maximum repetition count. The evaluator fits constants and scores
+the resulting accuracy-versus-operation-count ray.
+
+The implementation is split into small modules by responsibility and can be
+used as an installable Python project. It is experimental software: it does **not** provide interval
+certification, an exhaustive float32 ULP proof, or a hardware throughput
+benchmark. Sampled maxima must not be described as proven error bounds.
+
+## Install
+
+Use Python 3.9 or newer.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[all]"
+```
+
+The base install includes NumPy and SciPy. The `all` extra adds mpmath for the
+fixed-structure exponential refit and Matplotlib for plots. From a source
+checkout, use `python -m laddergp ...`.
+
+## Commands
+
+```powershell
+python -m laddergp tests
+python -m laddergp table1 --kmax 5
+python -m laddergp table2
+python -m laddergp search --target exp2 --budget 7200 --seeds 10
+python -m laddergp plot --budget 40 --outdir figs
+python -m laddergp pareto --budget 40 --outdir figs
+```
+
+After installation, `laddergp ...` is available as a console command too.
+
+The built-in `tests` command is a small smoke-check routine in the script, not
+a comprehensive test suite. Search output reports each seed separately and
+the median and IQR of the discrete hypervolume. `--budget` is wall-clock seconds
+per seed. Use the same target, budget, hardware, and command options when
+comparing runs.
+
+## Metric protocol
+
+- `exp2` uses maximum relative error; `cos` uses maximum absolute error. Do not
+  pool these errors into a single cross-function score.
+- The search fits on Chebyshev nodes; for `exp2`, logarithmic points toward
+  zero are added. Candidate error is then a sampled maximum on a uniform grid
+  plus logarithmic stress points. The mathematical target remains `(0, 1]`;
+  a finite grid is not a certificate over that interval.
+- Float32 ULP error is measured on the sampled evaluation inputs after casting
+  inputs and coefficients to float32. Candidates are fit in float64, and the
+  grid does not enumerate every float32 input. Treat this as a diagnostic,
+  not as the paper's hardware-aware optimization or an all-input guarantee.
+- Search hypervolume is a discrete sum over integer operation budgets 1 to 12,
+  with accuracy reference `a = -log10(error) = 0`. Keep the range and reference
+  fixed across comparisons.
+- Table 1 compares sampled refit estimates with published proof bounds. These
+  values have different evidence status and are not a like-for-like comparison.
+- Table 2 reports sampled float64 absolute errors on a uniform grid. No
+  interval bounds are calculated by this implementation.
+
+Full details and caveats are in [DATA_AND_METRICS.md](DATA_AND_METRICS.md).
+The module responsibilities and dependency flow are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Repository map
+
+- `laddergp/dag.py`: straight-line program representation and mutation operators.
+- `laddergp/targets.py`: target functions and evaluation grids.
+- `laddergp/fitting.py`: LM/Lawson fitting, pull-back and numerical metrics.
+- `laddergp/fingerprints.py`: prime-field family fingerprints.
+- `laddergp/search.py`: ray evaluation, archive and outer search.
+- `laddergp/benchmarks.py`: Table 1 and Table 2 reproductions.
+- `laddergp/plots.py`: plot generation and Pareto summaries.
+- `laddergp/cli.py`: command-line orchestration.
+- `laddergp/selftest.py`: built-in smoke checks.
+- `DATA_AND_METRICS.md`: metric definitions, data provenance notes and limits.
+- `CONTRIBUTING.md`: reproducibility requirements for future changes.
+
+## License
+
+No license was specified for the supplied source. This repository therefore
+does not grant permission for redistribution or reuse beyond rights you already
+hold. Add a license after choosing the intended terms.
