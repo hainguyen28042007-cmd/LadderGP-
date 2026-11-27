@@ -10,6 +10,17 @@ def forward(core, amp, theta, betas, x):
         y = amp.eval(y, b)
     return y
 
+def forward_checked(core, amp, theta, betas, x, limit=1e300):
+    """Forward evaluation that rejects overflow at any Core or Amp node."""
+    y = core.eval_checked(x, theta, limit)
+    if y is None:
+        return None
+    for b in betas:
+        y = amp.eval_checked(y, b, limit)
+        if y is None:
+            return None
+    return y
+
 def pullback(amp, betas, g, iters=60, x=None, rtol=1e-14, atol=1e-15):
     """Invert each rung by continuation and damped Newton; reject bad inverses.
 
@@ -117,14 +128,16 @@ def lm_fit(core, amp, k, x, g, kind, theta0, betas0, free, weights, iters, fit_b
     return th, bs
 
 def max_err(core, amp, th, bs, x, g, kind):
-    f = forward(core, amp, th, bs, x)
+    f = forward_checked(core, amp, th, bs, x)
+    if f is None:
+        return float("inf")
     denom = np.maximum(np.abs(g), np.finfo(float).tiny) if kind == "rel" else 1.0
     e = np.abs(f - g) / denom
     e = np.where(np.isfinite(e), e, np.inf)
     return float(np.max(e))
 
 def fitness_score(core, amp, err, theta, betas, *, square_weight=1e6,
-                  constant_weight=0.02, lo=1e-2, hi=10.0):
+                  constant_weight=0.02, hi=100.0):
     """Selection score; ``err`` remains the reported numerical error.
 
     The square term strongly discourages live self-products in the core,
@@ -137,8 +150,7 @@ def fitness_score(core, amp, err, theta, betas, *, square_weight=1e6,
     vals = np.concatenate([np.asarray(theta, float).ravel(),
                            np.asarray(betas, float).ravel()])
     av = np.maximum(np.abs(vals), np.finfo(float).tiny)
-    outside = np.maximum(0.0, np.log(lo / av)) ** 2
-    outside += np.maximum(0.0, np.log(av / hi)) ** 2
+    outside = np.maximum(0.0, np.log(av / hi)) ** 2
     regularizer = float(np.sum(outside))
     return float(err * (1.0 + square_weight * squares +
                         constant_weight * regularizer))
@@ -154,61 +166,16 @@ def max_ulp_error(core, amp, th, bs, x, tg):
         f32 = np.asarray(forward(core, amp, th32, bs32, x32), dtype=np.float32)
     oracle64 = np.asarray(tg.g(np.asarray(x, dtype=np.float64)), dtype=np.float64)
     oracle32 = oracle64.astype(np.float32)
+    # Minimum positive float32 subnormal; retained only for diagnostic ULP
+    # reporting, never used by the float64 fitness optimizer.
     spacing = np.maximum(np.abs(np.spacing(oracle32)).astype(np.float64),
-                         float(np.nextafter(np.float32(0), np.float32(1))))
+                         float(2.0 ** -149))
     ulps = np.abs(f32.astype(np.float64) - oracle64) / spacing
     ulps = np.where(np.isfinite(ulps), ulps, np.inf)
     return float(np.max(ulps))
 
-def polish_float32_ulp(core, amp, theta, betas, x, tg, *, max_passes=2,
-                       rel_guard=1e-5):
-    """Locally polish float32 coefficients using adjacent representable values.
-
-    Gradients are not useful through a float32 cast, so this performs a small
-    coordinate search over ``nextafter(c, +/-inf)``.  The returned values are
-    float64 containers holding exactly the selected float32 numbers.
-    """
-    if tg.kind != "rel":
-        return np.asarray(theta, float), np.asarray(betas, float)
-    x32 = np.asarray(x, dtype=np.float32)
-    g = tg.g(np.asarray(x, dtype=np.float64))
-    th = np.asarray(theta, dtype=np.float32).copy()
-    bs = np.asarray(betas, dtype=np.float32).copy()
-    th64, bs64 = th.astype(float), bs.astype(float)
-    best_ulp = max_ulp_error(core, amp, th, bs, x32, tg)
-    best_rel = max_err(core, amp, th64, bs64, x, g, tg.kind)
-
-    def try_candidate(which, index, direction):
-        nonlocal th, bs, th64, bs64, best_ulp, best_rel
-        qth, qbs = th.copy(), bs.copy()
-        target = qth if which == "theta" else qbs
-        target.flat[index] = np.nextafter(target.flat[index], direction)
-        if not np.isfinite(target.flat[index]):
-            return False
-        qth64, qbs64 = qth.astype(float), qbs.astype(float)
-        rel = max_err(core, amp, qth64, qbs64, x, g, tg.kind)
-        if not np.isfinite(rel) or rel > rel_guard:
-            return False
-        ulp = max_ulp_error(core, amp, qth, qbs, x32, tg)
-        if ulp < best_ulp or (ulp == best_ulp and rel < best_rel):
-            th, bs, th64, bs64 = qth, qbs, qth64, qbs64
-            best_ulp, best_rel = ulp, rel
-            return True
-        return False
-
-    for _ in range(max_passes):
-        changed = False
-        for which, values in (("theta", th), ("betas", bs)):
-            for i in range(values.size):
-                changed |= try_candidate(which, i, np.float32(np.inf))
-                changed |= try_candidate(which, i, np.float32(-np.inf))
-        if not changed:
-            break
-    return th.astype(float), bs.astype(float)
-
 def fit_minimax(core, amp, k, tg, theta0, betas0, free, n_nodes=400, iters=40, lawson=6,
-                fit_betas=True, ulp_polish=False, ulp_max_passes=2,
-                ulp_rel_guard=1e-5):
+                fit_betas=True):
     """LM + Lawson reweighting; returns (theta, betas, train_err)."""
     x = tg.nodes(n_nodes); g = tg.g(x)
     th, bs = np.array(theta0, float), np.array(betas0, float)
@@ -222,31 +189,36 @@ def fit_minimax(core, amp, k, tg, theta0, betas0, free, n_nodes=400, iters=40, l
         r = np.abs(f - g) * _scale(g, tg.kind)
         r = np.where(np.isfinite(r), r, 1.0)
         w = w * (r + 1e-300); w = w / w.sum()
-    out_th, out_bs = best[1], best[2]
-    if ulp_polish:
-        out_th, out_bs = polish_float32_ulp(
-            core, amp, out_th, out_bs, tg.test(1001), tg,
-            max_passes=ulp_max_passes, rel_guard=ulp_rel_guard)
-    return out_th, out_bs, max_err(core, amp, out_th, out_bs, x, g, tg.kind)
+    return best[1], best[2], best[0]
 
 def pullback_warm(core, amp, k, tg, theta0, betas0, free, n_nodes=200, iters=300,
                   stats=None):
     """Fit the core to the pulled-back target A^{-k} g  (no residual amplification)."""
+    from .dag import is_square_amp, is_theory_square_amp
+    is_square = is_square_amp(amp) or is_theory_square_amp(amp)
     if stats is not None:
         stats["pullback_calls"] += 1
         # Keep a separate counter for the canonical y*y amplifier.  Import
         # locally to avoid coupling the fitting module's import graph.
-        from .dag import is_square_amp
-        is_square = is_square_amp(amp)
         stats["pullback_square_calls"] += int(is_square)
     x = tg.nodes(n_nodes); g = tg.g(x)
-    t = pullback(amp, betas0, g, x=x)
+    # For A(y)=y*y-beta, real inversion requires target + beta >= 0.
+    # Keep the current fit when it is already safe; otherwise move only the
+    # warm-start beta to the smallest globally safe value for this target.
+    pull_betas = np.asarray(betas0, float).copy()
+    if is_square:
+        floor = -float(np.min(g)) + 1e-6
+        pull_betas = np.maximum(pull_betas, floor)
+        if betas0.size:
+            betas0[...] = pull_betas
+    t = pullback(amp, pull_betas, g, x=x)
     if stats is not None:
         ok = t is not None
         stats["pullback_success"] += int(ok)
         stats["pullback_failure"] += int(not ok)
         stats["pullback_square_success"] += int(ok and is_square)
         stats["pullback_square_failure"] += int((not ok) and is_square)
+        stats["pullback_fallback"] += int(not ok)
     if t is None or len(theta0) == 0:
         return np.array(theta0, float)
     ident = identity()

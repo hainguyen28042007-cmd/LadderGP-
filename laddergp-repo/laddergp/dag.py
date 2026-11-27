@@ -73,6 +73,27 @@ class Prog:
         # candidate produced NaN; non-finite values remain visible to fitness.
         return np.broadcast_to(np.asarray(out), np.shape(x))
 
+    def eval_checked(self, x, theta=None, limit=1e300):
+        """Evaluate while rejecting non-finite or explosive intermediates."""
+        v = {0: x}
+        ci = 0
+        with np.errstate(all="ignore"):
+            for uid, op, a, b in self.nodes:
+                if op == "c":
+                    value = a if theta is None else theta[ci]
+                    ci += 1
+                elif op == "+": value = v[a] + v[b]
+                elif op == "-": value = v[a] - v[b]
+                elif op == "*": value = v[a] * v[b]
+                else:           value = v[a] / v[b]
+                value = np.asarray(value)
+                if (not np.all(np.isfinite(value)) or
+                        np.any(np.abs(value) > limit)):
+                    return None
+                v[uid] = value
+            out = v[self.out]
+        return np.broadcast_to(np.asarray(out), np.shape(x))
+
     def to_code(self, name="f", xname="x"):
         nm = {0: xname}
         lines, ci = [], 0
@@ -112,6 +133,23 @@ def identity():
 def square_amp():
     """y*y  (used only to canonicalise a folded squaring tail, never injected by hand)."""
     return Prog([[1, "*", 0, 0]], 1)
+
+def theory_square_amp():
+    """Canonical exp2 rung: A(y) = y*y - beta."""
+    return Prog([[1, "*", 0, 0], [2, "c", 0.0, None], [3, "-", 1, 2]], 3)
+
+def is_theory_square_amp(p):
+    """Return whether p is exactly the canonical y*y-beta rung."""
+    live = p.live()
+    if p.cost() != 2 or p.out == 0 or len(live) != 3:
+        return False
+    by = {n[0]: n for n in p.nodes}
+    out = by.get(p.out)
+    if out is None or out[1] != "-":
+        return False
+    sq = by.get(out[2]); const = by.get(out[3])
+    return (sq is not None and sq[1] == "*" and sq[2] == 0 and sq[3] == 0
+            and const is not None and const[1] == "c")
 
 def mutate_square(p, rng, max_ops):
     """Directed mutation: append a square of the current output."""

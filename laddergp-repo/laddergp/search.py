@@ -3,9 +3,11 @@ import math, random, time
 from dataclasses import dataclass, field
 import numpy as np
 from .dag import (Prog, identity, mutate, mutate_square, new_const,
-                  fold_square_tail, is_affine_amp, is_square_amp, square_amp, unfold)
+                  fold_square_tail, is_affine_amp, is_square_amp,
+                  is_theory_square_amp, square_amp, theory_square_amp, unfold)
 from .fingerprints import fingerprint
-from .fitting import fit_minimax, fitness_score, max_err, pullback_warm
+from .fitting import (fit_minimax, fitness_score, max_err, max_ulp_error,
+                      pullback_warm)
 
 
 @dataclass
@@ -15,6 +17,22 @@ class RayPoint:
     err: float
     theta: np.ndarray
     betas: np.ndarray
+    ulp: float = np.inf
+    score: float = np.inf
+
+def _validation_score(core, amp, theta, betas, xt, gt, tg, *, use_ulp):
+    """Score a fitted point on validation data, optionally including float32."""
+    err = max_err(core, amp, theta, betas, xt, gt, tg.kind)
+    score = fitness_score(core, amp, err, theta, betas)
+    ulp = np.inf
+    if use_ulp and tg.kind == "rel":
+        ulp = max_ulp_error(core, amp, theta, betas, xt, tg)
+        score *= 1.0 + 0.05 * np.log1p(min(ulp, 1e12))
+        # Once a candidate is already accurate in float64, reject clearly
+        # unstable float32 realizations from the archive competition.
+        if err < 1e-2 and ulp > 4096.0:
+            score = np.inf
+    return err, ulp, score
 
 def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, rng=None,
              restarts=2, bucket_theta=None, pullback_stats=None):
@@ -38,13 +56,15 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
                                        stats=pullback_stats))
         best = None
         for c in cands:
-            t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, n_nodes, iters, lawson,
-                                     ulp_polish=not cheap)
-            s_ = fitness_score(core, amp, e_, t_, b_)
+            t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, n_nodes, iters, lawson)
+            _, _, s_ = _validation_score(core, amp, t_, b_, xt, gt, tg,
+                                         use_ulp=not cheap)
             if best is None or s_ < best[3]: best = (t_, b_, e_, s_)
         th_, b_, _, _ = best
-        e = max_err(core, amp, th_, b_, xt, gt, tg.kind)
-        ray.append(RayPoint(k, core.cost() + k * la, e, th_.copy(), np.array(b_)))
+        e, ulp, score = _validation_score(core, amp, th_, b_, xt, gt, tg,
+                                          use_ulp=not cheap)
+        ray.append(RayPoint(k, core.cost() + k * la, e, th_.copy(),
+                            np.array(b_), ulp, score))
         th, prev_b = th_, np.array(b_).reshape(k, nA) if k > 0 else prev_b
     if not cheap and la > 0 and len(ray) > 1:
         # descending pass: continue from the best rung down to k = 0 (pull-back warm start), keep improvements
@@ -56,13 +76,15 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
                                    stats=pullback_stats)]
             best = None
             for c in cands:
-                t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, 400, 40, 6,
-                                         ulp_polish=True)
-                s_ = fitness_score(core, amp, e_, t_, b_)
+                t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, 400, 40, 6)
+                _, _, s_ = _validation_score(core, amp, t_, b_, xt, gt, tg,
+                                             use_ulp=True)
                 if best is None or s_ < best[3]: best = (t_, b_, e_, s_)
-            e = max_err(core, amp, best[0], best[1], xt, gt, tg.kind)
-            if e < ray[k].err:
-                ray[k] = RayPoint(k, core.cost() + k * la, e, best[0].copy(), np.array(best[1]))
+            e, ulp, score = _validation_score(core, amp, best[0], best[1], xt, gt, tg,
+                                              use_ulp=True)
+            if score < ray[k].score:
+                ray[k] = RayPoint(k, core.cost() + k * la, e, best[0].copy(),
+                                  np.array(best[1]), ulp, score)
             th = ray[k].theta
     return ray
 
@@ -77,12 +99,14 @@ class Archive:
     def add(self, ind):
         imp = False
         for r in ind.ray:
-            score = fitness_score(ind.core, ind.amp, r.err, r.theta, r.betas)
+            score = r.score if np.isfinite(r.score) else fitness_score(
+                ind.core, ind.amp, r.err, r.theta, r.betas)
             old = self.best.get(r.cost)
             old_r = (next((q for q in old[1].ray if q.k == old[2]), None)
                      if old is not None else None)
-            old_score = (fitness_score(old[1].core, old[1].amp, old[0],
-                                       old_r.theta, old_r.betas)
+            old_score = (old_r.score if old_r is not None and np.isfinite(old_r.score)
+                         else fitness_score(old[1].core, old[1].amp, old[0],
+                                            old_r.theta, old_r.betas)
                          if old_r is not None else np.inf)
             if np.isfinite(r.err) and score < old_score:
                 self.best[r.cost] = (r.err, ind, r.k); imp = True
@@ -114,7 +138,7 @@ class Individual:
     amp: Prog
     ray: list = field(default_factory=list)
 
-def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=1.5, verbose=True,
+def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.75, verbose=True,
            use_racing=True, use_fingerprint=True, fixed_identity_amp=False):
     rng = random.Random(seed)
     arch, pool, buckets = Archive(), [], {}
@@ -122,17 +146,18 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=1.5, verbose=
                  fold_attempts=0, fold_tail_found=0, fold_rejected_amp=0,
                  fold_auto=0,
                  square_mutations=0,
-                 linear_rejected=0, bucket_hits=0, frozen=0,
+                 linear_rejected=0, theory_rejected=0, bucket_hits=0, frozen=0,
                  cheap_rung_fits=0, full_rung_fits=0, cheap_fit_seconds=0.0,
                  full_fit_seconds=0.0, pullback_calls=0, pullback_success=0,
                  pullback_failure=0, pullback_square_calls=0,
-                 pullback_square_success=0, pullback_square_failure=0)
+                 pullback_square_success=0, pullback_square_failure=0,
+                 pullback_fallback=0)
     root = Individual(identity(), identity())
     root.ray = [RayPoint(0, 0, 1e9, np.zeros(0), np.zeros((0, 0)))]
     pool.append(root)
     # Give the population one valid square-ladder seed so the directed
     # mutation and pull-back path are reachable from generation zero.
-    pool.append(Individual(identity(), square_amp()))
+    pool.append(Individual(identity(), theory_square_amp()))
     t0 = time.time(); last = 0
     while time.time() - t0 < budget_s:
         par = rng.choice(pool)
@@ -147,13 +172,16 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=1.5, verbose=
             c2, s = fold_square_tail(core)
             if s > 0:
                 stats["fold_tail_found"] += 1
-            if s > 0 and (amp.cost() == 0 or is_square_amp(amp)):
-                if amp.cost() == 0: amp = square_amp()
+            if s > 0 and (amp.cost() == 0 or is_square_amp(amp) or
+                           is_theory_square_amp(amp)):
+                if amp.cost() == 0 or is_square_amp(amp): amp = theory_square_amp()
                 core = c2; stats["fold"] += 1; stats["fold_auto"] += 1
             elif s > 0:
                 stats["fold_rejected_amp"] += 1
         elif r < 0.85:
-            if rng.random() < 0.5:
+            if tg.name == "exp2":
+                amp = theory_square_amp()
+            elif rng.random() < 0.5:
                 amp = mutate_square(amp, rng, LA)
                 stats["square_mutations"] += 1
             else:
@@ -164,7 +192,7 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=1.5, verbose=
             if s > 0:
                 stats["fold_tail_found"] += 1
             if s > 0 and (amp.cost() == 0 or is_square_amp(amp)):
-                if amp.cost() == 0: amp = square_amp()
+                if amp.cost() == 0 or is_square_amp(amp): amp = theory_square_amp()
                 core = c2; stats["fold"] += 1
             else:
                 if s > 0: stats["fold_rejected_amp"] += 1
@@ -173,7 +201,8 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=1.5, verbose=
                 c2, s = fold_square_tail(core)
                 if s > 0:
                     stats["fold_tail_found"] += 1
-                if s > 0 and (amp.cost() == 0 or is_square_amp(amp)):
+                if s > 0 and (amp.cost() == 0 or is_square_amp(amp) or
+                               is_theory_square_amp(amp)):
                     if amp.cost() == 0: amp = square_amp()
                     core = c2; stats["fold"] += 1; stats["fold_auto"] += 1
                 elif s > 0:
@@ -184,6 +213,9 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=1.5, verbose=
         # This prior is intentionally target-specific: exp2 is the target for
         # which repeated squaring is the intended amplifier family. Other
         # targets must retain the general amplifier search space.
+        if tg.name == "exp2" and amp.cost() > 0 and not is_theory_square_amp(amp):
+            stats["theory_rejected"] += 1
+            continue
         if tg.name == "exp2" and is_affine_amp(amp):
             stats["linear_rejected"] += 1
             continue

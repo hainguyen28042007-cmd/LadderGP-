@@ -3,6 +3,7 @@ import random
 import numpy as np
 from .dag import (Prog, from_code, identity, square_amp, compose, fold_square_tail,
                   live_square_count,
+                  theory_square_amp, is_theory_square_amp,
                   mutate, mutate_square, is_affine_amp)
 from .targets import TARGETS
 from .fitting import pullback
@@ -64,6 +65,9 @@ def run_tests():
     assert is_affine_amp(from_code("c1 = 2.0\nx1 = c1 + x\nreturn x1"))
     assert not is_affine_amp(square_amp())
     print("[ok] directed square mutation and affine amplifier detection")
+    assert is_theory_square_amp(theory_square_amp())
+    assert not is_theory_square_amp(square_amp())
+    print("[ok] canonical theory amplifier detection")
     # 7. ray evaluation recovers a squaring ladder when core+amp are given (k rays share one structure)
     r = from_code(PAPER_F10)
     core7, _ = fold_square_tail(r)
