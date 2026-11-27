@@ -159,7 +159,7 @@ def max_ulp_error(core, amp, th, bs, x, tg):
     """Sampled float32 forward error normalized by local target float32 spacing."""
     if tg.kind != "rel":
         return None  # ULP scoring near zeros is not used for absolute-error targets.
-
+    
     # A float64 candidate can be finite while still being outside the float32
     # range.  Casting such a value directly produces ``inf`` and emits a
     # RuntimeWarning.  Treat that candidate as an unrepresentable float32

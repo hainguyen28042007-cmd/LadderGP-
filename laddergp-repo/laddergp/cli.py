@@ -15,6 +15,7 @@ def main():
     ap.add_argument("--target", default="exp2"); ap.add_argument("--K", type=int, default=3)
     ap.add_argument("--budget", type=float, default=60); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--outdir", default="figs"); ap.add_argument("--recompute", action="store_true", help="plot: recompute Table 1 (slow)")
+    ap.add_argument("--front-file", default=None, help="plot/pareto: use a recorded front JSON instead of running search")
     ap.add_argument("--seeds", type=int, default=1, help="independent search runs; report per-seed and median HV")
     ap.add_argument("--kmax", type=int, default=5)
     ap.add_argument("--no-amp", action="store_true", help="ablation: K=0 (AutoNumerics-Zero space)")
@@ -24,9 +25,9 @@ def main():
     elif a.cmd == "table1": table1(a.kmax)
     elif a.cmd == "table2": table2()
     elif a.cmd == "pareto":
-        print("saved", plot_pareto(a.outdir, a.budget if a.budget != 60 else 40, a.seed or 1))
+        print("saved", plot_pareto(a.outdir, a.budget if a.budget != 60 else 40, a.seed or 1, a.front_file))
     elif a.cmd == "plot":
-        for f in make_plots(a.outdir, a.recompute, a.budget if a.budget != 60 else 40, a.seed or 1): print("saved", f)
+        for f in make_plots(a.outdir, a.recompute, a.budget if a.budget != 60 else 40, a.seed or 1, a.front_file): print("saved", f)
     else:
         if a.seeds < 1:
             ap.error("--seeds must be at least 1")

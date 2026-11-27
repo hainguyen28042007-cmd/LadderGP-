@@ -6,6 +6,8 @@ build/
 dist/
 figs/
 fig_*.png
+!figures/
+!figures/*.png
 laddergp_results.json
 .pytest_cache/
 .ruff_cache/

@@ -1,11 +1,18 @@
 """Plotting helpers for the recorded tables and search fronts."""
+import json
 import math
 from .benchmarks import T1_RECORDED, COS_PAPER, exp2_refit, cos_ladder
 from .search import search
 from .targets import TARGETS
 
 
-def make_plots(outdir=".", recompute=False, search_budget=40, seed=1):
+def _load_recorded_front(front_file):
+    with open(front_file, encoding="utf-8") as fh:
+        data = json.load(fh)
+    return [(int(cost), float(error)) for cost, error in data["front"]]
+
+
+def make_plots(outdir=".", recompute=False, search_budget=40, seed=1, front_file=None):
     import os
     import matplotlib
     matplotlib.use("Agg")
@@ -39,12 +46,20 @@ def make_plots(outdir=".", recompute=False, search_budget=40, seed=1):
     ax.grid(True, which="both", alpha=.3); ax.legend()
     f = os.path.join(outdir, "fig_table2_cos.png"); fig.tight_layout(); fig.savefig(f, dpi=150); plt.close(fig); out.append(f)
     # --- search front (runs a short search)
-    arch, st = search(TARGETS["exp2"], K=3, budget_s=search_budget, seed=seed, verbose=False)
-    fr = arch.front()
+    if front_file:
+        fr = _load_recorded_front(front_file)
+        pts = fr
+        front_label = "LadderGP seed 1 (1800s, recorded)"
+        archive_label = "recorded front points"
+    else:
+        arch, st = search(TARGETS["exp2"], K=3, budget_s=search_budget, seed=seed, verbose=False)
+        fr = arch.front()
+        pts = [(c, e) for c, (e, _, _) in arch.best.items()]
+        front_label = f"LadderGP front ({search_budget}s, seed {seed})"
+        archive_label = "archive (best per cost)"
     fig, ax = plt.subplots(figsize=(7, 4.5))
-    pts = [(c, e) for c, (e, _, _) in arch.best.items()]
-    ax.semilogy([c for c, _ in pts], [e for _, e in pts], ".", color="lightgray", label="archive (best per cost)")
-    ax.semilogy([c for c, _ in fr], [e for _, e in fr], "o-", color="C0", label=f"LadderGP front ({search_budget}s, seed {seed})")
+    ax.semilogy([c for c, _ in pts], [e for _, e in pts], ".", color="lightgray", label=archive_label)
+    ax.semilogy([c for c, _ in fr], [e for _, e in fr], "o-", color="C0", label=front_label)
     pp = sorted((o, v[2]) for o, v in T1_RECORDED.items() if v[2])
     ax.semilogy([o for o, _ in pp], [v for _, v in pp], "^-", color="C3", label="paper front (proven bound)")
     ax.set_xlabel("operations"); ax.set_ylabel("max relative error"); ax.set_title("Search from empty programs: 2^x")
@@ -68,17 +83,24 @@ def hv_area(front, c0, c1):
         tot += max(0.0, accuracy)
     return tot
 
-def plot_pareto(outdir="figs", search_budget=40, seed=1):
+def plot_pareto(outdir="figs", search_budget=40, seed=1, front_file=None):
     import os
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     os.makedirs(outdir, exist_ok=True)
-    arch, _ = search(TARGETS["exp2"], K=3, budget_s=search_budget, seed=seed, verbose=False)
+    recorded_front = _load_recorded_front(front_file) if front_file else None
+    if recorded_front is None:
+        arch, _ = search(TARGETS["exp2"], K=3, budget_s=search_budget, seed=seed, verbose=False)
+        search_points = [(c, e) for c, (e, _, _) in arch.best.items() if c > 0]
+        search_name = f"LadderGP search ({search_budget}s)"
+    else:
+        search_points = recorded_front
+        search_name = "LadderGP seed 1 (1800s, recorded)"
     exp = {"paper (proven bound)": [(o, v[2]) for o, v in T1_RECORDED.items() if v[2]],
            "proposal (refit)": [(o, v[3]) for o, v in T1_RECORDED.items()],
            "this code, refit": [(o, v[1]) for o, v in T1_RECORDED.items()],
-           f"LadderGP search ({search_budget}s)": [(c, e) for c, (e, _, _) in arch.best.items() if c > 0]}
+           search_name: search_points}
     cosd = {"paper evolved": list(COS_PAPER.items()), "hand ladder (m,1)": [], "polynomial only": []}
     for o, (m, k) in {7: (2, 1), 9: (3, 1), 11: (4, 1), 13: (5, 1)}.items():
         cosd["hand ladder (m,1)"].append((o, cos_ladder(m, k)[1])); cosd["polynomial only"].append((o, cos_ladder(m + k, 0)[1]))
