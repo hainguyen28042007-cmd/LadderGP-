@@ -9,12 +9,13 @@ class Prog:
     """Straight-line program. node = [uid, op, a, b]; op 'c' => constant with value a.
     uid 0 is the single input. The list order is a topological order."""
 
-    def __init__(self, nodes=None, out=0):
+    def __init__(self, nodes=None, out=0, fixed_consts=None):
         self.nodes = [list(n) for n in nodes] if nodes else []
         self.out = out
+        self.fixed_consts = set(fixed_consts or ())
 
     def copy(self):
-        return Prog(self.nodes, self.out)
+        return Prog(self.nodes, self.out, self.fixed_consts)
 
     def next_uid(self):
         return 1 + max([0] + [n[0] for n in self.nodes])
@@ -27,7 +28,13 @@ class Prog:
         i = 0
         for n in self.nodes:
             if n[1] == "c":
-                n[2] = float(theta[i]); i += 1
+                if n[0] not in self.fixed_consts:
+                    n[2] = float(theta[i])
+                i += 1
+
+    def fixed_const_indices(self):
+        return [i for i, n in enumerate(self.nodes)
+                if n[1] == "c" and n[0] in self.fixed_consts]
 
     def n_consts(self):
         return sum(1 for n in self.nodes if n[1] == "c")
@@ -49,6 +56,7 @@ class Prog:
     def prune(self):
         L = self.live()
         self.nodes = [n for n in self.nodes if n[0] in L]
+        self.fixed_consts.intersection_update(L)
         return self
 
     def cost(self):
@@ -61,7 +69,8 @@ class Prog:
         with np.errstate(all="ignore"):
             for uid, op, a, b in self.nodes:
                 if op == "c":
-                    v[uid] = a if theta is None else theta[ci]
+                    v[uid] = (a if theta is None or uid in self.fixed_consts
+                              else theta[ci])
                     ci += 1
                 elif op == "+": v[uid] = v[a] + v[b]
                 elif op == "-": v[uid] = v[a] - v[b]
@@ -80,7 +89,8 @@ class Prog:
         with np.errstate(all="ignore"):
             for uid, op, a, b in self.nodes:
                 if op == "c":
-                    value = a if theta is None else theta[ci]
+                    value = (a if theta is None or uid in self.fixed_consts
+                             else theta[ci])
                     ci += 1
                 elif op == "+": value = v[a] + v[b]
                 elif op == "-": value = v[a] - v[b]
@@ -129,6 +139,20 @@ def from_code(src):
 
 def identity():
     return Prog([], 0)
+
+def canonicalize_input_self_division(p):
+    """Rewrite literal x/x to a fixed constant 1.
+
+    This is valid only when the caller has proved the input domain excludes
+    zero.  The fixed marker prevents the fitter from changing 1 into another
+    free constant.
+    """
+    q = p.copy()
+    for n in q.nodes:
+        if n[1] == "/" and n[2] == 0 and n[3] == 0:
+            n[1], n[2], n[3] = "c", 1.0, None
+            q.fixed_consts.add(n[0])
+    return q.prune()
 
 def square_amp():
     """y*y  (used only to canonicalise a folded squaring tail, never injected by hand)."""

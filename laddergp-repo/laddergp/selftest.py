@@ -4,6 +4,7 @@ import numpy as np
 from .dag import (Prog, from_code, identity, square_amp, compose, fold_square_tail,
                   live_square_count,
                   theory_square_amp, is_theory_square_amp,
+                  canonicalize_input_self_division,
                   mutate, mutate_square, is_affine_amp)
 from .targets import TARGETS
 from .fitting import pullback
@@ -68,6 +69,11 @@ def run_tests():
     assert is_theory_square_amp(theory_square_amp())
     assert not is_theory_square_amp(square_amp())
     print("[ok] canonical theory amplifier detection")
+    div1 = from_code("x1 = x / x\nx2 = x1 + x\nreturn x2")
+    div1 = canonicalize_input_self_division(div1)
+    assert div1.cost() == 1 and div1.eval(np.array([0.25]))[0] == 1.25
+    assert div1.fixed_const_indices()
+    print("[ok] positive-domain x/x canonicalizes to fixed one")
     # 7. ray evaluation recovers a squaring ladder when core+amp are given (k rays share one structure)
     r = from_code(PAPER_F10)
     core7, _ = fold_square_tail(r)

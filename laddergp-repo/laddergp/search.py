@@ -4,7 +4,8 @@ from dataclasses import dataclass, field
 import numpy as np
 from .dag import (Prog, identity, mutate, mutate_square, new_const,
                   fold_square_tail, is_affine_amp, is_square_amp,
-                  is_theory_square_amp, square_amp, theory_square_amp, unfold)
+                  is_theory_square_amp, square_amp, theory_square_amp,
+                  canonicalize_input_self_division, unfold)
 from .fingerprints import fingerprint
 from .fitting import (fit_minimax, fitness_score, max_err, max_ulp_error,
                       pullback_warm)
@@ -210,6 +211,8 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.75, verbose
         else:
             if amp.cost() > 0: core = unfold(core, amp); core = core if core.cost() <= max_core else par.core.copy()
         stats["children"] += 1
+        if tg.name in {"exp2", "tanh", "log1p"}:
+            core = canonicalize_input_self_division(core)
         # This prior is intentionally target-specific: exp2 is the target for
         # which repeated squaring is the intended amplifier family. Other
         # targets must retain the general amplifier search space.
@@ -224,8 +227,10 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.75, verbose
             key, free = fingerprint(core, rng)
             if key[1] < 0: stats["fingerprint_invalid"] += 1; continue
             if key[0] > key[1]: stats["frozen"] += key[0] - key[1]
+            free[np.asarray(core.fixed_const_indices(), dtype=int)] = False
         else:
             free = np.ones(core.n_consts(), bool)
+            free[np.asarray(core.fixed_const_indices(), dtype=int)] = False
         if use_racing:
             fit_t0 = time.perf_counter()
             ray = eval_ray(core, amp, K, tg, free, cheap=True, rng=rng,
