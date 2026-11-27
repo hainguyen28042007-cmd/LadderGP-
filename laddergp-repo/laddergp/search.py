@@ -5,7 +5,7 @@ import numpy as np
 from .dag import (Prog, identity, mutate, mutate_square, new_const,
                   fold_square_tail, is_affine_amp, is_square_amp, square_amp, unfold)
 from .fingerprints import fingerprint
-from .fitting import fit_minimax, max_err, pullback_warm
+from .fitting import fit_minimax, fitness_score, max_err, pullback_warm
 
 
 @dataclass
@@ -38,9 +38,11 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
                                        stats=pullback_stats))
         best = None
         for c in cands:
-            t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, n_nodes, iters, lawson)
-            if best is None or e_ < best[2]: best = (t_, b_, e_)
-        th_, b_, _ = best
+            t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, n_nodes, iters, lawson,
+                                     ulp_polish=not cheap)
+            s_ = fitness_score(core, amp, e_, t_, b_)
+            if best is None or s_ < best[3]: best = (t_, b_, e_, s_)
+        th_, b_, _, _ = best
         e = max_err(core, amp, th_, b_, xt, gt, tg.kind)
         ray.append(RayPoint(k, core.cost() + k * la, e, th_.copy(), np.array(b_)))
         th, prev_b = th_, np.array(b_).reshape(k, nA) if k > 0 else prev_b
@@ -54,8 +56,10 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
                                    stats=pullback_stats)]
             best = None
             for c in cands:
-                t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, 400, 40, 6)
-                if best is None or e_ < best[2]: best = (t_, b_, e_)
+                t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, 400, 40, 6,
+                                         ulp_polish=True)
+                s_ = fitness_score(core, amp, e_, t_, b_)
+                if best is None or s_ < best[3]: best = (t_, b_, e_, s_)
             e = max_err(core, amp, best[0], best[1], xt, gt, tg.kind)
             if e < ray[k].err:
                 ray[k] = RayPoint(k, core.cost() + k * la, e, best[0].copy(), np.array(best[1]))
@@ -73,7 +77,14 @@ class Archive:
     def add(self, ind):
         imp = False
         for r in ind.ray:
-            if np.isfinite(r.err) and r.err < self.best.get(r.cost, (np.inf,))[0]:
+            score = fitness_score(ind.core, ind.amp, r.err, r.theta, r.betas)
+            old = self.best.get(r.cost)
+            old_r = (next((q for q in old[1].ray if q.k == old[2]), None)
+                     if old is not None else None)
+            old_score = (fitness_score(old[1].core, old[1].amp, old[0],
+                                       old_r.theta, old_r.betas)
+                         if old_r is not None else np.inf)
+            if np.isfinite(r.err) and score < old_score:
                 self.best[r.cost] = (r.err, ind, r.k); imp = True
         return imp
 
@@ -107,7 +118,10 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=1.5, verbose=
            use_racing=True, use_fingerprint=True, fixed_identity_amp=False):
     rng = random.Random(seed)
     arch, pool, buckets = Archive(), [], {}
-    stats = dict(children=0, raced_out=0, fingerprint_invalid=0, full=0, fold=0, square_mutations=0,
+    stats = dict(children=0, raced_out=0, fingerprint_invalid=0, full=0, fold=0,
+                 fold_attempts=0, fold_tail_found=0, fold_rejected_amp=0,
+                 fold_auto=0,
+                 square_mutations=0,
                  linear_rejected=0, bucket_hits=0, frozen=0,
                  cheap_rung_fits=0, full_rung_fits=0, cheap_fit_seconds=0.0,
                  full_fit_seconds=0.0, pullback_calls=0, pullback_success=0,
@@ -126,18 +140,44 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=1.5, verbose=
         r = rng.random()
         if r < 0.70 or fixed_identity_amp:
             core = mutate(core, rng, max_core)
-        elif r < 0.90:
+            # Canonicalize a tail created by the ordinary Core mutation
+            # immediately; otherwise the same repeated squaring can remain
+            # hidden in Core and never become an amplifier rung.
+            stats["fold_attempts"] += 1
+            c2, s = fold_square_tail(core)
+            if s > 0:
+                stats["fold_tail_found"] += 1
+            if s > 0 and (amp.cost() == 0 or is_square_amp(amp)):
+                if amp.cost() == 0: amp = square_amp()
+                core = c2; stats["fold"] += 1; stats["fold_auto"] += 1
+            elif s > 0:
+                stats["fold_rejected_amp"] += 1
+        elif r < 0.85:
             if rng.random() < 0.5:
                 amp = mutate_square(amp, rng, LA)
                 stats["square_mutations"] += 1
             else:
                 amp = mutate(amp, rng, LA)
         elif r < 0.97:
+            stats["fold_attempts"] += 1
             c2, s = fold_square_tail(core)
+            if s > 0:
+                stats["fold_tail_found"] += 1
             if s > 0 and (amp.cost() == 0 or is_square_amp(amp)):
                 if amp.cost() == 0: amp = square_amp()
                 core = c2; stats["fold"] += 1
-            else: core = mutate(core, rng, max_core)
+            else:
+                if s > 0: stats["fold_rejected_amp"] += 1
+                core = mutate(core, rng, max_core)
+                stats["fold_attempts"] += 1
+                c2, s = fold_square_tail(core)
+                if s > 0:
+                    stats["fold_tail_found"] += 1
+                if s > 0 and (amp.cost() == 0 or is_square_amp(amp)):
+                    if amp.cost() == 0: amp = square_amp()
+                    core = c2; stats["fold"] += 1; stats["fold_auto"] += 1
+                elif s > 0:
+                    stats["fold_rejected_amp"] += 1
         else:
             if amp.cost() > 0: core = unfold(core, amp); core = core if core.cost() <= max_core else par.core.copy()
         stats["children"] += 1

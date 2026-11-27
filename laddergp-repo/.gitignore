@@ -9,3 +9,6 @@ fig_*.png
 laddergp_results.json
 .pytest_cache/
 .ruff_cache/
+.venv/
+*.pyc
+*.log

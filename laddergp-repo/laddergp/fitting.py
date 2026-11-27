@@ -1,7 +1,7 @@
 """Constant fitting, pull-back warm starts, and numerical error metrics."""
 import numpy as np
 from scipy.optimize import least_squares
-from .dag import identity
+from .dag import identity, live_square_count
 
 
 def forward(core, amp, theta, betas, x):
@@ -123,6 +123,26 @@ def max_err(core, amp, th, bs, x, g, kind):
     e = np.where(np.isfinite(e), e, np.inf)
     return float(np.max(e))
 
+def fitness_score(core, amp, err, theta, betas, *, square_weight=1e6,
+                  constant_weight=0.02, lo=1e-2, hi=10.0):
+    """Selection score; ``err`` remains the reported numerical error.
+
+    The square term strongly discourages live self-products in the core,
+    while the constant term is a soft log-barrier.  Both are multiplicative
+    so the raw sampled error is still preserved for reporting and archiving.
+    """
+    if not np.isfinite(err):
+        return float(err)
+    squares = live_square_count(core)
+    vals = np.concatenate([np.asarray(theta, float).ravel(),
+                           np.asarray(betas, float).ravel()])
+    av = np.maximum(np.abs(vals), np.finfo(float).tiny)
+    outside = np.maximum(0.0, np.log(lo / av)) ** 2
+    outside += np.maximum(0.0, np.log(av / hi)) ** 2
+    regularizer = float(np.sum(outside))
+    return float(err * (1.0 + square_weight * squares +
+                        constant_weight * regularizer))
+
 def max_ulp_error(core, amp, th, bs, x, tg):
     """Sampled float32 forward error normalized by local target float32 spacing."""
     if tg.kind != "rel":
@@ -140,8 +160,55 @@ def max_ulp_error(core, amp, th, bs, x, tg):
     ulps = np.where(np.isfinite(ulps), ulps, np.inf)
     return float(np.max(ulps))
 
+def polish_float32_ulp(core, amp, theta, betas, x, tg, *, max_passes=2,
+                       rel_guard=1e-5):
+    """Locally polish float32 coefficients using adjacent representable values.
+
+    Gradients are not useful through a float32 cast, so this performs a small
+    coordinate search over ``nextafter(c, +/-inf)``.  The returned values are
+    float64 containers holding exactly the selected float32 numbers.
+    """
+    if tg.kind != "rel":
+        return np.asarray(theta, float), np.asarray(betas, float)
+    x32 = np.asarray(x, dtype=np.float32)
+    g = tg.g(np.asarray(x, dtype=np.float64))
+    th = np.asarray(theta, dtype=np.float32).copy()
+    bs = np.asarray(betas, dtype=np.float32).copy()
+    th64, bs64 = th.astype(float), bs.astype(float)
+    best_ulp = max_ulp_error(core, amp, th, bs, x32, tg)
+    best_rel = max_err(core, amp, th64, bs64, x, g, tg.kind)
+
+    def try_candidate(which, index, direction):
+        nonlocal th, bs, th64, bs64, best_ulp, best_rel
+        qth, qbs = th.copy(), bs.copy()
+        target = qth if which == "theta" else qbs
+        target.flat[index] = np.nextafter(target.flat[index], direction)
+        if not np.isfinite(target.flat[index]):
+            return False
+        qth64, qbs64 = qth.astype(float), qbs.astype(float)
+        rel = max_err(core, amp, qth64, qbs64, x, g, tg.kind)
+        if not np.isfinite(rel) or rel > rel_guard:
+            return False
+        ulp = max_ulp_error(core, amp, qth, qbs, x32, tg)
+        if ulp < best_ulp or (ulp == best_ulp and rel < best_rel):
+            th, bs, th64, bs64 = qth, qbs, qth64, qbs64
+            best_ulp, best_rel = ulp, rel
+            return True
+        return False
+
+    for _ in range(max_passes):
+        changed = False
+        for which, values in (("theta", th), ("betas", bs)):
+            for i in range(values.size):
+                changed |= try_candidate(which, i, np.float32(np.inf))
+                changed |= try_candidate(which, i, np.float32(-np.inf))
+        if not changed:
+            break
+    return th.astype(float), bs.astype(float)
+
 def fit_minimax(core, amp, k, tg, theta0, betas0, free, n_nodes=400, iters=40, lawson=6,
-                fit_betas=True):
+                fit_betas=True, ulp_polish=False, ulp_max_passes=2,
+                ulp_rel_guard=1e-5):
     """LM + Lawson reweighting; returns (theta, betas, train_err)."""
     x = tg.nodes(n_nodes); g = tg.g(x)
     th, bs = np.array(theta0, float), np.array(betas0, float)
@@ -155,7 +222,12 @@ def fit_minimax(core, amp, k, tg, theta0, betas0, free, n_nodes=400, iters=40, l
         r = np.abs(f - g) * _scale(g, tg.kind)
         r = np.where(np.isfinite(r), r, 1.0)
         w = w * (r + 1e-300); w = w / w.sum()
-    return best[1], best[2], best[0]
+    out_th, out_bs = best[1], best[2]
+    if ulp_polish:
+        out_th, out_bs = polish_float32_ulp(
+            core, amp, out_th, out_bs, tg.test(1001), tg,
+            max_passes=ulp_max_passes, rel_guard=ulp_rel_guard)
+    return out_th, out_bs, max_err(core, amp, out_th, out_bs, x, g, tg.kind)
 
 def pullback_warm(core, amp, k, tg, theta0, betas0, free, n_nodes=200, iters=300,
                   stats=None):

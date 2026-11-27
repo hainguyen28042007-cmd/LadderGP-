@@ -2,6 +2,7 @@
 import random
 import numpy as np
 from .dag import (Prog, from_code, identity, square_amp, compose, fold_square_tail,
+                  live_square_count,
                   mutate, mutate_square, is_affine_amp)
 from .targets import TARGETS
 from .fitting import pullback
@@ -24,6 +25,16 @@ def run_tests():
     for _ in range(3): back = compose(back, square_amp())
     assert np.allclose(back.eval(xt), f10.eval(xt), rtol=1e-13)
     print(f"[ok] fold: 10-op program = 7-op core + {s} squarings (unfold reproduces it)")
+    assert live_square_count(f10) == 3
+    assert live_square_count(core) == 0
+    print("[ok] live square detection separates folded amplifier work from the core")
+    tail = from_code("x1 = x * x\nreturn x1")
+    tail_core, tail_s = fold_square_tail(tail)
+    assert tail_s == 1 and tail_core.cost() == 0
+    internal = from_code("x1 = x * x\nx2 = x1 + x\nreturn x2")
+    _, internal_s = fold_square_tail(internal)
+    assert internal_s == 0
+    print("[ok] fold only extracts output square tails, not internal nonlinearities")
     # 3. complex-step Jacobian vs finite differences on a mutated program
     p = f10.copy()
     th = p.consts(); x = np.linspace(0.1, 1, 7)

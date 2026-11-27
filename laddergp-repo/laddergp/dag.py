@@ -187,6 +187,12 @@ def fold_square_tail(p):
         s += 1; u = by[u][2]
     return Prog(p.nodes, u).prune(), s
 
+def live_square_count(p):
+    """Count live self-products in a program (the structural amplifier pattern)."""
+    live = p.live()
+    return sum(1 for n in p.nodes
+               if n[0] in live and n[1] == "*" and n[2] == n[3])
+
 def is_square_amp(p):
     """True only for the canonical single-node y*y amplifier."""
     live = p.live()
