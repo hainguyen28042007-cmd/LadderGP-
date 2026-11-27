@@ -159,13 +159,29 @@ def max_ulp_error(core, amp, th, bs, x, tg):
     """Sampled float32 forward error normalized by local target float32 spacing."""
     if tg.kind != "rel":
         return None  # ULP scoring near zeros is not used for absolute-error targets.
-    x32 = np.asarray(x, dtype=np.float32)
-    th32 = np.asarray(th, dtype=np.float32)
-    bs32 = np.asarray(bs, dtype=np.float32)
+
+    # A float64 candidate can be finite while still being outside the float32
+    # range.  Casting such a value directly produces ``inf`` and emits a
+    # RuntimeWarning.  Treat that candidate as an unrepresentable float32
+    # realization instead; this is exactly what the ULP metric is meant to
+    # penalize, and it keeps the search log free of avoidable warnings.
+    f32max = float(np.finfo(np.float32).max)
+
+    def fits_float32(values):
+        a = np.asarray(values, dtype=np.float64)
+        return bool(np.all(np.isfinite(a)) and np.all(np.abs(a) <= f32max))
+
+    if not (fits_float32(x) and fits_float32(th) and fits_float32(bs)):
+        return float("inf")
+
+    with np.errstate(all="ignore"):
+        x32 = np.asarray(x, dtype=np.float32)
+        th32 = np.asarray(th, dtype=np.float32)
+        bs32 = np.asarray(bs, dtype=np.float32)
+        oracle64 = np.asarray(tg.g(np.asarray(x, dtype=np.float64)), dtype=np.float64)
+        oracle32 = oracle64.astype(np.float32)
     with np.errstate(all="ignore"):
         f32 = np.asarray(forward(core, amp, th32, bs32, x32), dtype=np.float32)
-    oracle64 = np.asarray(tg.g(np.asarray(x, dtype=np.float64)), dtype=np.float64)
-    oracle32 = oracle64.astype(np.float32)
     # Minimum positive float32 subnormal; retained only for diagnostic ULP
     # reporting, never used by the float64 fitness optimizer.
     spacing = np.maximum(np.abs(np.spacing(oracle32)).astype(np.float64),
