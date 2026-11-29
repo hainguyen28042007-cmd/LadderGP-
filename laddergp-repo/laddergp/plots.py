@@ -12,6 +12,102 @@ def _load_recorded_front(front_file):
     return [(int(cost), float(error)) for cost, error in data["front"]]
 
 
+def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=None):
+    """Save one seed's archive/front as JSON plus search/Pareto PNGs."""
+    import os
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    seed_dir = os.path.join(outdir, "seed_fronts")
+    os.makedirs(seed_dir, exist_ok=True)
+    points = [(int(cost), float(error)) for cost, error in front]
+    archive_points = points if archive is None else [(int(cost), float(error)) for cost, error in archive]
+    stem = f"{target_name}_seed_{seed:03d}_front"
+    json_path = os.path.join(seed_dir, stem + ".json")
+    pareto_path = os.path.join(seed_dir, stem.replace("_front", "_pareto_front") + ".png")
+    search_path = os.path.join(seed_dir, stem.replace("_front", "_search_front") + ".png")
+    payload = {
+        "target": target_name,
+        "seed": int(seed),
+        "hypervolume": None if hypervolume is None else float(hypervolume),
+        "front": [[cost, error] for cost, error in points],
+        "archive": [[cost, error] for cost, error in archive_points],
+    }
+    with open(json_path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=2)
+        fh.write("\n")
+
+    ylabel = "max relative error" if target_name == "exp2" else "max absolute error"
+    if points:
+        costs, errors = zip(*points)
+    else:
+        costs, errors = [], []
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    ax.semilogy(costs, errors, "o-", color="C0", label="Pareto front")
+    ax.set_xlabel("operations"); ax.set_ylabel(ylabel)
+    ax.set_title(f"{target_name}: Pareto front for seed {seed}")
+    ax.grid(True, which="both", alpha=.3); ax.legend()
+    fig.tight_layout(); fig.savefig(pareto_path, dpi=150); plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    if archive_points:
+        ac, ae = zip(*archive_points)
+        ax.semilogy(ac, ae, ".", color="lightgray", label="archive (best per cost)")
+    ax.semilogy(costs, errors, "o-", color="C0", label="Pareto front")
+    ax.set_xlabel("operations"); ax.set_ylabel(ylabel)
+    ax.set_title(f"{target_name}: search front for seed {seed}")
+    ax.grid(True, which="both", alpha=.3); ax.legend()
+    fig.tight_layout(); fig.savefig(search_path, dpi=150); plt.close(fig)
+    return json_path, pareto_path, search_path
+
+
+def save_combined_fronts(outdir, target_name, seed_runs):
+    """Save the union archive/front and summary plots across all seeds."""
+    import os
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    combined_dir = os.path.join(outdir, "combined")
+    os.makedirs(combined_dir, exist_ok=True)
+    archive = [point for run in seed_runs for point in run["archive"]]
+    front = pareto_filter(archive)
+    payload = {
+        "target": target_name,
+        "seed_count": len(seed_runs),
+        "seeds": [run["seed"] for run in seed_runs],
+        "hypervolumes": [run["hypervolume"] for run in seed_runs],
+        "front": [[int(c), float(e)] for c, e in front],
+    }
+    json_path = os.path.join(combined_dir, f"{target_name}_{len(seed_runs)}seeds_front.json")
+    with open(json_path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=2)
+        fh.write("\n")
+
+    ylabel = "max relative error" if target_name == "exp2" else "max absolute error"
+    costs, errors = zip(*front) if front else ([], [])
+    pareto_path = os.path.join(combined_dir, f"{target_name}_{len(seed_runs)}seeds_pareto_front.png")
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    ax.semilogy(costs, errors, "o-", color="C3", label=f"union front ({len(seed_runs)} seeds)")
+    ax.set_xlabel("operations"); ax.set_ylabel(ylabel)
+    ax.set_title(f"{target_name}: combined Pareto front ({len(seed_runs)} seeds)")
+    ax.grid(True, which="both", alpha=.3); ax.legend()
+    fig.tight_layout(); fig.savefig(pareto_path, dpi=150); plt.close(fig)
+
+    search_path = os.path.join(combined_dir, f"{target_name}_{len(seed_runs)}seeds_search_front.png")
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    if archive:
+        ac, ae = zip(*archive)
+        ax.semilogy(ac, ae, ".", color="lightgray", alpha=.35, label="all seed archives")
+    ax.semilogy(costs, errors, "o-", color="C3", label=f"union front ({len(seed_runs)} seeds)")
+    ax.set_xlabel("operations"); ax.set_ylabel(ylabel)
+    ax.set_title(f"{target_name}: combined search front ({len(seed_runs)} seeds)")
+    ax.grid(True, which="both", alpha=.3); ax.legend()
+    fig.tight_layout(); fig.savefig(search_path, dpi=150); plt.close(fig)
+    return json_path, pareto_path, search_path
+
+
 def make_plots(outdir=".", recompute=False, search_budget=40, seed=1, front_file=None):
     import os
     import matplotlib

@@ -33,8 +33,14 @@ class Prog:
                 i += 1
 
     def fixed_const_indices(self):
-        return [i for i, n in enumerate(self.nodes)
-                if n[1] == "c" and n[0] in self.fixed_consts]
+        indices = []
+        const_index = 0
+        for n in self.nodes:
+            if n[1] == "c":
+                if n[0] in self.fixed_consts:
+                    indices.append(const_index)
+                const_index += 1
+        return indices
 
     def n_consts(self):
         return sum(1 for n in self.nodes if n[1] == "c")
