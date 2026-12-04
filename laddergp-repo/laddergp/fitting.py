@@ -51,10 +51,10 @@ def forward_and_jac(core, amp, theta, betas, free_idx, fit_betas, x):
     return y, dy
 
 
-def _invert_single_rung(amp, b, target, order, iters=30, rtol=1e-14, atol=1e-15):
+def _invert_single_rung(amp, b, target, order, iters=18, rtol=1e-14, atol=1e-15):
     """Invert amp(y; b) = target using coarse anchor continuation + vectorized damped Newton."""
     n = target.size
-    n_anchors = min(n, 20)
+    n_anchors = min(n, 16)
     anchor_pos = np.unique(np.linspace(0, n - 1, n_anchors, dtype=int))
     anchor_idx = order[anchor_pos]
     anchor_y = np.empty(anchor_idx.size, dtype=float)
@@ -76,7 +76,7 @@ def _invert_single_rung(amp, b, target, order, iters=30, rtol=1e-14, atol=1e-15)
             step = float(np.clip(res / deriv, -0.5 * (1.0 + abs(guess)), 0.5 * (1.0 + abs(guess))))
             accepted = False
             damping = 1.0
-            for _ in range(10):
+            for _ in range(6):
                 trial = guess - damping * step
                 ft = float(amp.eval(np.array([trial]), b)[0])
                 if np.isfinite(ft) and abs(ft - goal) < abs(res):
@@ -230,8 +230,10 @@ def lm_fit(core, amp, k, x, g, kind, theta0, betas0, free, weights, iters, fit_b
     if len(z0) == 0 or len(z0) > len(x):
         return th0, b0
     try:
+        # With an analytical `jac` callable, SciPy's MINPACK `lmder` increments `nfev`
+        # once per residual evaluation (~1-2 per LM iteration), independent of len(z0).
         sol = least_squares(res, z0, jac=jac, method="lm", x_scale="jac",
-                            max_nfev=iters * (len(z0) + 1))
+                            max_nfev=max(25, iters * 2))
         z = sol.x
     except Exception:
         return th0, b0

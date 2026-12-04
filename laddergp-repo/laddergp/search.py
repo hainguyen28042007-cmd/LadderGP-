@@ -47,11 +47,11 @@ def _append_distinct_warm_start(candidates, warm_start, stats=None):
 
 def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, rng=None,
              restarts=6, bucket_theta=None, pullback_stats=None,
-             beta_warm_ray=None):
+             beta_warm_ray=None, max_total_ops=18):
     nA = amp.n_consts(); la = amp.cost()
     amp_degen = la > 0 and is_degenerate_amp(amp)
     th = core.consts() if theta0 is None else np.array(theta0, float)
-    n_nodes, iters, lawson = (48, 18, 1) if cheap else (300, 35, 5)
+    n_nodes, iters, lawson = (48, 18, 1) if cheap else (300, 45, 6)
     ray, prev_b = [], np.zeros((0, nA))
     xt = tg.test(801 if cheap else 4001); gt = tg.g(xt)
     has_free_core = bool(len(th) and np.any(free))
@@ -60,8 +60,8 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
     x_probe = tg.nodes(32) if has_div else None
 
     for k in range(K + 1):
-        if k > 0 and (la == 0 or amp_degen):
-            break  # identity or constant/affine amplifier: skip wasted rungs
+        if k > 0 and (la == 0 or amp_degen or core.cost() + k * la > max_total_ops):
+            break  # skip degenerate or overly bloated rungs
         base = amp.consts()
         if k > 0:
             inherited = next((q for q in beta_warm_ray or () if q.k == k), None)
@@ -85,9 +85,9 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
                 for idx_r in range(n_rs):
                     hi_exp = 1.5 if idx_r % 2 == 0 else 3.8
                     cands.append(np.array([new_const(rng, -2.0, hi_exp) for _ in th]))
-        if k > 0 and has_free_core:
+        if k > 0 and has_free_core and (not cheap or nA == 0):
             high_acc = bool(ray and ray[0].err < 1e-5)
-            pb_nodes, pb_iters = (48, 35) if cheap else ((160, 220) if high_acc else (112, 80))
+            pb_nodes, pb_iters = (48, 30) if cheap else ((160, 220) if high_acc else (112, 80))
             warm = pullback_warm(core, amp, k, tg, th, b0, free,
                                  n_nodes=pb_nodes, iters=pb_iters,
                                  stats=pullback_stats)
@@ -455,8 +455,21 @@ def _propose_child(par, rng, mode, max_core, LA, allow_sqrt, stats,
         amp = identity()
         return core, amp, None
 
-    # Modular crossover (20%): pair a niche-balanced Archive elite's Core with a stratified k>0 Amplifier.
-    if (arch is not None and arch.best and positive_pool and rng.random() < 0.20):
+    # Fast k=0 Core exploration stream (38% in zero-knowledge): discover strong
+    # single-DAG cores at full speed, which modular crossover then pairs with amplifiers.
+    if mode == "zero-knowledge" and rng.random() < 0.38:
+        donor = _select_niche_elite(rng, arch) if (arch is not None and arch.niche_best) else par
+        core = mutate(donor.core, rng, max_core, allow_sqrt=allow_sqrt)
+        amp = identity()
+        folded_core, count = fold_square_tail(core)
+        if count:
+            core = folded_core.simplify()
+            amp = square_amp()
+            stats["fold"] += 1
+        return core, amp, None
+
+    # Modular crossover (22%): pair a niche-balanced Archive elite's Core with a stratified k>0 Amplifier.
+    if (arch is not None and arch.best and positive_pool and rng.random() < 0.35):
         core_donor = _select_niche_elite(rng, arch)
         amp_donor = _pick_stratified_positive(rng, positive_pool, arch)
         if core_donor is not None and amp_donor.amp.cost() > 0:
