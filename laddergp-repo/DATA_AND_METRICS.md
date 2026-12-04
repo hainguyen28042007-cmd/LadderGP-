@@ -21,13 +21,13 @@ published bound is a stronger result.
 baseline at a matched operation budget and computes sampled float64 maximum
 absolute error on 4,001 uniform points. It does not certify either result.
 
-## Float32 ULP diagnostic
+## Float64 search metric
 
-Search candidates are fitted using float64 error. The reported ULP diagnostic
-then casts the inputs and coefficients to float32, executes the candidate, and
-normalizes forward error by the local float32 spacing of the target. It is
-computed only on the evaluation grid. It is not an exhaustive test over all
-float32 values and does not replace a platform-specific benchmark or a proof.
+Search candidates are fitted, validated and ranked using float64 sampled
+real-arithmetic error. The search does not cast inputs or coefficients to
+float32 and does not optimize a hardware-aware ULP objective. This keeps the
+search metric aligned with the real-valued approximation experiments; it is
+still a sampled estimate and not an interval-certified bound.
 
 ## Search cost and hypervolume
 
@@ -55,6 +55,6 @@ reproduced by this repository.
 
 No interval arithmetic is implemented. No result from the sample grids should
 be called a rigorous bound. A publication-quality result needs interval
-verification for headline programs, multiple independent search seeds, a
-matched compute budget, and a separate float32/hardware-aware protocol if
-making implementation-level claims.
+verification for headline programs, multiple independent search seeds and a
+matched compute budget. Float32 or hardware-aware claims require a separate
+explicit protocol, which is outside the current float64 search.

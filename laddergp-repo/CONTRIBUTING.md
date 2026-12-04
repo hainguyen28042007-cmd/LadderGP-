@@ -7,8 +7,8 @@ When changing an evaluator or metric:
 
 1. State the target function, domain, error definition, precision, and sample
    grid next to the output.
-2. Keep real-arithmetic error, float32 ULP error, and hardware throughput as
-   separate measurements.
+2. Keep the float64 real-arithmetic search metric separate from any future
+   hardware-specific measurements.
 3. Record seeds, wall-clock budget, operation-count convention, and dependency
    versions for reported search results.
 4. Do not change the hypervolume reference or cost window without updating the

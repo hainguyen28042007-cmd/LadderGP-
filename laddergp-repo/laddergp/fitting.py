@@ -1,7 +1,7 @@
 """Constant fitting, pull-back warm starts, and numerical error metrics."""
 import numpy as np
 from scipy.optimize import least_squares
-from .dag import identity, live_square_count
+from .dag import identity
 
 
 def forward(core, amp, theta, betas, x):
@@ -136,59 +136,16 @@ def max_err(core, amp, th, bs, x, g, kind):
     e = np.where(np.isfinite(e), e, np.inf)
     return float(np.max(e))
 
-def fitness_score(core, amp, err, theta, betas, *, square_weight=1e6,
-                  constant_weight=0.02, hi=100.0):
-    """Selection score; ``err`` remains the reported numerical error.
-
-    The square term strongly discourages live self-products in the core,
-    while the constant term is a soft log-barrier.  Both are multiplicative
-    so the raw sampled error is still preserved for reporting and archiving.
-    """
+def fitness_score(err, theta, betas, *, constant_weight=0.02, hi=100.0):
+    """Score sampled error with only a generic soft barrier on large constants."""
     if not np.isfinite(err):
         return float(err)
-    squares = live_square_count(core)
     vals = np.concatenate([np.asarray(theta, float).ravel(),
                            np.asarray(betas, float).ravel()])
     av = np.maximum(np.abs(vals), np.finfo(float).tiny)
     outside = np.maximum(0.0, np.log(av / hi)) ** 2
     regularizer = float(np.sum(outside))
-    return float(err * (1.0 + square_weight * squares +
-                        constant_weight * regularizer))
-
-def max_ulp_error(core, amp, th, bs, x, tg):
-    """Sampled float32 forward error normalized by local target float32 spacing."""
-    if tg.kind != "rel":
-        return None  # ULP scoring near zeros is not used for absolute-error targets.
-    
-    # A float64 candidate can be finite while still being outside the float32
-    # range.  Casting such a value directly produces ``inf`` and emits a
-    # RuntimeWarning.  Treat that candidate as an unrepresentable float32
-    # realization instead; this is exactly what the ULP metric is meant to
-    # penalize, and it keeps the search log free of avoidable warnings.
-    f32max = float(np.finfo(np.float32).max)
-
-    def fits_float32(values):
-        a = np.asarray(values, dtype=np.float64)
-        return bool(np.all(np.isfinite(a)) and np.all(np.abs(a) <= f32max))
-
-    if not (fits_float32(x) and fits_float32(th) and fits_float32(bs)):
-        return float("inf")
-
-    with np.errstate(all="ignore"):
-        x32 = np.asarray(x, dtype=np.float32)
-        th32 = np.asarray(th, dtype=np.float32)
-        bs32 = np.asarray(bs, dtype=np.float32)
-        oracle64 = np.asarray(tg.g(np.asarray(x, dtype=np.float64)), dtype=np.float64)
-        oracle32 = oracle64.astype(np.float32)
-    with np.errstate(all="ignore"):
-        f32 = np.asarray(forward(core, amp, th32, bs32, x32), dtype=np.float32)
-    # Minimum positive float32 subnormal; retained only for diagnostic ULP
-    # reporting, never used by the float64 fitness optimizer.
-    spacing = np.maximum(np.abs(np.spacing(oracle32)).astype(np.float64),
-                         float(2.0 ** -149))
-    ulps = np.abs(f32.astype(np.float64) - oracle64) / spacing
-    ulps = np.where(np.isfinite(ulps), ulps, np.inf)
-    return float(np.max(ulps))
+    return float(err * (1.0 + constant_weight * regularizer))
 
 def fit_minimax(core, amp, k, tg, theta0, betas0, free, n_nodes=400, iters=40, lawson=6,
                 fit_betas=True):
@@ -209,34 +166,18 @@ def fit_minimax(core, amp, k, tg, theta0, betas0, free, n_nodes=400, iters=40, l
 
 def pullback_warm(core, amp, k, tg, theta0, betas0, free, n_nodes=200, iters=300,
                   stats=None):
-    """Fit the core to the pulled-back target A^{-k} g  (no residual amplification)."""
-    from .dag import is_square_amp, is_theory_square_amp
-    is_square = is_square_amp(amp) or is_theory_square_amp(amp)
+    """Fit the core to A^{-k} g; return None when no distinct warm start exists."""
     if stats is not None:
         stats["pullback_calls"] += 1
-        # Keep a separate counter for the canonical y*y amplifier.  Import
-        # locally to avoid coupling the fitting module's import graph.
-        stats["pullback_square_calls"] += int(is_square)
     x = tg.nodes(n_nodes); g = tg.g(x)
-    # For A(y)=y*y-beta, real inversion requires target + beta >= 0.
-    # Keep the current fit when it is already safe; otherwise move only the
-    # warm-start beta to the smallest globally safe value for this target.
-    pull_betas = np.asarray(betas0, float).copy()
-    if is_square:
-        floor = -float(np.min(g)) + 1e-6
-        pull_betas = np.maximum(pull_betas, floor)
-        if betas0.size:
-            betas0[...] = pull_betas
-    t = pullback(amp, pull_betas, g, x=x)
+    t = pullback(amp, betas0, g, x=x)
     if stats is not None:
         ok = t is not None
         stats["pullback_success"] += int(ok)
         stats["pullback_failure"] += int(not ok)
-        stats["pullback_square_success"] += int(ok and is_square)
-        stats["pullback_square_failure"] += int((not ok) and is_square)
         stats["pullback_fallback"] += int(not ok)
     if t is None or len(theta0) == 0:
-        return np.array(theta0, float)
+        return None
     ident = identity()
     th, _ = lm_fit(core, ident, 0, x, t, tg.kind, theta0, np.zeros((0, 0)), free, np.ones(len(x)), iters)
     return th

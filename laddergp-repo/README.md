@@ -7,8 +7,23 @@ the resulting accuracy-versus-operation-count ray.
 
 The implementation is split into small modules by responsibility and can be
 used as an installable Python project. It is experimental software: it does **not** provide interval
-certification, an exhaustive float32 ULP proof, or a hardware throughput
-benchmark. Sampled maxima must not be described as proven error bounds.
+certification or a hardware throughput benchmark. Sampled maxima must not be
+described as proven error bounds.
+
+Search defaults to `--mode zero-knowledge`: both Core and Amplifier start as
+the identity (`return x`), with no target-name branches, hand-seeded amplifier
+forms, or target-specific candidate filters. A generic fold can extract
+repeated self-product tails already discovered in Core and represent them as
+amplifier rungs. Two explicit comparison modes are also provided on the same
+engine:
+
+- `--mode theory-guided`: seeds Amplifier with an algebraic target recurrence
+  whose constants remain free fit parameters.
+- `--mode no-amp` (or `--no-amp`): disables the amplifier (`K=0`, no
+  fold/unfold), recovering the single-DAG AutoNumerics-Zero search space with
+  the LM/Lawson inner loop.
+
+Selection uses generic constant regularization across all modes.
 
 ## Install
 
@@ -31,7 +46,9 @@ checkout, use `python -m laddergp ...`.
 python -m laddergp tests
 python -m laddergp table1 --kmax 5
 python -m laddergp table2
-python -m laddergp search --target exp2 --budget 7200 --seeds 10
+python -m laddergp search --target exp2 --mode zero-knowledge --budget 7200 --seeds 10
+python -m laddergp search --target exp2 --mode theory-guided --budget 7200 --seeds 10
+python -m laddergp search --target exp2 --no-amp --budget 7200 --seeds 10
 python -m laddergp plot --budget 40 --outdir figs
 python -m laddergp pareto --budget 40 --outdir figs
 ```
@@ -52,10 +69,8 @@ comparing runs.
   zero are added. Candidate error is then a sampled maximum on a uniform grid
   plus logarithmic stress points. The mathematical target remains `(0, 1]`;
   a finite grid is not a certificate over that interval.
-- Float32 ULP error is measured on the sampled evaluation inputs after casting
-  inputs and coefficients to float32. Candidates are fit in float64, and the
-  grid does not enumerate every float32 input. Treat this as a diagnostic,
-  not as the paper's hardware-aware optimization or an all-input guarantee.
+- Search fitting and candidate selection use float64 real-arithmetic error.
+  No float32 casting or hardware-aware ULP objective is used by the search.
 - Search hypervolume is a discrete sum over integer operation budgets 1 to 12,
   with accuracy reference `a = -log10(error) = 0`. Keep the range and reference
   fixed across comparisons.

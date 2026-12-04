@@ -12,7 +12,8 @@ def _load_recorded_front(front_file):
     return [(int(cost), float(error)) for cost, error in data["front"]]
 
 
-def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=None):
+def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=None,
+                    *, mode=None, budget_s=None):
     """Save one seed's archive/front as JSON plus search/Pareto PNGs."""
     import os
     import matplotlib
@@ -30,6 +31,8 @@ def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=
     payload = {
         "target": target_name,
         "seed": int(seed),
+        "mode": mode,
+        "budget_seconds": None if budget_s is None else float(budget_s),
         "hypervolume": None if hypervolume is None else float(hypervolume),
         "front": [[cost, error] for cost, error in points],
         "archive": [[cost, error] for cost, error in archive_points],
@@ -62,7 +65,7 @@ def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=
     return json_path, pareto_path, search_path
 
 
-def save_combined_fronts(outdir, target_name, seed_runs):
+def save_combined_fronts(outdir, target_name, seed_runs, *, mode=None, budget_s=None):
     """Save the union archive/front and summary plots across all seeds."""
     import os
     import matplotlib
@@ -75,6 +78,8 @@ def save_combined_fronts(outdir, target_name, seed_runs):
     front = pareto_filter(archive)
     payload = {
         "target": target_name,
+        "mode": mode,
+        "budget_seconds": None if budget_s is None else float(budget_s),
         "seed_count": len(seed_runs),
         "seeds": [run["seed"] for run in seed_runs],
         "hypervolumes": [run["hypervolume"] for run in seed_runs],
@@ -108,7 +113,7 @@ def save_combined_fronts(outdir, target_name, seed_runs):
     return json_path, pareto_path, search_path
 
 
-def make_plots(outdir=".", recompute=False, search_budget=40, seed=1, front_file=None):
+def make_plots(outdir=".", recompute=False, search_budget=40, seed=1, front_file=None, mode="zero-knowledge"):
     import os
     import matplotlib
     matplotlib.use("Agg")
@@ -148,7 +153,7 @@ def make_plots(outdir=".", recompute=False, search_budget=40, seed=1, front_file
         front_label = "LadderGP seed 1 (1800s, recorded)"
         archive_label = "recorded front points"
     else:
-        arch, st = search(TARGETS["exp2"], K=3, budget_s=search_budget, seed=seed, verbose=False)
+        arch, st = search(TARGETS["exp2"], K=3, budget_s=search_budget, seed=seed, verbose=False, mode=mode)
         fr = arch.front()
         pts = [(c, e) for c, (e, _, _) in arch.best.items()]
         front_label = f"LadderGP front ({search_budget}s, seed {seed})"
@@ -179,7 +184,7 @@ def hv_area(front, c0, c1):
         tot += max(0.0, accuracy)
     return tot
 
-def plot_pareto(outdir="figs", search_budget=40, seed=1, front_file=None):
+def plot_pareto(outdir="figs", search_budget=40, seed=1, front_file=None, mode="zero-knowledge"):
     import os
     import matplotlib
     matplotlib.use("Agg")
@@ -187,7 +192,7 @@ def plot_pareto(outdir="figs", search_budget=40, seed=1, front_file=None):
     os.makedirs(outdir, exist_ok=True)
     recorded_front = _load_recorded_front(front_file) if front_file else None
     if recorded_front is None:
-        arch, _ = search(TARGETS["exp2"], K=3, budget_s=search_budget, seed=seed, verbose=False)
+        arch, _ = search(TARGETS["exp2"], K=3, budget_s=search_budget, seed=seed, verbose=False, mode=mode)
         search_points = [(c, e) for c, (e, _, _) in arch.best.items() if c > 0]
         search_name = f"LadderGP search ({search_budget}s)"
     else:

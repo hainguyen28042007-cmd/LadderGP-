@@ -146,49 +146,30 @@ def from_code(src):
 def identity():
     return Prog([], 0)
 
-def canonicalize_input_self_division(p):
-    """Rewrite literal x/x to a fixed constant 1.
-
-    This is valid only when the caller has proved the input domain excludes
-    zero.  The fixed marker prevents the fitter from changing 1 into another
-    free constant.
-    """
-    q = p.copy()
-    for n in q.nodes:
-        if n[1] == "/" and n[2] == 0 and n[3] == 0:
-            n[1], n[2], n[3] = "c", 1.0, None
-            q.fixed_consts.add(n[0])
-    return q.prune()
-
 def square_amp():
-    """y*y  (used only to canonicalise a folded squaring tail, never injected by hand)."""
+    """Canonical one-operation amplifier for a self-product tail found in Core."""
     return Prog([[1, "*", 0, 0]], 1)
 
-def theory_square_amp():
-    """Canonical exp2 rung: A(y) = y*y - beta."""
-    return Prog([[1, "*", 0, 0], [2, "c", 0.0, None], [3, "-", 1, 2]], 3)
+def theory_amplifier(target_name):
+    """Return a target-identity amplifier used as a weak structural prior.
 
-def is_theory_square_amp(p):
-    """Return whether p is exactly the canonical y*y-beta rung."""
-    live = p.live()
-    if p.cost() != 2 or p.out == 0 or len(live) != 3:
-        return False
-    by = {n[0]: n for n in p.nodes}
-    out = by.get(p.out)
-    if out is None or out[1] != "-":
-        return False
-    sq = by.get(out[2]); const = by.get(out[3])
-    return (sq is not None and sq[1] == "*" and sq[2] == 0 and sq[3] == 0
-            and const is not None and const[1] == "c")
-
-def mutate_square(p, rng, max_ops):
-    """Directed mutation: append a square of the current output."""
-    q = p.copy()
-    nu = q.next_uid()
-    q.nodes.append([nu, "*", q.out, q.out])
-    q.out = nu
-    q.prune()
-    return q if q.cost() <= max_ops else p.copy()
+    The recurrence is exact algebraically; its constants remain fit parameters.
+    These are not complete target programs and do not seed a solved candidate.
+    """
+    if target_name == "exp2":       # 2**(2x) = (2**x)**2
+        return square_amp()
+    if target_name == "cos":        # cos(2x) = 2*cos(x)**2 - 1
+        return Prog([[1, "c", 2.0, None], [2, "c", 1.0, None],
+                     [3, "*", 0, 0], [4, "*", 1, 3],
+                     [5, "-", 4, 2]], 5)
+    if target_name == "tanh":       # tanh(2x) = 2*tanh(x)/(1+tanh(x)**2)
+        return Prog([[1, "c", 2.0, None], [2, "c", 1.0, None],
+                     [3, "*", 0, 0], [4, "+", 2, 3],
+                     [5, "*", 1, 0], [6, "/", 5, 4]], 6)
+    if target_name == "log1p":      # log(1+2x+x**2) = 2*log(1+x)
+        return Prog([[1, "c", 2.0, None], [2, "*", 0, 0],
+                     [3, "*", 1, 0], [4, "+", 2, 3]], 4)
+    raise ValueError(f"no theory-guided amplifier prior for target {target_name!r}")
 
 def compose(p, a):
     """a o p  (apply amplifier a to the output of p)."""
@@ -198,6 +179,26 @@ def compose(p, a):
         q.nodes.append([nu, op, x if op == "c" else m[x], y if op == "c" else m[y]]); nu += 1
     q.out = m[a.out]
     return q.prune()
+
+def fold_square_tail(p):
+    """Extract repeated output self-products from Core; return (base_core, count)."""
+    by = {n[0]: n for n in p.nodes}
+    count, node_id = 0, p.out
+    while node_id != 0:
+        node = by[node_id]
+        if node[1] != "*" or node[2] != node[3]:
+            break
+        count += 1
+        node_id = node[2]
+    return Prog(p.nodes, node_id, p.fixed_consts).prune(), count
+
+def is_square_amp(p):
+    """Whether the amplifier is exactly the canonical one-node y*y program."""
+    if p.cost() != 1 or p.out == 0:
+        return False
+    node = next((n for n in p.nodes if n[0] == p.out), None)
+    return (node is not None and node[1] == "*" and
+            node[2] == 0 and node[3] == 0)
 
 def _edges(p):
     E = [("out", None)]
@@ -246,41 +247,6 @@ def mutate(p, rng, max_ops):
         else: q.nodes[e[0]][e[1]] = u
     q.prune()
     return q if q.cost() <= max_ops else p.copy()
-
-def fold_square_tail(p):
-    """Detect a repeated squaring tail  ((g^2)^2)^2 ...  of a core and strip it: returns (C', s)."""
-    by = {n[0]: n for n in p.nodes}
-    s, u = 0, p.out
-    while u != 0 and by[u][1] == "*" and by[u][2] == by[u][3]:
-        s += 1; u = by[u][2]
-    return Prog(p.nodes, u).prune(), s
-
-def live_square_count(p):
-    """Count live self-products in a program (the structural amplifier pattern)."""
-    live = p.live()
-    return sum(1 for n in p.nodes
-               if n[0] in live and n[1] == "*" and n[2] == n[3])
-
-def is_square_amp(p):
-    """True only for the canonical single-node y*y amplifier."""
-    live = p.live()
-    node = next((n for n in p.nodes if n[0] == p.out), None)
-    return (p.cost() == 1 and p.out != 0 and len(live) == 1 and node is not None
-            and node[1] == "*" and node[2] == 0 and node[3] == 0)
-
-def is_affine_amp(p, tol=1e-10):
-    """Numerically reject amplifiers whose second finite difference is zero."""
-    if p.cost() == 0:
-        return False
-    y = np.array([-0.75, 0.0, 0.75])
-    try:
-        v = np.asarray(p.eval(y, p.consts()), dtype=float)
-    except Exception:
-        return False
-    if not np.all(np.isfinite(v)):
-        return False
-    second = v[2] - 2.0 * v[1] + v[0]
-    return abs(second) <= tol * max(1.0, float(np.max(np.abs(v))))
 
 def unfold(core, amp, theta_amp=None):
     """Inverse of fold: absorb one amplifier application into the core."""
