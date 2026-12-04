@@ -91,6 +91,19 @@ class Prog:
                     const_val[uid] = float(a)
                     continue
 
+                # Canonicalize division by a non-fixed constant (u / c -> u * (1/c)) so '/' always means variable denominator.
+                if (op == "/" and b in const_val and b not in self.fixed_consts and
+                        abs(const_val[b]) > 1e-300 and np.isfinite(1.0 / const_val[b]) and a not in const_val):
+                    inv_uid = 1 + max([0] + [n[0] for n in self.nodes] + [n[0] for n in new_nodes])
+                    inv_val = float(1.0 / const_val[b])
+                    inv_node = [inv_uid, "c", inv_val, None]
+                    new_nodes.append(inv_node)
+                    by_id[inv_uid] = inv_node
+                    const_val[inv_uid] = inv_val
+                    b = inv_uid
+                    op = "*"
+                    changed = True
+
                 # Self-cancellation identities on identical non-constant operands (when finite).
                 if op == "-" and a == b:
                     new_nodes.append([uid, "c", 0.0, None])
@@ -239,6 +252,35 @@ class Prog:
                             node[2], node[3] = c_node, w_id
                             changed = True
                             break
+                    # Distribute (c / u +/- u) * u -> u * u +/- c when inner nodes are single-use.
+                    if op == "*":
+                        for sum_id, mul_u in ((a, b), (b, a)):
+                            if sum_id not in by_id or use_counts.get(sum_id, 0) != 1:
+                                continue
+                            _, sop, sx, sy = by_id[sum_id]
+                            if sop not in ("+", "-"):
+                                continue
+                            div_id, plain_u, div_first = (
+                                (sx, sy, True) if (sx in by_id and by_id[sx][1] == "/" and sy == mul_u) else
+                                (sy, sx, False) if (sy in by_id and by_id[sy][1] == "/" and sx == mul_u) else
+                                (None, None, False)
+                            )
+                            if div_id is None or use_counts.get(div_id, 0) != 1:
+                                continue
+                            _, _, num_c, den_u = by_id[div_id]
+                            if den_u == mul_u and _is_free_const(num_c):
+                                # Reuse sum_id for u * u and current node for +/- with num_c.
+                                by_id[sum_id][1], by_id[sum_id][2], by_id[sum_id][3] = "*", mul_u, mul_u
+                                if sop == "+":
+                                    node[1], node[2], node[3] = "+", sum_id, num_c
+                                elif div_first:  # (c/u - u) * u = c - u*u
+                                    node[1], node[2], node[3] = "-", num_c, sum_id
+                                else:            # (u - c/u) * u = u*u - c
+                                    node[1], node[2], node[3] = "-", sum_id, num_c
+                                changed = True
+                                break
+                        if changed:
+                            break
             self.prune()
             if not changed:
                 break
@@ -247,6 +289,76 @@ class Prog:
     def cost(self):
         L = self.live()
         return sum(1 for n in self.nodes if n[0] in L and n[1] != "c")
+
+    def has_division(self):
+        L = self.live()
+        return any(n[0] in L and n[1] == "/" for n in self.nodes)
+
+    def is_pole_free(self, x, theta=None, limit=1e150):
+        """Check that all denominators stay strictly single-signed and finite across x."""
+        v = {0: np.asarray(x, dtype=float)}
+        ci = 0
+        with np.errstate(all="ignore"):
+            for uid, op, a, b in self.nodes:
+                if op == "c":
+                    val = float(a if theta is None or uid in self.fixed_consts else theta[ci])
+                    ci += 1
+                    if not np.isfinite(val):
+                        return False
+                    v[uid] = val
+                elif op == "+":
+                    v[uid] = v[a] + v[b]
+                elif op == "-":
+                    v[uid] = v[a] - v[b]
+                elif op == "*":
+                    v[uid] = v[a] * v[b]
+                elif op == "sqrt":
+                    va = np.asarray(v[a], dtype=float)
+                    if np.any(~np.isfinite(va)) or float(np.min(va)) < 0.0:
+                        return False
+                    v[uid] = np.sqrt(va)
+                else:
+                    vb = np.asarray(v[b], dtype=float)
+                    if np.any(~np.isfinite(vb)):
+                        return False
+                    if vb.ndim == 0:
+                        if abs(float(vb)) <= 1e-12:
+                            return False
+                    else:
+                        if not (float(np.min(vb)) > 1e-12 or float(np.max(vb)) < -1e-12):
+                            return False
+                    v[uid] = v[a] / vb
+                arr = np.asarray(v[uid], dtype=float)
+                if np.any(~np.isfinite(arr)) or float(np.max(np.abs(arr))) > limit:
+                    return False
+        return True
+
+    def sample_pole_free_thetas(self, x_probe, rng, count):
+        """Sample up to `count` random constant vectors whose denominators do not cross zero."""
+        n_c = self.n_consts()
+        if count <= 0 or n_c == 0:
+            return []
+        base = self.consts()
+        fixed_idx = set(self.fixed_const_indices())
+        accepted = []
+        max_draws = count * 18
+        for draw in range(max_draws):
+            hi_exp = 1.6 if draw % 2 == 0 else 3.8
+            cand = np.array([
+                base[i] if i in fixed_idx else new_const(rng, -2.0, hi_exp)
+                for i in range(n_c)
+            ], dtype=float)
+            if self.is_pole_free(x_probe, cand):
+                accepted.append(cand)
+                if len(accepted) >= count:
+                    break
+        while len(accepted) < count:
+            hi_exp = 1.6 if len(accepted) % 2 == 0 else 3.8
+            accepted.append(np.array([
+                base[i] if i in fixed_idx else new_const(rng, -2.0, hi_exp)
+                for i in range(n_c)
+            ], dtype=float))
+        return accepted
 
     def eval(self, x, theta=None):
         v = {0: x}
@@ -535,35 +647,51 @@ def _earlier(p, pos):
 def new_const(rng, lo=-2.0, hi=3.5):
     return rng.choice((-1, 1)) * 10 ** rng.uniform(lo, hi)
 
-def _mutate_once(p, rng, max_ops, allow_sqrt=False):
+def _mutate_once(p, rng, max_ops, allow_sqrt=False, focus_uids=None):
     q = p.copy()
+    focus = set(focus_uids or ())
     # An empty program has nothing to delete or rewire; always insert on it.
     r = 0.0 if not q.nodes else rng.random()
-    if r < 0.48:  # insert a vertex on a random edge
-        e = rng.choice(_edges(q))
+    touched = set()
+    if r < 0.50:  # insert a vertex on an edge (optionally localized near previous step)
+        all_edges = _edges(q)
+        if focus and rng.random() < 0.55:
+            local_edges = [
+                ed for ed in all_edges
+                if (ed[0] == "out" and q.out in focus) or
+                   (ed[0] != "out" and (q.nodes[ed[0]][0] in focus or q.nodes[ed[0]][ed[1]] in focus))
+            ]
+            e = rng.choice(local_edges) if local_edges else rng.choice(all_edges)
+        else:
+            e = rng.choice(all_edges)
         if e[0] == "out": cons, pos, src = None, len(q.nodes), q.out
         else: cons, pos = q.nodes[e[0]], e[0]; src = cons[e[1]]
         nu = q.next_uid()
         if allow_sqrt and rng.random() < 0.2:
             q.nodes.insert(pos, [nu, "sqrt", src, None])
+            touched.update((nu, src))
         else:
-            if rng.random() < 0.42:
+            if rng.random() < 0.44:
                 q.nodes.insert(pos, [nu, "c", new_const(rng), None]); other = nu; nu += 1; pos += 1
             else:
                 earlier = _earlier(q, pos)
-                # Prefer reusing intermediate values (and self-products) slightly over raw constants.
+                local_src = [u for u in earlier if u in focus or u == src]
                 non_const = [0] + [n[0] for n in q.nodes[:pos] if n[1] != "c"]
-                pool_src = non_const if (non_const and rng.random() < 0.75) else earlier
-                other = rng.choice(pool_src)
+                if local_src and focus and rng.random() < 0.55:
+                    other = rng.choice(local_src)
+                elif non_const and rng.random() < 0.75:
+                    other = rng.choice(non_const)
+                else:
+                    other = rng.choice(earlier)
             a, b = (src, other) if rng.random() < 0.5 else (other, src)
             op = rng.choice(OPS)
-            # Avoid trivial x - x or x / x self-cancellations at creation time.
             if a == b and op in ("-", "/"):
                 op = "*" if rng.random() < 0.7 else "+"
             q.nodes.insert(pos, [nu, op, a, b])
+            touched.update((nu, a, b))
         if cons is None: q.out = nu
         else: cons[e[1]] = nu
-    elif r < 0.74:  # delete a vertex (replace its uses by one of its operands)
+    elif r < 0.75:  # delete a vertex (replace its uses by one of its operands)
         cand = [n for n in q.nodes]
         if cand:
             n = rng.choice(cand)
@@ -579,22 +707,28 @@ def _mutate_once(p, rng, max_ops, allow_sqrt=False):
                     if m[1] != "sqrt" and m[3] == n[0]: m[3] = rep
             if q.out == n[0]: q.out = rep
             q.nodes.remove(n)
+            touched.add(rep)
     else:  # rewire a random edge
         e = rng.choice(_edges(q))
         pos = len(q.nodes) if e[0] == "out" else e[0]
         u = rng.choice(_earlier(q, pos))
         if e[0] == "out": q.out = u
         else: q.nodes[e[0]][e[1]] = u
-    q.simplify()
-    return q if q.cost() <= max_ops else p.copy()
+        touched.add(u)
+    q.prune()
+    return (q, touched) if q.cost() <= max_ops else (p.copy(), set())
 
 def mutate(p, rng, max_ops, allow_sqrt=False):
-    # Occasional 2-step mutations allow crossing 1-edge structural valleys (e.g. c1/u + u).
-    steps = 2 if rng.random() < 0.25 else 1
+    # 1..3 raw graph edits before peephole simplify so 2-edge rational/polynomial motifs aren't folded mid-step.
+    u = rng.random()
+    steps = 1 if u < 0.55 else (2 if u < 0.87 else 3)
     q = p.copy()
+    focus = set()
+    headroom = max_ops + 2
     for _ in range(steps):
-        q = _mutate_once(q, rng, max_ops, allow_sqrt=allow_sqrt)
-    return q
+        q, focus = _mutate_once(q, rng, headroom, allow_sqrt=allow_sqrt, focus_uids=focus)
+    q.simplify()
+    return q if q.cost() <= max_ops else p.copy()
 
 def unfold(core, amp, theta_amp=None):
     """Inverse of fold: absorb one amplifier application into the core."""

@@ -55,8 +55,9 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
     ray, prev_b = [], np.zeros((0, nA))
     xt = tg.test(801 if cheap else 4001); gt = tg.g(xt)
     has_free_core = bool(len(th) and np.any(free))
-    has_div = any(n[1] == "/" for n in core.nodes)
+    has_div = core.has_division()
     eff_restarts = restarts if has_div else min(2, restarts)
+    x_probe = tg.nodes(32) if has_div else None
 
     for k in range(K + 1):
         if k > 0 and (la == 0 or amp_degen):
@@ -74,12 +75,16 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
         cands = [th]
         if k == 0 and has_free_core and rng is not None:
             if bucket_theta is not None and len(bucket_theta) == len(th):
-                _append_distinct_warm_start(cands, bucket_theta)
-            n_rs = 1 if cheap else eff_restarts
-            for idx_r in range(n_rs):
-                # Span both O(1) and Pade-scale O(10^2..10^3) regimes so nested rationals escape 1-pole traps.
-                hi_exp = 1.5 if idx_r % 2 == 0 else 3.8
-                cands.append(np.array([new_const(rng, -2.0, hi_exp) for _ in th]))
+                if not has_div or core.is_pole_free(x_probe, bucket_theta):
+                    _append_distinct_warm_start(cands, bucket_theta)
+            n_rs = (3 if has_div else 1) if cheap else eff_restarts
+            if has_div:
+                for pf_th in core.sample_pole_free_thetas(x_probe, rng, n_rs):
+                    _append_distinct_warm_start(cands, pf_th)
+            else:
+                for idx_r in range(n_rs):
+                    hi_exp = 1.5 if idx_r % 2 == 0 else 3.8
+                    cands.append(np.array([new_const(rng, -2.0, hi_exp) for _ in th]))
         if k > 0 and has_free_core:
             high_acc = bool(ray and ray[0].err < 1e-5)
             pb_nodes, pb_iters = (48, 35) if cheap else ((160, 220) if high_acc else (112, 80))
@@ -151,25 +156,50 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
 
 class Archive:
     def __init__(self):
-        self.best = {}  # cost -> (err, individual, k)
+        self.best = {}        # cost -> (err, individual, k)
+        self.niche_best = {}  # (cost, is_rational) -> (err, individual, k)
 
     def envelope(self, cost):
         v = [e for c, (e, _, _) in self.best.items() if c <= cost]
         return min(v) if v else np.inf
 
+    def niche_envelope(self, cost, is_rational):
+        v = [e for (c, rat), (e, _, _) in self.niche_best.items()
+             if rat == bool(is_rational) and c <= cost]
+        return min(v) if v else np.inf
+
     def add(self, ind):
         imp = False
+        core_rat = ind.core.has_division()
+        amp_rat = ind.amp.has_division()
         for r in ind.ray:
+            if not np.isfinite(r.err):
+                continue
             score = r.score if np.isfinite(r.score) else fitness_score(
                 r.err, r.theta, r.betas)
+            # 1. Global best per operation cost (used for Pareto front and HV).
             old = self.best.get(r.cost)
             old_r = (next((q for q in old[1].ray if q.k == old[2]), None)
                      if old is not None else None)
             old_score = (old_r.score if old_r is not None and np.isfinite(old_r.score)
                          else fitness_score(old[0], old_r.theta, old_r.betas)
                          if old_r is not None else np.inf)
-            if np.isfinite(r.err) and score < old_score:
-                self.best[r.cost] = (r.err, ind, r.k); imp = True
+            if score < old_score:
+                self.best[r.cost] = (r.err, ind, r.k)
+                imp = True
+
+            # 2. Dual structural niche (polynomial vs rational) to preserve rational stepping stones.
+            is_rat = bool(core_rat or (r.k > 0 and amp_rat))
+            nkey = (r.cost, is_rat)
+            n_old = self.niche_best.get(nkey)
+            n_old_r = (next((q for q in n_old[1].ray if q.k == n_old[2]), None)
+                       if n_old is not None else None)
+            n_old_score = (n_old_r.score if n_old_r is not None and np.isfinite(n_old_r.score)
+                           else fitness_score(n_old[0], n_old_r.theta, n_old_r.betas)
+                           if n_old_r is not None else np.inf)
+            if score < n_old_score:
+                self.niche_best[nkey] = (r.err, ind, r.k)
+                imp = True
         return imp
 
     def front(self):
@@ -304,13 +334,28 @@ def _relative_envelope_gap(ind, arch):
     return best_gap
 
 
+def _select_niche_elite(rng, arch):
+    """Pick an Archive elite with 50/50 balance between rational and polynomial niches."""
+    poly_elites = [v[1] for (_, rat), v in arch.niche_best.items() if not rat]
+    rat_elites = [v[1] for (_, rat), v in arch.niche_best.items() if rat]
+    if poly_elites and rat_elites:
+        group = rat_elites if rng.random() < 0.5 else poly_elites
+        return rng.choice(group)
+    if rat_elites:
+        return rng.choice(rat_elites)
+    if poly_elites:
+        return rng.choice(poly_elites)
+    if arch.best:
+        return rng.choice(list(arch.best.values()))[1]
+    return None
+
+
 def _select_parent(rng, arch, pool, positive_pool, root):
-    """Cost-stratified Pareto selection: balance archive elites, k>0 rays, and near-front pool."""
-    elites = [entry[1] for entry in arch.best.values()]
+    """Dual-niche Pareto selection: balance rational/poly elites, k>0 rays, and near-front pool."""
     u = rng.random()
-    if elites and u < 0.55:
-        # Uniform across distinct cost slots in Archive so larger cores (5..10 ops) get equal mutation budget.
-        return rng.choice(elites)
+    elite = _select_niche_elite(rng, arch) if u < 0.58 else None
+    if elite is not None:
+        return elite
     if positive_pool and u < 0.82:
         return _pick_stratified_positive(rng, positive_pool, arch)
     if pool:
@@ -353,7 +398,7 @@ def _init_worker_env():
 def _evaluate_candidate_worker(task):
     """Picklable worker entry point for multi-process evaluation on Windows/POSIX."""
     (target_name, core, amp, effective_K, free, key, bt, beta_warm_ray,
-     use_racing, margin, envelopes, child_seed) = task
+     use_racing, margin, envelopes, niche_envelopes, child_seed) = task
     tg = TARGETS[target_name]
     rng = random.Random(child_seed)
     local_stats = {
@@ -377,8 +422,13 @@ def _evaluate_candidate_worker(task):
         local_stats["cheap_fit_seconds"] += time.perf_counter() - t0
         local_stats["cheap_rung_fits"] += len(ray_c)
         eff_margin = margin + (0.25 if core.cost() >= 6 else 0.0)
+        core_rat = core.has_division()
+        amp_rat = amp.has_division()
         passed = any(
-            r_.err <= envelopes.get(r_.cost, np.inf) * (10.0 ** eff_margin)
+            r_.err <= max(
+                envelopes.get(r_.cost, np.inf),
+                niche_envelopes.get((r_.cost, bool(core_rat or (r_.k > 0 and amp_rat))), np.inf),
+            ) * (10.0 ** eff_margin)
             for r_ in ray_c
         )
         if not passed:
@@ -405,11 +455,11 @@ def _propose_child(par, rng, mode, max_core, LA, allow_sqrt, stats,
         amp = identity()
         return core, amp, None
 
-    # Modular crossover (20%): pair an Archive elite's Core with a stratified k>0 Amplifier.
+    # Modular crossover (20%): pair a niche-balanced Archive elite's Core with a stratified k>0 Amplifier.
     if (arch is not None and arch.best and positive_pool and rng.random() < 0.20):
-        core_donor = rng.choice(list(arch.best.values()))[1]
+        core_donor = _select_niche_elite(rng, arch)
         amp_donor = _pick_stratified_positive(rng, positive_pool, arch)
-        if amp_donor.amp.cost() > 0:
+        if core_donor is not None and amp_donor.amp.cost() > 0:
             core = core_donor.core.copy()
             amp = amp_donor.amp.copy()
             if rng.random() < 0.35:
@@ -529,9 +579,13 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
             stats["bucket_hits"] += 1
         max_cost = max_core + effective_K * max(1, LA)
         envelopes = {c: arch.envelope(c) for c in range(max_cost + 1)}
+        niche_envelopes = {
+            (c, is_rat): arch.niche_envelope(c, is_rat)
+            for c in range(max_cost + 1) for is_rat in (False, True)
+        }
         child_seed = rng.randrange(1 << 30)
         return (tg.name, core, amp, effective_K, free, key, bt,
-                beta_warm_ray, use_racing, margin, envelopes, child_seed)
+                beta_warm_ray, use_racing, margin, envelopes, niche_envelopes, child_seed)
 
     if workers == 1:
         while time.time() - t0 < budget_s:

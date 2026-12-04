@@ -149,5 +149,24 @@ def run_tests():
     assert bloated.cost() == 3 and np.allclose(bloated.eval(xs), before_vals)
     cancel = from_code("v1 = x / x\nv2 = x + v1\nreturn v2").simplify()
     assert cancel.cost() == 1 and np.allclose(cancel.eval(xs), xs + 1.0)
-    print("[ok] DAG peephole simplifier (CSE, self-cancel, chained constants) preserves semantics")
+    from .search import Archive
+    dist_amp = from_code("c1 = -0.015\nv1 = c1 / x\nv2 = v1 + x\nv3 = v2 * x\nreturn v3").simplify()
+    assert dist_amp.cost() == 2 and np.allclose(dist_amp.eval(xs), xs * xs - 0.015)
+    shared_c = from_code("c1 = 4.0\nv1 = x + c1\nv2 = v1 / c1\nreturn v2")
+    shared_ref = shared_c.eval(xs).copy()
+    shared_c.simplify()
+    assert not shared_c.has_division() and np.allclose(shared_c.eval(xs), shared_ref)
+    rat_prog = from_code("c1 = 1.0\nc2 = -0.5\nv1 = c2 + x\nv2 = c1 / v1\nreturn v2")
+    probe = np.linspace(0.1, 1.0, 20)
+    assert not rat_prog.is_pole_free(probe, np.array([1.0, -0.5]))
+    pf_samples = rat_prog.sample_pole_free_thetas(probe, rng, 4)
+    assert len(pf_samples) == 4 and all(rat_prog.is_pole_free(probe, th) for th in pf_samples)
+    arch_n = Archive()
+    poly_ind = Individual(from_code("c1 = 1.0\nc2 = 1.0\nv1 = c1 * x\nv2 = v1 + c2\nreturn v2"), identity(),
+                          [RayPoint(0, 2, 0.03, np.array([1.0, 1.0]), np.zeros((0, 0)), 0.03)])
+    rat_ind = Individual(from_code("c1 = -2.0\nc2 = -2.0\nv1 = c2 + x\nv2 = c1 / v1\nreturn v2"), identity(),
+                         [RayPoint(0, 2, 0.04, np.array([-2.0, -2.0]), np.zeros((0, 0)), 0.04)])
+    arch_n.add(poly_ind); arch_n.add(rat_ind)
+    assert arch_n.best[2][0] == 0.03 and (2, False) in arch_n.niche_best and (2, True) in arch_n.niche_best
+    print("[ok] DAG peephole simplifier, pole-free rational sampler, and dual-niche Archive verified")
     print("all tests passed")
