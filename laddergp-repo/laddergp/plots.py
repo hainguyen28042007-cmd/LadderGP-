@@ -1,7 +1,7 @@
 """Plotting helpers for the recorded tables and search fronts."""
 import json
 import math
-from .benchmarks import T1_RECORDED, COS_PAPER, exp2_refit, cos_ladder
+from .benchmarks import T1_RECORDED, COS_PAPER, exp2_refit, cos_ladder, paper_front
 from .search import search
 from .targets import TARGETS
 
@@ -41,12 +41,16 @@ def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=
         json.dump(payload, fh, indent=2)
         fh.write("\n")
 
-    ylabel = "max relative error" if target_name == "exp2" else "max absolute error"
+    ylabel = "max relative error" if TARGETS[target_name].kind == "rel" else "max absolute error"
+    ref_front = paper_front(target_name)
     if points:
         costs, errors = zip(*points)
     else:
         costs, errors = [], []
     fig, ax = plt.subplots(figsize=(7, 4.5))
+    if ref_front:
+        rc, re = zip(*ref_front)
+        ax.semilogy(rc, re, "^--", color="black", alpha=.75, label="AutoNumerics-Zero (published, f64)")
     ax.semilogy(costs, errors, "o-", color="C0", label="Pareto front")
     ax.set_xlabel("operations"); ax.set_ylabel(ylabel)
     ax.set_title(f"{target_name}: Pareto front for seed {seed}")
@@ -57,6 +61,9 @@ def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=
     if archive_points:
         ac, ae = zip(*archive_points)
         ax.semilogy(ac, ae, ".", color="lightgray", label="archive (best per cost)")
+    if ref_front:
+        rc, re = zip(*ref_front)
+        ax.semilogy(rc, re, "^--", color="black", alpha=.75, label="AutoNumerics-Zero (published, f64)")
     ax.semilogy(costs, errors, "o-", color="C0", label="Pareto front")
     ax.set_xlabel("operations"); ax.set_ylabel(ylabel)
     ax.set_title(f"{target_name}: search front for seed {seed}")
@@ -76,6 +83,7 @@ def save_combined_fronts(outdir, target_name, seed_runs, *, mode=None, budget_s=
     os.makedirs(combined_dir, exist_ok=True)
     archive = [point for run in seed_runs for point in run["archive"]]
     front = pareto_filter(archive)
+    ref_front = paper_front(target_name)
     payload = {
         "target": target_name,
         "mode": mode,
@@ -84,16 +92,20 @@ def save_combined_fronts(outdir, target_name, seed_runs, *, mode=None, budget_s=
         "seeds": [run["seed"] for run in seed_runs],
         "hypervolumes": [run["hypervolume"] for run in seed_runs],
         "front": [[int(c), float(e)] for c, e in front],
+        "paper_reference_front": [[int(c), float(e)] for c, e in ref_front],
     }
     json_path = os.path.join(combined_dir, f"{target_name}_{len(seed_runs)}seeds_front.json")
     with open(json_path, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=2)
         fh.write("\n")
 
-    ylabel = "max relative error" if target_name == "exp2" else "max absolute error"
+    ylabel = "max relative error" if TARGETS[target_name].kind == "rel" else "max absolute error"
     costs, errors = zip(*front) if front else ([], [])
     pareto_path = os.path.join(combined_dir, f"{target_name}_{len(seed_runs)}seeds_pareto_front.png")
     fig, ax = plt.subplots(figsize=(7, 4.5))
+    if ref_front:
+        rc, re = zip(*ref_front)
+        ax.semilogy(rc, re, "^--", color="black", alpha=.75, label="AutoNumerics-Zero (published, f64)")
     ax.semilogy(costs, errors, "o-", color="C3", label=f"union front ({len(seed_runs)} seeds)")
     ax.set_xlabel("operations"); ax.set_ylabel(ylabel)
     ax.set_title(f"{target_name}: combined Pareto front ({len(seed_runs)} seeds)")
@@ -105,6 +117,9 @@ def save_combined_fronts(outdir, target_name, seed_runs, *, mode=None, budget_s=
     if archive:
         ac, ae = zip(*archive)
         ax.semilogy(ac, ae, ".", color="lightgray", alpha=.35, label="all seed archives")
+    if ref_front:
+        rc, re = zip(*ref_front)
+        ax.semilogy(rc, re, "^--", color="black", alpha=.75, label="AutoNumerics-Zero (published, f64)")
     ax.semilogy(costs, errors, "o-", color="C3", label=f"union front ({len(seed_runs)} seeds)")
     ax.set_xlabel("operations"); ax.set_ylabel(ylabel)
     ax.set_title(f"{target_name}: combined search front ({len(seed_runs)} seeds)")
@@ -161,8 +176,11 @@ def make_plots(outdir=".", recompute=False, search_budget=40, seed=1, front_file
     fig, ax = plt.subplots(figsize=(7, 4.5))
     ax.semilogy([c for c, _ in pts], [e for _, e in pts], ".", color="lightgray", label=archive_label)
     ax.semilogy([c for c, _ in fr], [e for _, e in fr], "o-", color="C0", label=front_label)
+    pf_exp2 = paper_front("exp2")
+    if pf_exp2:
+        ax.semilogy([c for c, _ in pf_exp2], [e for _, e in pf_exp2], "^--", color="black", alpha=.75, label="paper f2..f10 (sampled f64)")
     pp = sorted((o, v[2]) for o, v in T1_RECORDED.items() if v[2])
-    ax.semilogy([o for o, _ in pp], [v for _, v in pp], "^-", color="C3", label="paper front (proven bound)")
+    ax.semilogy([o for o, _ in pp], [v for _, v in pp], "^-", color="C3", label="paper f7..f10 (proven bound)")
     ax.set_xlabel("operations"); ax.set_ylabel("max relative error"); ax.set_title("Search from empty programs: 2^x")
     ax.grid(True, which="both", alpha=.3); ax.legend()
     f = os.path.join(outdir, "fig_search_front.png"); fig.tight_layout(); fig.savefig(f, dpi=150); plt.close(fig); out.append(f)

@@ -55,7 +55,9 @@ class Prog:
                 continue
             seen.add(u)
             n = by[u]
-            if n[1] != "c":
+            if n[1] == "sqrt":
+                st.append(n[2])
+            elif n[1] != "c":
                 st += [n[2], n[3]]
         return seen
 
@@ -81,6 +83,12 @@ class Prog:
                 elif op == "+": v[uid] = v[a] + v[b]
                 elif op == "-": v[uid] = v[a] - v[b]
                 elif op == "*": v[uid] = v[a] * v[b]
+                elif op == "sqrt":
+                    va = np.asarray(v[a])
+                    if np.iscomplexobj(va):
+                        v[uid] = np.where(np.real(va) > 0, np.sqrt(va), np.nan + 0j)
+                    else:
+                        v[uid] = np.sqrt(va)
                 else:           v[uid] = v[a] / v[b]
             out = v[self.out]
         # Broadcast constant outputs without multiplying by the input. The old
@@ -101,6 +109,7 @@ class Prog:
                 elif op == "+": value = v[a] + v[b]
                 elif op == "-": value = v[a] - v[b]
                 elif op == "*": value = v[a] * v[b]
+                elif op == "sqrt": value = np.sqrt(v[a])
                 else:           value = v[a] / v[b]
                 value = np.asarray(value)
                 if (not np.all(np.isfinite(value)) or
@@ -121,11 +130,14 @@ class Prog:
         for uid, op, a, b in self.nodes:
             if op != "c":
                 k += 1; nm[uid] = f"v{k}"
-                lines.append(f"    v{k} = {nm[a]} {op} {nm[b]}")
+                if op == "sqrt":
+                    lines.append(f"    v{k} = sqrt({nm[a]})")
+                else:
+                    lines.append(f"    v{k} = {nm[a]} {op} {nm[b]}")
         return f"def {name}({xname}):\n" + "\n".join(lines) + f"\n    return {nm[self.out]}"
 
 def from_code(src):
-    """Parse the straight-line programs printed in the paper ('c1 = 1.5', 'x3 = c1 / x2')."""
+    """Parse the straight-line programs printed in the paper ('c1 = 1.5', 'x3 = c1 / x2', 'x1 = sqrt(x)')."""
     ids, nodes, nxt = {"x": 0}, [], 1
     out = 0
     for ln in src.strip().splitlines():
@@ -135,11 +147,15 @@ def from_code(src):
         if ln.startswith("return"):
             out = ids[ln.split()[1]]; continue
         lhs, rhs = [s.strip() for s in ln.split("=", 1)]
-        t = rhs.split()
-        if len(t) == 1:
-            nodes.append([nxt, "c", float(t[0]), None])
+        if rhs.startswith("sqrt(") and rhs.endswith(")"):
+            arg = rhs[5:-1].strip()
+            nodes.append([nxt, "sqrt", ids[arg], None])
         else:
-            nodes.append([nxt, t[1], ids[t[0]], ids[t[2]]])
+            t = rhs.split()
+            if len(t) == 1:
+                nodes.append([nxt, "c", float(t[0]), None])
+            else:
+                nodes.append([nxt, t[1], ids[t[0]], ids[t[2]]])
         ids[lhs] = nxt; nxt += 1
     return Prog(nodes, out).prune()
 
@@ -169,14 +185,23 @@ def theory_amplifier(target_name):
     if target_name == "log1p":      # log(1+2x+x**2) = 2*log(1+x)
         return Prog([[1, "c", 2.0, None], [2, "*", 0, 0],
                      [3, "*", 1, 0], [4, "+", 2, 3]], 4)
-    raise ValueError(f"no theory-guided amplifier prior for target {target_name!r}")
+    raise ValueError(
+        f"no theory-guided amplifier prior for control/non-self-similar target {target_name!r}; "
+        "use --mode zero-knowledge or --no-amp"
+    )
 
 def compose(p, a):
     """a o p  (apply amplifier a to the output of p)."""
     q = p.copy(); m = {0: p.out}; nu = q.next_uid()
     for uid, op, x, y in a.nodes:
         m[uid] = nu
-        q.nodes.append([nu, op, x if op == "c" else m[x], y if op == "c" else m[y]]); nu += 1
+        if op == "c":
+            q.nodes.append([nu, "c", x, None])
+        elif op == "sqrt":
+            q.nodes.append([nu, "sqrt", m[x], None])
+        else:
+            q.nodes.append([nu, op, m[x], m[y]])
+        nu += 1
     q.out = m[a.out]
     return q.prune()
 
@@ -203,7 +228,9 @@ def is_square_amp(p):
 def _edges(p):
     E = [("out", None)]
     for j, n in enumerate(p.nodes):
-        if n[1] != "c":
+        if n[1] == "sqrt":
+            E.append((j, 2))
+        elif n[1] != "c":
             E += [(j, 2), (j, 3)]
     return E
 
@@ -213,30 +240,38 @@ def _earlier(p, pos):
 def new_const(rng, lo=-2.0, hi=3.0):
     return rng.choice((-1, 1)) * 10 ** rng.uniform(lo, hi)
 
-def mutate(p, rng, max_ops):
+def mutate(p, rng, max_ops, allow_sqrt=False):
     q = p.copy(); r = rng.random()
     if r < 0.4:  # insert a vertex on a random edge
         e = rng.choice(_edges(q))
         if e[0] == "out": cons, pos, src = None, len(q.nodes), q.out
         else: cons, pos = q.nodes[e[0]], e[0]; src = cons[e[1]]
         nu = q.next_uid()
-        if rng.random() < 0.35:
-            q.nodes.insert(pos, [nu, "c", new_const(rng), None]); other = nu; nu += 1; pos += 1
+        if allow_sqrt and rng.random() < 0.2:
+            q.nodes.insert(pos, [nu, "sqrt", src, None])
         else:
-            other = rng.choice(_earlier(q, pos))
-        a, b = (src, other) if rng.random() < 0.5 else (other, src)
-        q.nodes.insert(pos, [nu, rng.choice(OPS), a, b])
+            if rng.random() < 0.35:
+                q.nodes.insert(pos, [nu, "c", new_const(rng), None]); other = nu; nu += 1; pos += 1
+            else:
+                other = rng.choice(_earlier(q, pos))
+            a, b = (src, other) if rng.random() < 0.5 else (other, src)
+            q.nodes.insert(pos, [nu, rng.choice(OPS), a, b])
         if cons is None: q.out = nu
         else: cons[e[1]] = nu
     elif r < 0.7:  # delete a vertex (replace its uses by one of its operands)
         cand = [n for n in q.nodes]
         if cand:
             n = rng.choice(cand)
-            rep = rng.choice([n[2], n[3]]) if n[1] != "c" else 0
+            if n[1] == "c":
+                rep = 0
+            elif n[1] == "sqrt":
+                rep = n[2]
+            else:
+                rep = rng.choice([n[2], n[3]])
             for m in q.nodes:
                 if m is not n and m[1] != "c":
                     if m[2] == n[0]: m[2] = rep
-                    if m[3] == n[0]: m[3] = rep
+                    if m[1] != "sqrt" and m[3] == n[0]: m[3] = rep
             if q.out == n[0]: q.out = rep
             q.nodes.remove(n)
     else:  # rewire a random edge

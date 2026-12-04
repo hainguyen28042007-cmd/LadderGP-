@@ -29,18 +29,30 @@ def fingerprint(core, rng):
             piv.append(c); r0 += 1
         return piv
 
+    has_sqrt = any(n[1] == "sqrt" for n in core.nodes)
+    max_tries = 180 if has_sqrt else 60
     best_piv = None
     for _probe in range(3):
         th = [rng.randrange(2, _P) for _ in range(n)]
         rows, tries = [], 0
         while len(rows) < n + 4:
             tries += 1
-            if tries > 60:  # degenerate structure (e.g. division by x - x): undefined everywhere
+            if tries > max_tries:  # degenerate structure (e.g. division by x - x): undefined everywhere
                 return (n, -1, 99, 99, core.cost()), np.ones(n, bool)
             xv = rng.randrange(2, _P); val = {0: (xv, [0] * n)}; ci = 0; ok = True
             for uid, op, a, b in core.nodes:
                 if op == "c":
                     g = [0] * n; g[ci] = 1; val[uid] = (th[ci], g); ci += 1
+                elif op == "sqrt":
+                    av, ag = val[a]
+                    av_mod = av % _P
+                    if av_mod == 0:
+                        ok = False; break
+                    rv = pow(av_mod, (_P + 1) // 4, _P)
+                    if (rv * rv) % _P != av_mod:
+                        ok = False; break
+                    inv_2r = _inv((2 * rv) % _P)
+                    val[uid] = (rv, [(s * inv_2r) % _P for s in ag])
                 else:
                     (av, ag), (bv, bg) = val[a], val[b]
                     if op == "+": val[uid] = ((av + bv) % _P, [(s + t) % _P for s, t in zip(ag, bg)])

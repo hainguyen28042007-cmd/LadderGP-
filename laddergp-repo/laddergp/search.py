@@ -237,14 +237,14 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.75, verbose
         par = rng.choice(parents)
         core, amp = par.core.copy(), par.amp.copy()
         if mode == "no-amp":
-            core = mutate(core, rng, max_core)
+            core = mutate(core, rng, max_core, allow_sqrt=tg.allow_sqrt)
             amp = identity()
         else:
             r = rng.random()
             if r < 0.70:
-                core = mutate(core, rng, max_core)
+                core = mutate(core, rng, max_core, allow_sqrt=tg.allow_sqrt)
             elif r < 0.90:
-                amp = mutate(amp, rng, LA)
+                amp = mutate(amp, rng, LA, allow_sqrt=tg.allow_sqrt)
             elif r < 0.97:
                 folded_core, count = fold_square_tail(core)
                 if count and (amp.cost() == 0 or is_square_amp(amp)):
@@ -253,7 +253,7 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.75, verbose
                     core = folded_core
                     stats["fold"] += 1
                 else:
-                    core = mutate(core, rng, max_core)
+                    core = mutate(core, rng, max_core, allow_sqrt=tg.allow_sqrt)
             else:
                 if amp.cost() > 0:
                     unfolded = unfold(core, amp)

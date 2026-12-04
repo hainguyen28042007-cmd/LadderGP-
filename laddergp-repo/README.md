@@ -44,6 +44,7 @@ checkout, use `python -m laddergp ...`.
 
 ```powershell
 python -m laddergp tests
+python -m laddergp paper
 python -m laddergp table1 --kmax 5
 python -m laddergp table2
 python -m laddergp search --target exp2 --mode zero-knowledge --budget 7200 --seeds 10
@@ -63,8 +64,14 @@ comparing runs.
 
 ## Metric protocol
 
-- `exp2` uses maximum relative error; `cos` uses maximum absolute error. Do not
-  pool these errors into a single cross-function score.
+- Seven targets are configured in `TARGETS`: `exp2`, `tanh`, `log1p` (maximum
+  relative error) and `cos`, `erf`, `airy` (`Ai(-7x)`), `bessel` (`I_{1/2}(x)`,
+  using `{+, -, *, /, sqrt}`) (maximum absolute error). Do not pool relative
+  and absolute errors into a single cross-function score.
+- `python -m laddergp paper` re-evaluates all 23 published hardware-agnostic
+  programs from AutoNumerics-Zero Appendix D under the exact LadderGP float64
+  test grids (and in 60-digit `mpmath` precision) and reports their reference
+  discrete hypervolumes.
 - The search fits on Chebyshev nodes; for `exp2`, logarithmic points toward
   zero are added. Candidate error is then a sampled maximum on a uniform grid
   plus logarithmic stress points. The mathematical target remains `(0, 1]`;

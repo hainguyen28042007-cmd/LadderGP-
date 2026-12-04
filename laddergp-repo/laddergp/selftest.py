@@ -1,11 +1,12 @@
 """Built-in integration smoke checks (invoked by the CLI)."""
+import math
 import random
 import numpy as np
 from .dag import Prog, from_code, identity, compose, mutate
 from .targets import TARGETS
 from .fitting import pullback
 from .fingerprints import fingerprint
-from .benchmarks import PAPER_F10
+from .benchmarks import PAPER_F10, PAPER_PROGRAMS, PROVEN_EXP2, eval_prog_sampled
 from .search import (Individual, RayPoint, _append_distinct_warm_start,
                      _inherit_fitted_parameters, _retain_positive_candidate,
                      search)
@@ -85,4 +86,37 @@ def run_tests():
     assert st_na["mode"] == "no-amp" and st_na["theory_prior_seeded"] == 0 and st_na["fold"] == 0
     assert all(ind.amp.cost() == 0 and k == 0 for _, ind, k in arch_na.best.values())
     print("[ok] search modes (zero-knowledge, theory-guided, no-amp) enforce invariants")
+    # 10. all 7 targets and all 23 published Appendix D programs evaluate cleanly
+    assert set(TARGETS) == {"exp2", "cos", "erf", "airy", "bessel", "tanh", "log1p"}
+    for name, tg in TARGETS.items():
+        xn, xt_ = tg.nodes(64), tg.test(401)
+        assert np.all(np.isfinite(tg.g(xn))) and np.all(np.isfinite(tg.g(xt_))), name
+    total_progs = 0
+    sampled = {}
+    for name, progs in PAPER_PROGRAMS.items():
+        tg = TARGETS[name]
+        sampled[name] = {}
+        for ops, src in sorted(progs.items()):
+            p = from_code(src)
+            assert p.cost() == ops, (name, ops, p.cost())
+            err = eval_prog_sampled(p, tg)
+            assert np.isfinite(err) and err > 0, (name, ops, err)
+            sampled[name][ops] = err
+            total_progs += 1
+    assert total_progs == 23, total_progs
+    for ops, bound in PROVEN_EXP2.items():
+        assert sampled["exp2"][ops] <= bound * 1.05, (ops, sampled["exp2"][ops], bound)
+    assert sampled["cos"][15] < 1e-14 and sampled["cos"][17] < 1e-14
+    assert sampled["erf"][5] < 1e-2
+    assert 3.8 <= -math.log10(sampled["airy"][19]) <= 4.6
+    assert 7.8 <= -math.log10(sampled["bessel"][8]) <= 8.5 and sampled["bessel"][11] < 1e-13
+    b8 = from_code(PAPER_PROGRAMS["bessel"][8])
+    b8_key, b8_free = fingerprint(b8, rng)
+    assert b8_key[0] == 4 and b8_key[1] > 0 and b8_free.sum() == b8_key[1], b8_key
+    qs = identity()
+    for _ in range(100):
+        qs = mutate(qs, rng, 10, allow_sqrt=True)
+        qs.eval(np.linspace(0.1, 1.0, 5), qs.consts())
+        assert qs.cost() <= 10
+    print(f"[ok] all 7 targets, sqrt DAG/fingerprint, and {total_progs} published Appendix D programs verified")
     print("all tests passed")
