@@ -4,7 +4,7 @@ import random
 import numpy as np
 from .dag import Prog, from_code, identity, compose, mutate
 from .targets import TARGETS
-from .fitting import pullback
+from .fitting import forward_and_jac, pullback
 from .fingerprints import fingerprint
 from .benchmarks import PAPER_F10, PAPER_PROGRAMS, PROVEN_EXP2, eval_prog_sampled
 from .search import (Individual, RayPoint, _append_distinct_warm_start,
@@ -119,4 +119,35 @@ def run_tests():
         qs.eval(np.linspace(0.1, 1.0, 5), qs.consts())
         assert qs.cost() <= 10
     print(f"[ok] all 7 targets, sqrt DAG/fingerprint, and {total_progs} published Appendix D programs verified")
+    # 11. analytical forward-mode Jacobian matches finite differences across Core + multi-rung Amp
+    core_j = from_code("c1 = 2.5\nc2 = -1.3\nx1 = c1 / x\nx2 = x + x1\nx3 = x2 * c2\nreturn x3")
+    amp_j = from_code("c1 = 0.7\ny1 = x * x\ny2 = y1 - c1\nreturn y2")
+    xj = np.linspace(0.2, 1.0, 9)
+    thj = core_j.consts()
+    bsj = np.array([[0.4], [0.9]])
+    fj, J_ana = forward_and_jac(core_j, amp_j, thj, bsj, [0, 1], True, xj)
+    eps = 1e-7
+    J_fd = np.zeros_like(J_ana)
+    for col in range(4):
+        th_p, bs_p = thj.copy(), bsj.copy()
+        if col < 2:
+            th_p[col] += eps
+        else:
+            bs_p[col - 2, 0] += eps
+        y_p = core_j.eval(xj, th_p)
+        for b_row in bs_p:
+            y_p = amp_j.eval(y_p, b_row)
+        J_fd[:, col] = (y_p - fj) / eps
+    assert np.allclose(J_ana, J_fd, rtol=1e-5, atol=1e-6), np.max(np.abs(J_ana - J_fd))
+    print("[ok] forward-mode analytical Jacobian matches finite differences across rungs")
+    # 12. lossless peephole simplifier folds chained constants, CSE, and self-cancellation
+    bloated = from_code("c1 = 2.0\nc2 = 3.0\nv1 = x * x\nv2 = x * x\nv3 = v1 + v2\nv4 = c1 + v3\nv5 = c2 + v4\nreturn v5")
+    xs = np.linspace(0.1, 1.5, 17)
+    before_vals = bloated.eval(xs).copy()
+    assert bloated.cost() == 5
+    bloated.simplify()
+    assert bloated.cost() == 3 and np.allclose(bloated.eval(xs), before_vals)
+    cancel = from_code("v1 = x / x\nv2 = x + v1\nreturn v2").simplify()
+    assert cancel.cost() == 1 and np.allclose(cancel.eval(xs), xs + 1.0)
+    print("[ok] DAG peephole simplifier (CSE, self-cancel, chained constants) preserves semantics")
     print("all tests passed")

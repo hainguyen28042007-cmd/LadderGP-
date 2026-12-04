@@ -67,6 +67,183 @@ class Prog:
         self.fixed_consts.intersection_update(L)
         return self
 
+    def simplify(self):
+        """Lossless peephole canonicalization: CSE, identity/self-cancel, and chained-constant folding."""
+        self.prune()
+        for _ in range(5):
+            changed = False
+            by_id = {}
+            const_val = {}
+            expr_key_to_uid = {}
+            remap = {}
+
+            # Pass 1: remap operands, eliminate u-u / u/u, fold pure-constant ops, and apply CSE.
+            new_nodes = []
+            for uid, op, a, b in self.nodes:
+                if op != "c":
+                    a = remap.get(a, a)
+                    if op != "sqrt" and b is not None:
+                        b = remap.get(b, b)
+
+                if op == "c":
+                    new_nodes.append([uid, "c", float(a), None])
+                    by_id[uid] = new_nodes[-1]
+                    const_val[uid] = float(a)
+                    continue
+
+                # Self-cancellation identities on identical non-constant operands (when finite).
+                if op == "-" and a == b:
+                    new_nodes.append([uid, "c", 0.0, None])
+                    by_id[uid] = new_nodes[-1]
+                    const_val[uid] = 0.0
+                    changed = True
+                    continue
+                if op == "/" and a == b:
+                    new_nodes.append([uid, "c", 1.0, None])
+                    by_id[uid] = new_nodes[-1]
+                    const_val[uid] = 1.0
+                    changed = True
+                    continue
+
+                # Constant folding when all operands are non-fixed constants.
+                if op == "sqrt" and a in const_val and a not in self.fixed_consts and const_val[a] >= 0.0:
+                    val = float(np.sqrt(const_val[a]))
+                    new_nodes.append([uid, "c", val, None])
+                    by_id[uid] = new_nodes[-1]
+                    const_val[uid] = val
+                    changed = True
+                    continue
+                if (op != "sqrt" and a in const_val and b in const_val and
+                        a not in self.fixed_consts and b not in self.fixed_consts):
+                    va, vb = const_val[a], const_val[b]
+                    val = None
+                    if op == "+": val = va + vb
+                    elif op == "-": val = va - vb
+                    elif op == "*": val = va * vb
+                    elif op == "/" and abs(vb) > 1e-300: val = va / vb
+                    if val is not None and np.isfinite(val):
+                        new_nodes.append([uid, "c", float(val), None])
+                        by_id[uid] = new_nodes[-1]
+                        const_val[uid] = float(val)
+                        changed = True
+                        continue
+
+                # Commutative canonical key for Common Subexpression Elimination (CSE).
+                if op in ("+", "*"):
+                    key = (op, min(a, b), max(a, b))
+                else:
+                    key = (op, a, b)
+                existing = expr_key_to_uid.get(key)
+                if existing is not None:
+                    remap[uid] = existing
+                    changed = True
+                    continue
+
+                expr_key_to_uid[key] = uid
+                node = [uid, op, a, b]
+                new_nodes.append(node)
+                by_id[uid] = node
+
+            self.out = remap.get(self.out, self.out)
+            self.nodes = new_nodes
+            self.prune()
+
+            # Pass 2: collapse chained single-use additive/multiplicative constants (e.g. c5 + (c4 + v)).
+            use_counts = {0: 0}
+            for uid, op, a, b in self.nodes:
+                use_counts[uid] = 0
+            use_counts[self.out] = use_counts.get(self.out, 0) + 1
+            for uid, op, a, b in self.nodes:
+                if op == "sqrt":
+                    use_counts[a] = use_counts.get(a, 0) + 1
+                elif op != "c":
+                    use_counts[a] = use_counts.get(a, 0) + 1
+                    use_counts[b] = use_counts.get(b, 0) + 1
+
+            by_id = {n[0]: n for n in self.nodes}
+
+            def _is_free_const(u):
+                return u in by_id and by_id[u][1] == "c" and u not in self.fixed_consts
+
+            def _as_affine_offset(u):
+                """If u is single-use (+/- with one free const), return (sign_w, w_id, c_val)."""
+                if u not in by_id or use_counts.get(u, 0) != 1:
+                    return None
+                _, op_, x_, y_ = by_id[u]
+                if op_ == "+":
+                    if _is_free_const(x_): return (1, y_, float(by_id[x_][2]))
+                    if _is_free_const(y_): return (1, x_, float(by_id[y_][2]))
+                elif op_ == "-":
+                    if _is_free_const(x_): return (-1, y_, float(by_id[x_][2]))
+                    if _is_free_const(y_): return (1, x_, -float(by_id[y_][2]))
+                return None
+
+            def _as_scale_factor(u):
+                """If u is single-use (* or / with one free const), return (exp_w, w_id, c_val)."""
+                if u not in by_id or use_counts.get(u, 0) != 1:
+                    return None
+                _, op_, x_, y_ = by_id[u]
+                if op_ == "*":
+                    if _is_free_const(x_): return (1, y_, float(by_id[x_][2]))
+                    if _is_free_const(y_): return (1, x_, float(by_id[y_][2]))
+                elif op_ == "/":
+                    if _is_free_const(x_): return (-1, y_, float(by_id[x_][2]))
+                    if _is_free_const(y_) and abs(float(by_id[y_][2])) > 1e-300:
+                        return (1, x_, 1.0 / float(by_id[y_][2]))
+                return None
+
+            for idx, node in enumerate(self.nodes):
+                uid, op, a, b = node
+                if op in ("+", "-"):
+                    c_node, other, c_first = (
+                        (a, b, True) if _is_free_const(a) else
+                        (b, a, False) if _is_free_const(b) else
+                        (None, None, False)
+                    )
+                    inner = _as_affine_offset(other) if c_node is not None else None
+                    if inner is not None:
+                        sign_w, w_id, c_in = inner
+                        c_out = float(by_id[c_node][2])
+                        if op == "+":
+                            new_sign, new_c = sign_w, c_out + c_in
+                        elif c_first:  # c_out - (sign_w * w + c_in)
+                            new_sign, new_c = -sign_w, c_out - c_in
+                        else:          # (sign_w * w + c_in) - c_out
+                            new_sign, new_c = sign_w, c_in - c_out
+                        if np.isfinite(new_c):
+                            by_id[c_node][2] = float(new_c)
+                            node[1] = "+" if new_sign > 0 else "-"
+                            node[2], node[3] = c_node, w_id
+                            changed = True
+                            break
+                elif op in ("*", "/"):
+                    c_node, other, c_first = (
+                        (a, b, True) if _is_free_const(a) else
+                        (b, a, False) if _is_free_const(b) else
+                        (None, None, False)
+                    )
+                    inner = _as_scale_factor(other) if c_node is not None else None
+                    if inner is not None:
+                        exp_w, w_id, c_in = inner
+                        c_out = float(by_id[c_node][2])
+                        new_exp, new_c = None, None
+                        if op == "*":
+                            new_exp, new_c = exp_w, c_out * c_in
+                        elif c_first and abs(c_in) > 1e-300:   # c_out / (c_in * w^exp_w)
+                            new_exp, new_c = -exp_w, c_out / c_in
+                        elif not c_first and abs(c_out) > 1e-300:  # (c_in * w^exp_w) / c_out
+                            new_exp, new_c = exp_w, c_in / c_out
+                        if new_c is not None and np.isfinite(new_c):
+                            by_id[c_node][2] = float(new_c)
+                            node[1] = "*" if new_exp > 0 else "/"
+                            node[2], node[3] = c_node, w_id
+                            changed = True
+                            break
+            self.prune()
+            if not changed:
+                break
+        return self
+
     def cost(self):
         L = self.live()
         return sum(1 for n in self.nodes if n[0] in L and n[1] != "c")
@@ -95,6 +272,101 @@ class Prog:
         # `out + 0*x` idiom emitted invalid-multiply warnings when an upstream
         # candidate produced NaN; non-finite values remain visible to fitness.
         return np.broadcast_to(np.asarray(out), np.shape(x))
+
+    def eval_with_tangents(self, x, dx, theta, param_cols, total_cols):
+        """Forward evaluation + exact forward-mode tangent matrix (shape (M, total_cols)).
+
+        x has shape (M,). dx is None or shape (M, total_cols) for input node 0.
+        param_cols maps each constant index ci -> column in 0..total_cols-1 (or -1 if fixed).
+        """
+        m = x.shape[0]
+        v = {0: x}
+        dv = {0: dx}
+        ci = 0
+        with np.errstate(all="ignore"):
+            for uid, op, a, b in self.nodes:
+                if op == "c":
+                    col = -1 if uid in self.fixed_consts else param_cols[ci]
+                    val = float(a if theta is None or uid in self.fixed_consts else theta[ci])
+                    v[uid] = np.full(m, val, dtype=float)
+                    if col >= 0:
+                        g = np.zeros((m, total_cols), dtype=float)
+                        g[:, col] = 1.0
+                        dv[uid] = g
+                    else:
+                        dv[uid] = None
+                    ci += 1
+                elif op == "+":
+                    v[uid] = v[a] + v[b]
+                    da, db = dv[a], dv[b]
+                    dv[uid] = db if da is None else (da if db is None else da + db)
+                elif op == "-":
+                    v[uid] = v[a] - v[b]
+                    da, db = dv[a], dv[b]
+                    dv[uid] = (-db if db is not None else None) if da is None else (da if db is None else da - db)
+                elif op == "*":
+                    va, vb = v[a], v[b]
+                    v[uid] = va * vb
+                    da, db = dv[a], dv[b]
+                    if da is None and db is None:
+                        dv[uid] = None
+                    elif db is None:
+                        dv[uid] = vb[:, None] * da
+                    elif da is None:
+                        dv[uid] = va[:, None] * db
+                    else:
+                        dv[uid] = vb[:, None] * da + va[:, None] * db
+                elif op == "sqrt":
+                    va = v[a]
+                    sr = np.where(va > 0.0, np.sqrt(np.maximum(va, 0.0)), np.nan)
+                    v[uid] = sr
+                    da = dv[a]
+                    dv[uid] = None if da is None else (0.5 / sr)[:, None] * da
+                else:
+                    va, vb = v[a], v[b]
+                    inv_b = 1.0 / vb
+                    q = va * inv_b
+                    v[uid] = q
+                    da, db = dv[a], dv[b]
+                    if da is None and db is None:
+                        dv[uid] = None
+                    elif db is None:
+                        dv[uid] = inv_b[:, None] * da
+                    elif da is None:
+                        dv[uid] = (-q * inv_b)[:, None] * db
+                    else:
+                        dv[uid] = inv_b[:, None] * (da - q[:, None] * db)
+            return v[self.out], dv[self.out]
+
+    def eval_and_dx(self, x, theta=None):
+        """Return (f(x), df/dx) as 1D float64 arrays for vectorized Newton inversion."""
+        x_arr = np.asarray(x, dtype=float)
+        v = {0: x_arr}
+        dv = {0: np.ones_like(x_arr)}
+        ci = 0
+        with np.errstate(all="ignore"):
+            for uid, op, a, b in self.nodes:
+                if op == "c":
+                    val = float(a if theta is None or uid in self.fixed_consts else theta[ci])
+                    v[uid] = val
+                    dv[uid] = 0.0
+                    ci += 1
+                elif op == "+":
+                    v[uid] = v[a] + v[b]; dv[uid] = dv[a] + dv[b]
+                elif op == "-":
+                    v[uid] = v[a] - v[b]; dv[uid] = dv[a] - dv[b]
+                elif op == "*":
+                    v[uid] = v[a] * v[b]; dv[uid] = dv[a] * v[b] + v[a] * dv[b]
+                elif op == "sqrt":
+                    sr = np.where(v[a] > 0.0, np.sqrt(np.maximum(v[a], 0.0)), np.nan)
+                    v[uid] = sr; dv[uid] = 0.5 * dv[a] / sr
+                else:
+                    inv_b = 1.0 / v[b]
+                    q = v[a] * inv_b
+                    v[uid] = q; dv[uid] = (dv[a] - q * dv[b]) * inv_b
+            out = np.broadcast_to(np.asarray(v[self.out], dtype=float), x_arr.shape).copy()
+            dout = np.broadcast_to(np.asarray(dv[self.out], dtype=float), x_arr.shape).copy()
+        return out, dout
 
     def eval_checked(self, x, theta=None, limit=1e300):
         """Evaluate while rejecting non-finite or explosive intermediates."""
@@ -225,6 +497,29 @@ def is_square_amp(p):
     return (node is not None and node[1] == "*" and
             node[2] == 0 and node[3] == 0)
 
+def is_degenerate_amp(p):
+    """True when an amplifier with >0 ops is constant or strictly affine in y.
+
+    Constant or affine post-compositions (a*y + b) cannot increase approximation
+    order beyond the rational core itself, so spending rung operations on them
+    is strictly suboptimal.
+    """
+    if p.cost() == 0:
+        return False
+    probe_y = np.array([0.35, 0.85, 1.35], dtype=float)
+    # Test with two deterministic constant assignments to avoid accidental cancellation.
+    for fill in (1.7, -2.3):
+        th = np.full(p.n_consts(), fill, dtype=float)
+        out = p.eval_checked(probe_y, th)
+        if out is None:
+            continue
+        if np.max(np.abs(out - out[0])) < 1e-11:
+            continue
+        second_diff = abs(out[0] - 2.0 * out[1] + out[2])
+        if second_diff > 1e-10 * (1.0 + np.max(np.abs(out))):
+            return False
+    return True
+
 def _edges(p):
     E = [("out", None)]
     for j, n in enumerate(p.nodes):
@@ -237,12 +532,14 @@ def _edges(p):
 def _earlier(p, pos):
     return [0] + [n[0] for n in p.nodes[:pos]]
 
-def new_const(rng, lo=-2.0, hi=3.0):
+def new_const(rng, lo=-2.0, hi=3.5):
     return rng.choice((-1, 1)) * 10 ** rng.uniform(lo, hi)
 
-def mutate(p, rng, max_ops, allow_sqrt=False):
-    q = p.copy(); r = rng.random()
-    if r < 0.4:  # insert a vertex on a random edge
+def _mutate_once(p, rng, max_ops, allow_sqrt=False):
+    q = p.copy()
+    # An empty program has nothing to delete or rewire; always insert on it.
+    r = 0.0 if not q.nodes else rng.random()
+    if r < 0.48:  # insert a vertex on a random edge
         e = rng.choice(_edges(q))
         if e[0] == "out": cons, pos, src = None, len(q.nodes), q.out
         else: cons, pos = q.nodes[e[0]], e[0]; src = cons[e[1]]
@@ -250,15 +547,23 @@ def mutate(p, rng, max_ops, allow_sqrt=False):
         if allow_sqrt and rng.random() < 0.2:
             q.nodes.insert(pos, [nu, "sqrt", src, None])
         else:
-            if rng.random() < 0.35:
+            if rng.random() < 0.42:
                 q.nodes.insert(pos, [nu, "c", new_const(rng), None]); other = nu; nu += 1; pos += 1
             else:
-                other = rng.choice(_earlier(q, pos))
+                earlier = _earlier(q, pos)
+                # Prefer reusing intermediate values (and self-products) slightly over raw constants.
+                non_const = [0] + [n[0] for n in q.nodes[:pos] if n[1] != "c"]
+                pool_src = non_const if (non_const and rng.random() < 0.75) else earlier
+                other = rng.choice(pool_src)
             a, b = (src, other) if rng.random() < 0.5 else (other, src)
-            q.nodes.insert(pos, [nu, rng.choice(OPS), a, b])
+            op = rng.choice(OPS)
+            # Avoid trivial x - x or x / x self-cancellations at creation time.
+            if a == b and op in ("-", "/"):
+                op = "*" if rng.random() < 0.7 else "+"
+            q.nodes.insert(pos, [nu, op, a, b])
         if cons is None: q.out = nu
         else: cons[e[1]] = nu
-    elif r < 0.7:  # delete a vertex (replace its uses by one of its operands)
+    elif r < 0.74:  # delete a vertex (replace its uses by one of its operands)
         cand = [n for n in q.nodes]
         if cand:
             n = rng.choice(cand)
@@ -280,8 +585,16 @@ def mutate(p, rng, max_ops, allow_sqrt=False):
         u = rng.choice(_earlier(q, pos))
         if e[0] == "out": q.out = u
         else: q.nodes[e[0]][e[1]] = u
-    q.prune()
+    q.simplify()
     return q if q.cost() <= max_ops else p.copy()
+
+def mutate(p, rng, max_ops, allow_sqrt=False):
+    # Occasional 2-step mutations allow crossing 1-edge structural valleys (e.g. c1/u + u).
+    steps = 2 if rng.random() < 0.25 else 1
+    q = p.copy()
+    for _ in range(steps):
+        q = _mutate_once(q, rng, max_ops, allow_sqrt=allow_sqrt)
+    return q
 
 def unfold(core, amp, theta_amp=None):
     """Inverse of fold: absorb one amplifier application into the core."""

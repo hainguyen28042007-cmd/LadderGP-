@@ -1,7 +1,9 @@
 """Constant fitting, pull-back warm starts, and numerical error metrics."""
 import numpy as np
 from scipy.optimize import least_squares
-from .dag import identity
+from .dag import identity, is_square_amp
+
+_PULLBACK_CACHE = {}
 
 
 def forward(core, amp, theta, betas, x):
@@ -9,6 +11,7 @@ def forward(core, amp, theta, betas, x):
     for b in betas:
         y = amp.eval(y, b)
     return y
+
 
 def forward_checked(core, amp, theta, betas, x, limit=1e300):
     """Forward evaluation that rejects overflow at any Core or Amp node."""
@@ -21,111 +24,219 @@ def forward_checked(core, amp, theta, betas, x, limit=1e300):
             return None
     return y
 
-def pullback(amp, betas, g, iters=60, x=None, rtol=1e-14, atol=1e-15):
-    """Invert each rung by continuation and damped Newton; reject bad inverses.
 
-    Continuation follows ascending x when supplied. Inverse branches can be
-    ambiguous; this chooses the locally continuous branch and returns None if
-    Newton cannot verify A(y)=target to tolerance. Callers must then skip this
-    warm start (the forward fit remains valid).
-    """
-    s = np.asarray(g, dtype=float)
-    order = np.arange(s.size) if x is None else np.argsort(np.asarray(x))
-    h = 1e-30
-    for b in reversed(betas):
-        target = s.copy()
-        y = np.empty_like(target)
-        previous = None
-        for idx in order:
-            goal = float(target[idx])
-            guess = goal if previous is None else previous
-            converged = False
-            for _ in range(iters):
-                if not np.isfinite(guess):
-                    return None
-                f0 = float(np.asarray(amp.eval(np.array([guess]), b))[0])
-                residual = f0 - goal
-                tol = atol + rtol * max(1.0, abs(goal))
-                if abs(residual) <= tol:
-                    converged = True
-                    break
-                fc = np.asarray(amp.eval(np.array([guess + 1j * h]), b))[0]
-                deriv = float(fc.imag / h)
-                if not np.isfinite(deriv) or abs(deriv) < 1e-14:
-                    break
-                step = residual / deriv
-                step = float(np.clip(step, -0.5 * (1 + abs(guess)), 0.5 * (1 + abs(guess))))
-                accepted = False
-                damping = 1.0
-                for _ in range(12):
-                    trial = guess - damping * step
-                    ft = float(np.asarray(amp.eval(np.array([trial]), b))[0])
-                    if np.isfinite(ft) and abs(ft - goal) < abs(residual):
-                        guess = trial
-                        accepted = True
-                        break
-                    damping *= 0.5
-                if not accepted:
-                    break
-            if not converged:
-                fcheck = float(np.asarray(amp.eval(np.array([guess]), b))[0])
-                converged = np.isfinite(fcheck) and abs(fcheck - goal) <= atol + rtol * max(1.0, abs(goal))
-            if not converged:
+def forward_and_jac(core, amp, theta, betas, free_idx, fit_betas, x):
+    """Evaluate f(x) and exact forward-mode Jacobian df/dz in a single float64 pass."""
+    x_arr = np.asarray(x, dtype=float)
+    n_free = len(free_idx)
+    k = len(betas)
+    n_amp_c = amp.n_consts()
+    free_amp = [i for i in range(n_amp_c) if i not in set(amp.fixed_const_indices())] if (k > 0 and fit_betas) else []
+    total_cols = n_free + k * len(free_amp)
+
+    core_cols = [-1] * core.n_consts()
+    for col, ci in enumerate(free_idx):
+        core_cols[int(ci)] = col
+
+    y, dy = core.eval_with_tangents(x_arr, None, theta, core_cols, total_cols)
+    for rung_idx, b in enumerate(betas):
+        amp_cols = [-1] * n_amp_c
+        if free_amp:
+            base_col = n_free + rung_idx * len(free_amp)
+            for offset, ci in enumerate(free_amp):
+                amp_cols[ci] = base_col + offset
+        y, dy = amp.eval_with_tangents(y, dy, b, amp_cols, total_cols)
+    if dy is None:
+        dy = np.zeros((x_arr.shape[0], total_cols), dtype=float)
+    return y, dy
+
+
+def _invert_single_rung(amp, b, target, order, iters=30, rtol=1e-14, atol=1e-15):
+    """Invert amp(y; b) = target using coarse anchor continuation + vectorized damped Newton."""
+    n = target.size
+    n_anchors = min(n, 20)
+    anchor_pos = np.unique(np.linspace(0, n - 1, n_anchors, dtype=int))
+    anchor_idx = order[anchor_pos]
+    anchor_y = np.empty(anchor_idx.size, dtype=float)
+
+    prev = None
+    for j, idx in enumerate(anchor_idx):
+        goal = float(target[idx])
+        guess = goal if prev is None else prev
+        for _ in range(iters):
+            if not np.isfinite(guess):
                 return None
-            y[idx] = guess
-            previous = guess
-        s = y
-    return s
+            f_arr, df_arr = amp.eval_and_dx(np.array([guess]), b)
+            f0, deriv = float(f_arr[0]), float(df_arr[0])
+            res = f0 - goal
+            if np.isfinite(res) and abs(res) <= atol + rtol * max(1.0, abs(goal)):
+                break
+            if not np.isfinite(deriv) or abs(deriv) < 1e-14:
+                break
+            step = float(np.clip(res / deriv, -0.5 * (1.0 + abs(guess)), 0.5 * (1.0 + abs(guess))))
+            accepted = False
+            damping = 1.0
+            for _ in range(10):
+                trial = guess - damping * step
+                ft = float(amp.eval(np.array([trial]), b)[0])
+                if np.isfinite(ft) and abs(ft - goal) < abs(res):
+                    guess = trial
+                    accepted = True
+                    break
+                damping *= 0.5
+            if not accepted:
+                break
+        fcheck = float(amp.eval(np.array([guess]), b)[0])
+        if not (np.isfinite(fcheck) and abs(fcheck - goal) <= 1e-6 * max(1.0, abs(goal))):
+            return None
+        anchor_y[j] = guess
+        prev = guess
+
+    # Interpolate smooth initial guess along the ordered grid, then polish all points in parallel.
+    ordered_goals = target[order]
+    if anchor_pos.size == n:
+        y_ord = anchor_y.copy()
+    else:
+        y_ord = np.interp(np.arange(n, dtype=float), anchor_pos.astype(float), anchor_y)
+
+    tols = atol + rtol * np.maximum(1.0, np.abs(ordered_goals))
+    for _ in range(20):
+        f_vec, df_vec = amp.eval_and_dx(y_ord, b)
+        res_vec = f_vec - ordered_goals
+        active = np.abs(res_vec) > tols
+        if not np.any(active):
+            break
+        safe_df = np.where(np.isfinite(df_vec) & (np.abs(df_vec) >= 1e-14), df_vec, np.nan)
+        raw_step = np.where(active, res_vec / safe_df, 0.0)
+        raw_step = np.where(np.isfinite(raw_step), raw_step, 0.0)
+        cap = 0.5 * (1.0 + np.abs(y_ord))
+        step = np.clip(raw_step, -cap, cap)
+        best_y = y_ord.copy()
+        best_err = np.abs(res_vec)
+        still = active.copy()
+        damping = 1.0
+        for _ in range(8):
+            if not np.any(still):
+                break
+            trial = y_ord - damping * step
+            ft = amp.eval(trial, b)
+            terr = np.abs(ft - ordered_goals)
+            improved = still & np.isfinite(terr) & (terr < best_err)
+            best_y = np.where(improved, trial, best_y)
+            best_err = np.where(improved, terr, best_err)
+            still = still & ~improved
+            damping *= 0.5
+        y_ord = best_y
+
+    f_final = amp.eval(y_ord, b)
+    if not (np.all(np.isfinite(y_ord)) and np.all(np.isfinite(f_final))):
+        return None
+    if not np.all(np.abs(f_final - ordered_goals) <= tols):
+        return None
+    y_out = np.empty_like(target)
+    y_out[order] = y_ord
+    return y_out
+
+
+def pullback(amp, betas, g, iters=60, x=None, rtol=1e-14, atol=1e-15):
+    """Invert each rung by continuation and damped Newton; reject bad inverses."""
+    s = np.asarray(g, dtype=float)
+    k = len(betas)
+    if k == 0 or amp.cost() == 0:
+        return s.copy()
+    if is_square_amp(amp):
+        if np.any(~np.isfinite(s)) or np.any(s < 0.0):
+            return None
+        out = s.copy()
+        for _ in range(k):
+            out = np.sqrt(out)
+        return out
+
+    cache_key = None
+    if amp.n_consts() == 0:
+        amp_sig = (tuple(tuple(n) for n in amp.nodes), amp.out)
+        cache_key = (amp_sig, k, s.shape, float(s[0]), float(s[-1]), float(np.sum(s)))
+        if cache_key in _PULLBACK_CACHE:
+            cached = _PULLBACK_CACHE[cache_key]
+            return None if cached is None else cached.copy()
+
+    order = np.arange(s.size) if x is None else np.argsort(np.asarray(x))
+    cur = s.copy()
+    for b in reversed(betas):
+        cur = _invert_single_rung(amp, b, cur, order, iters=iters, rtol=rtol, atol=atol)
+        if cur is None:
+            if cache_key is not None and len(_PULLBACK_CACHE) < 512:
+                _PULLBACK_CACHE[cache_key] = None
+            return None
+    if cache_key is not None and len(_PULLBACK_CACHE) < 512:
+        _PULLBACK_CACHE[cache_key] = cur.copy()
+    return cur
+
 
 def _scale(g, kind):
     return 1.0 / np.maximum(np.abs(g), 1e-300) if kind == "rel" else np.ones_like(g)
 
+
 def lm_fit(core, amp, k, x, g, kind, theta0, betas0, free, weights, iters, fit_betas=True):
-    """Levenberg-Marquardt on the (weighted) end-to-end error. Packed vector z = [theta_free, betas]."""
-    nt = len(theta0); fi = np.flatnonzero(free)
-    nb = 0 if (k == 0 or not fit_betas) else betas0.size
+    """Levenberg-Marquardt on the (weighted) end-to-end error using analytical tangents."""
+    fi = np.flatnonzero(free)
+    n_amp_c = amp.n_consts()
+    free_amp = ([i for i in range(n_amp_c) if i not in set(amp.fixed_const_indices())]
+                if (k > 0 and fit_betas) else [])
+    nb = k * len(free_amp)
     sc = _scale(g, kind) * np.sqrt(weights)
     th0, b0 = np.array(theta0, float), np.array(betas0, float)
 
     def unpack(z):
-        th = th0.astype(z.dtype); th[fi] = z[:len(fi)]
-        bs = b0.astype(z.dtype)
-        if nb: bs = z[len(fi):].reshape(b0.shape)
+        th = th0.copy()
+        if len(fi):
+            th[fi] = z[:len(fi)]
+        bs = b0.copy()
+        if nb:
+            sub = z[len(fi):].reshape(k, len(free_amp))
+            for r_idx in range(k):
+                for off, ci in enumerate(free_amp):
+                    bs[r_idx, ci] = sub[r_idx, off]
         return th, bs
 
-    def res(z):
+    cache = {"z": None, "r": None, "J": None}
+
+    def _eval_both(z):
+        if cache["z"] is not None and np.array_equal(z, cache["z"]):
+            return cache["r"], cache["J"]
         th, bs = unpack(z)
-        # Bad trial points can overflow before the non-finite residual
-        # fallback below gets a chance to replace them.  Treat those values
-        # as invalid residuals without emitting a warning.
         with np.errstate(over="ignore", invalid="ignore", divide="ignore", under="ignore"):
-            r = (forward(core, amp, th, bs, x) - g) * sc
-        return np.where(np.isfinite(r), r, 1e3)
+            f, dy = forward_and_jac(core, amp, th, bs, fi, bool(nb), x)
+            raw_r = (f - g) * sc
+            finite_mask = np.isfinite(raw_r) & (np.abs(raw_r) <= 1e120)
+            r = np.where(finite_mask, raw_r, 1e3)
+            J = dy * sc[:, None]
+            J = np.where(finite_mask[:, None] & np.isfinite(J) & (np.abs(J) <= 1e120), J, 0.0)
+        cache["z"] = z.copy()
+        cache["r"] = r
+        cache["J"] = J
+        return r, J
+
+    def res(z):
+        return _eval_both(z)[0]
 
     def jac(z):
-        n = len(z); J = np.zeros((len(x), n)); h = 1e-30
-        for i in range(n):
-            zc = z.astype(complex); zc[i] += 1j * h
-            th, bs = unpack(zc)
-            # Mutated candidates can overflow while the complex-step
-            # derivative is being scaled.  Such a column is not usable by
-            # least_squares; keep the existing non-finite-column fallback
-            # below, but suppress the expected NumPy warning here.
-            with np.errstate(over="ignore", invalid="ignore", divide="ignore", under="ignore"):
-                col = (forward(core, amp, th, bs, x) - g).imag / h * sc
-            J[:, i] = np.where(np.isfinite(col), col, 0.0)
-        return J
+        return _eval_both(z)[1]
 
-    z0 = np.concatenate([th0[fi], b0.ravel() if nb else []])
+    init_parts = [th0[fi]]
+    if nb:
+        init_parts.append(np.array([b0[r_idx, ci] for r_idx in range(k) for ci in free_amp], dtype=float))
+    z0 = np.concatenate(init_parts)
     if len(z0) == 0 or len(z0) > len(x):
         return th0, b0
     try:
-        sol = least_squares(res, z0, jac=jac, method="lm", max_nfev=iters * (len(z0) + 1))
+        sol = least_squares(res, z0, jac=jac, method="lm", x_scale="jac",
+                            max_nfev=iters * (len(z0) + 1))
         z = sol.x
     except Exception:
         return th0, b0
-    th, bs = unpack(z)
-    return th, bs
+    return unpack(z)
+
 
 def max_err(core, amp, th, bs, x, g, kind):
     f = forward_checked(core, amp, th, bs, x)
@@ -136,16 +247,20 @@ def max_err(core, amp, th, bs, x, g, kind):
     e = np.where(np.isfinite(e), e, np.inf)
     return float(np.max(e))
 
-def fitness_score(err, theta, betas, *, constant_weight=0.02, hi=100.0):
-    """Score sampled error with only a generic soft barrier on large constants."""
+
+def fitness_score(err, theta, betas, *, constant_weight=0.01, hi=1e6):
+    """Score sampled error with a generic soft barrier only on extreme constants (>1e6)."""
     if not np.isfinite(err):
         return float(err)
     vals = np.concatenate([np.asarray(theta, float).ravel(),
                            np.asarray(betas, float).ravel()])
+    if vals.size == 0:
+        return float(err)
     av = np.maximum(np.abs(vals), np.finfo(float).tiny)
     outside = np.maximum(0.0, np.log(av / hi)) ** 2
     regularizer = float(np.sum(outside))
     return float(err * (1.0 + constant_weight * regularizer))
+
 
 def fit_minimax(core, amp, k, tg, theta0, betas0, free, n_nodes=400, iters=40, lawson=6,
                 fit_betas=True):
@@ -153,20 +268,31 @@ def fit_minimax(core, amp, k, tg, theta0, betas0, free, n_nodes=400, iters=40, l
     x = tg.nodes(n_nodes); g = tg.g(x)
     th, bs = np.array(theta0, float), np.array(betas0, float)
     w = np.ones(len(x)); best = (max_err(core, amp, th, bs, x, g, tg.kind), th, bs)
-    for _ in range(lawson + 1):
+    for step_idx in range(lawson + 1):
         th, bs = lm_fit(core, amp, k, x, g, tg.kind, th, bs, free, w * len(x), iters, fit_betas)
         e = max_err(core, amp, th, bs, x, g, tg.kind)
-        if e < best[0]: best = (e, th.copy(), bs.copy())
-        if not np.isfinite(e): break
+        if e < best[0]:
+            best = (e, th.copy(), bs.copy())
+        if not np.isfinite(e) or step_idx == lawson:
+            break
         f = forward(core, amp, th, bs, x)
         r = np.abs(f - g) * _scale(g, tg.kind)
         r = np.where(np.isfinite(r), r, 1.0)
-        w = w * (r + 1e-300); w = w / w.sum()
+        w = w * (r + 1e-300)
+        w_sum = w.sum()
+        if not np.isfinite(w_sum) or w_sum <= 0:
+            break
+        w = w / w_sum
     return best[1], best[2], best[0]
 
-def pullback_warm(core, amp, k, tg, theta0, betas0, free, n_nodes=200, iters=300,
+
+def pullback_warm(core, amp, k, tg, theta0, betas0, free, n_nodes=160, iters=220,
                   stats=None):
-    """Fit the core to A^{-k} g; return None when no distinct warm start exists."""
+    """Fit the core to A^{-k} g; skip immediately if Core has no free constants."""
+    if len(theta0) == 0 or not np.any(free):
+        if stats is not None:
+            stats["pullback_warm_unavailable"] = stats.get("pullback_warm_unavailable", 0) + 1
+        return None
     if stats is not None:
         stats["pullback_calls"] += 1
     x = tg.nodes(n_nodes); g = tg.g(x)
@@ -176,7 +302,7 @@ def pullback_warm(core, amp, k, tg, theta0, betas0, free, n_nodes=200, iters=300
         stats["pullback_success"] += int(ok)
         stats["pullback_failure"] += int(not ok)
         stats["pullback_fallback"] += int(not ok)
-    if t is None or len(theta0) == 0:
+    if t is None:
         return None
     ident = identity()
     th, _ = lm_fit(core, ident, 0, x, t, tg.kind, theta0, np.zeros((0, 0)), free, np.ones(len(x)), iters)

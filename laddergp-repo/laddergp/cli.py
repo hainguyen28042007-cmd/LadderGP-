@@ -20,6 +20,7 @@ def main():
     ap.add_argument("--seeds", type=int, default=1, help="independent search runs; report per-seed and median HV")
     ap.add_argument("--kmax", type=int, default=5)
     ap.add_argument("--cmax", type=int, default=12, help="max integer operation cost for discrete hypervolume")
+    ap.add_argument("--workers", type=int, default=1, help="parallel worker processes for search (0 = all CPU cores)")
     ap.add_argument("--no-mp", action="store_true", help="paper: skip 60-digit mpmath evaluation")
     ap.add_argument("--mode", choices=SEARCH_MODES, default="zero-knowledge",
                     help="search mode: zero-knowledge (default), theory-guided, or no-amp (K=0 baseline)")
@@ -49,13 +50,14 @@ def main():
             ap.error("--seeds must be at least 1")
         ref_pts = paper_front(a.target)
         ref_hv = discrete_hv_from_points(ref_pts, a.cmax) if ref_pts else None
+        n_workers = (__import__("os").cpu_count() or 1) if a.workers == 0 else max(1, a.workers)
         hvs = []
         seed_runs = []
         for run in range(a.seeds):
             run_seed = a.seed + run
             arch, st = search(TARGETS[a.target], K=a.K, budget_s=a.budget, seed=run_seed,
                               use_racing=not a.no_race, use_fingerprint=not a.no_fp,
-                              mode=a.mode)
+                              mode=a.mode, workers=n_workers)
             hv = arch.hypervolume(a.cmax); hvs.append(hv)
             seed_front = arch.front()
             seed_archive = [(c, best[0]) for c, best in arch.best.items()]

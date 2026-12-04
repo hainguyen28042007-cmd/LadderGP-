@@ -47,9 +47,9 @@ python -m laddergp tests
 python -m laddergp paper
 python -m laddergp table1 --kmax 5
 python -m laddergp table2
-python -m laddergp search --target exp2 --mode zero-knowledge --budget 7200 --seeds 10
-python -m laddergp search --target exp2 --mode theory-guided --budget 7200 --seeds 10
-python -m laddergp search --target exp2 --no-amp --budget 7200 --seeds 10
+python -m laddergp search --target exp2 --mode zero-knowledge --workers 8 --budget 1800 --seeds 10
+python -m laddergp search --target exp2 --mode theory-guided --workers 8 --budget 1800 --seeds 10
+python -m laddergp search --target exp2 --no-amp --workers 8 --budget 1800 --seeds 10
 python -m laddergp plot --budget 40 --outdir figs
 python -m laddergp pareto --budget 40 --outdir figs
 ```
