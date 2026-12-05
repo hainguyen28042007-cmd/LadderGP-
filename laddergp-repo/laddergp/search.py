@@ -1,4 +1,5 @@
 """Ray evaluation, archive management, and outer structural search."""
+from collections import deque
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 import math, os, random, time
 from dataclasses import dataclass, field
@@ -68,8 +69,11 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
             inherited_betas = (np.asarray(inherited.betas, dtype=float).reshape(k, nA)
                                if inherited is not None and
                                np.asarray(inherited.betas).size == k * nA else None)
-            new_beta = inherited_betas[-1] if inherited_betas is not None else base
-            b0 = np.vstack([prev_b, new_beta[None, :]])
+            # Preserve `prev_b` on the OUTER rungs (which already invert target g)
+            # and prepend the new rung at the INNERMOST position (index 0).
+            inner_seed = (inherited_betas[0] if inherited_betas is not None
+                          else (prev_b[0] if len(prev_b) else base))
+            b0 = np.vstack([inner_seed[None, :], prev_b])
         else:
             b0 = np.zeros((0, nA))
         cands = [th]
@@ -132,7 +136,8 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
         top = min(range(len(ray)), key=lambda i: ray[i].err)
         th = ray[top].theta
         for k in range(top - 1, -1, -1):
-            b0 = ray[top].betas.reshape(top, nA)[:k] if k > 0 else np.zeros((0, nA))
+            # Keep the outermost `k` rungs from `ray[top]` so A^{-k}(g) stays valid.
+            b0 = ray[top].betas.reshape(top, nA)[top - k:] if k > 0 else np.zeros((0, nA))
             cands = []
             warm = pullback_warm(core, amp, k, tg, th, b0, free,
                                  n_nodes=160, iters=220,
@@ -169,22 +174,21 @@ class Archive:
         return min(v) if v else np.inf
 
     def add(self, ind):
+        """Pure 2-objective Pareto admission on (operations, sampled error)."""
         imp = False
         core_rat = ind.core.has_division()
         amp_rat = ind.amp.has_division()
         for r in ind.ray:
             if not np.isfinite(r.err):
                 continue
-            score = r.score if np.isfinite(r.score) else fitness_score(
-                r.err, r.theta, r.betas)
-            # 1. Global best per operation cost (used for Pareto front and HV).
+            # Guard only against numerically degenerate constants (>1e12).
+            all_c = np.concatenate([np.asarray(r.theta, float).ravel(),
+                                    np.asarray(r.betas, float).ravel()])
+            if all_c.size and np.max(np.abs(all_c)) > 1e12:
+                continue
+            # 1. Global best per operation cost (pure error minimization = accuracy maximization).
             old = self.best.get(r.cost)
-            old_r = (next((q for q in old[1].ray if q.k == old[2]), None)
-                     if old is not None else None)
-            old_score = (old_r.score if old_r is not None and np.isfinite(old_r.score)
-                         else fitness_score(old[0], old_r.theta, old_r.betas)
-                         if old_r is not None else np.inf)
-            if score < old_score:
+            if old is None or r.err < old[0]:
                 self.best[r.cost] = (r.err, ind, r.k)
                 imp = True
 
@@ -192,12 +196,7 @@ class Archive:
             is_rat = bool(core_rat or (r.k > 0 and amp_rat))
             nkey = (r.cost, is_rat)
             n_old = self.niche_best.get(nkey)
-            n_old_r = (next((q for q in n_old[1].ray if q.k == n_old[2]), None)
-                       if n_old is not None else None)
-            n_old_score = (n_old_r.score if n_old_r is not None and np.isfinite(n_old_r.score)
-                           else fitness_score(n_old[0], n_old_r.theta, n_old_r.betas)
-                           if n_old_r is not None else np.inf)
-            if score < n_old_score:
+            if n_old is None or r.err < n_old[0]:
                 self.niche_best[nkey] = (r.err, ind, r.k)
                 imp = True
         return imp
@@ -209,14 +208,35 @@ class Archive:
             if e < cur: out.append((c, e)); cur = e
         return out
 
-    def hypervolume(self, cmax):
-        """Discrete HV: sum max(0, a(c)-0) for integer costs c=1..cmax."""
+    def hypervolume(self, cmax, cmin=1):
+        """Discrete HV: sum max(0, a(c)) for integer costs c=cmin..cmax."""
         hv, cur = 0.0, 0.0
         for c in range(1, cmax + 1):
             e = self.envelope(c)
             cur = max(cur, -math.log10(e)) if np.isfinite(e) and e > 0 else cur
-            hv += cur
+            if c >= cmin:
+                hv += cur
         return hv
+
+    def evaluate_unseen(self, tg, n_test=100_001):
+        """Re-evaluate all Archive champions on the dense unseen test set U (Paper Appendix A.10)."""
+        xu = tg.unseen_test(n_test)
+        gu = tg.g(xu)
+        unseen_best = {}
+        for c, (_, ind, k) in sorted(self.best.items()):
+            rp = next((q for q in ind.ray if q.k == k), None)
+            if rp is None:
+                continue
+            eu = max_err(ind.core, ind.amp, rp.theta, rp.betas, xu, gu, tg.kind)
+            if np.isfinite(eu):
+                unseen_best[c] = (eu, ind, k)
+        front_u, cur = [], np.inf
+        for c in sorted(unseen_best):
+            eu = unseen_best[c][0]
+            if eu < cur:
+                front_u.append((c, eu))
+                cur = eu
+        return unseen_best, front_u
 
 
 @dataclass
@@ -398,7 +418,7 @@ def _init_worker_env():
 def _evaluate_candidate_worker(task):
     """Picklable worker entry point for multi-process evaluation on Windows/POSIX."""
     (target_name, core, amp, effective_K, free, key, bt, beta_warm_ray,
-     use_racing, margin, envelopes, niche_envelopes, child_seed) = task
+     use_racing, force_full, margin, envelopes, niche_envelopes, max_total_ops, child_seed) = task
     tg = TARGETS[target_name]
     rng = random.Random(child_seed)
     local_stats = {
@@ -415,10 +435,11 @@ def _evaluate_candidate_worker(task):
         "pullback_duplicate_skips": 0,
         "pullback_warm_unavailable": 0,
     }
-    if use_racing:
+    if use_racing and not force_full:
         t0 = time.perf_counter()
         ray_c = eval_ray(core, amp, effective_K, tg, free, cheap=True, rng=rng,
-                         pullback_stats=local_stats, beta_warm_ray=beta_warm_ray)
+                         pullback_stats=local_stats, beta_warm_ray=beta_warm_ray,
+                         max_total_ops=max_total_ops)
         local_stats["cheap_fit_seconds"] += time.perf_counter() - t0
         local_stats["cheap_rung_fits"] += len(ray_c)
         eff_margin = margin + (0.25 if core.cost() >= 6 else 0.0)
@@ -438,7 +459,8 @@ def _evaluate_candidate_worker(task):
     local_stats["full"] = 1
     t0 = time.perf_counter()
     ray = eval_ray(core, amp, effective_K, tg, free, rng=rng, bucket_theta=bt,
-                   pullback_stats=local_stats, beta_warm_ray=beta_warm_ray)
+                   pullback_stats=local_stats, beta_warm_ray=beta_warm_ray,
+                   max_total_ops=max_total_ops)
     local_stats["full_fit_seconds"] += time.perf_counter() - t0
     local_stats["full_rung_fits"] += len(ray)
     return (core, amp, ray), key, local_stats
@@ -455,9 +477,9 @@ def _propose_child(par, rng, mode, max_core, LA, allow_sqrt, stats,
         amp = identity()
         return core, amp, None
 
-    # Fast k=0 Core exploration stream (38% in zero-knowledge): discover strong
-    # single-DAG cores at full speed, which modular crossover then pairs with amplifiers.
-    if mode == "zero-knowledge" and rng.random() < 0.38:
+    # Fast k=0 Core exploration stream (60% in zero-knowledge): discover strong
+    # single-DAG cores at full speed, which Auto-Ray Promotion and crossover then amplify.
+    if mode == "zero-knowledge" and rng.random() < 0.60:
         donor = _select_niche_elite(rng, arch) if (arch is not None and arch.niche_best) else par
         core = mutate(donor.core, rng, max_core, allow_sqrt=allow_sqrt)
         amp = identity()
@@ -468,8 +490,8 @@ def _propose_child(par, rng, mode, max_core, LA, allow_sqrt, stats,
             stats["fold"] += 1
         return core, amp, None
 
-    # Modular crossover (22%): pair a niche-balanced Archive elite's Core with a stratified k>0 Amplifier.
-    if (arch is not None and arch.best and positive_pool and rng.random() < 0.35):
+    # Modular crossover (20%): pair a niche-balanced Archive elite's Core with a stratified k>0 Amplifier.
+    if (arch is not None and arch.best and positive_pool and rng.random() < 0.50):
         core_donor = _select_niche_elite(rng, arch)
         amp_donor = _pick_stratified_positive(rng, positive_pool, arch)
         if core_donor is not None and amp_donor.amp.cost() > 0:
@@ -512,16 +534,22 @@ def _propose_child(par, rng, mode, max_core, LA, allow_sqrt, stats,
 
 
 def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose=True,
-           use_racing=True, use_fingerprint=True, mode="zero-knowledge", workers=1):
+           use_racing=True, use_fingerprint=True, mode="zero-knowledge", workers=1,
+           max_total_ops=16):
     if mode not in SEARCH_MODES:
         raise ValueError(f"unknown search mode {mode!r}; expected one of {SEARCH_MODES}")
     workers = max(1, int(workers))
     rng = random.Random(seed)
     effective_K = 0 if mode == "no-amp" else K
+    # Ensure single-DAG baseline (--no-amp) has the exact same total-operation ceiling as LadderGP!
+    eff_max_core = max(max_core, max_total_ops) if mode == "no-amp" else min(max_core, max_total_ops)
     arch, pool, positive_pool, buckets = Archive(), [], [], {}
+    promotion_queue = deque()
+    promoted_pairs = set()
+    top_amp_sigs = {}  # la -> amp_structure
     theory_seeded = int(mode == "theory-guided")
     stats = dict(mode=mode, workers=workers, children=0, raced_out=0,
-                 fingerprint_invalid=0, full=0, fold=0, crossover=0,
+                 fingerprint_invalid=0, full=0, fold=0, crossover=0, promotions=0,
                  bucket_hits=0, frozen=0,
                  cheap_rung_fits=0, full_rung_fits=0, cheap_fit_seconds=0.0,
                  full_fit_seconds=0.0, pullback_calls=0, pullback_success=0,
@@ -536,6 +564,26 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
     t0 = time.time(); run_clock = time.perf_counter(); last = 0
     thresholds = (1e-3, 1e-6, 1e-9, 1e-12)
     milestones = {f"{value:.0e}": None for value in thresholds}
+
+    def _best_amps_by_size():
+        out = {}
+        for p in positive_pool:
+            la = p.amp.cost()
+            if la <= 0:
+                continue
+            prev = out.get(la)
+            if prev is None or _positive_efficiency_rank(p, arch) < _positive_efficiency_rank(prev, arch):
+                out[la] = p
+        return out
+
+    def _enqueue_promotion(core_prog, amp_ind):
+        if mode == "no-amp" or amp_ind.amp.cost() <= 0 or core_prog.cost() < 2:
+            return
+        pair_sig = (_program_structure(core_prog), _program_structure(amp_ind.amp))
+        if pair_sig in promoted_pairs or len(promotion_queue) >= 32:
+            return
+        promoted_pairs.add(pair_sig)
+        promotion_queue.append((core_prog.copy(), amp_ind.amp.copy(), amp_ind.ray))
 
     def _absorb_evaluated(core, amp, ray, key):
         elapsed = time.perf_counter() - run_clock
@@ -557,24 +605,55 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
         if _positive_rung_score(ind) < np.inf:
             stats["positive_k_candidates"] += 1
             _retain_positive_candidate(positive_pool, ind, arch=arch)
-        arch.add(ind)
+
+        old_niche_k0 = {nk: v[0] for nk, v in arch.niche_best.items()}
+        added = arch.add(ind)
+
+        if mode != "no-amp":
+            best_amps = _best_amps_by_size()
+            # 1. Auto-Ray Promotion: if a new k=0 Core improved a niche in Archive, pair it with top amplifiers!
+            if added and ray and ray[0].cost >= 2:
+                c_rat = ind.core.has_division()
+                nk = (ray[0].cost, c_rat)
+                if ray[0].err < old_niche_k0.get(nk, np.inf):
+                    for amp_champ in best_amps.values():
+                        _enqueue_promotion(ind.core, amp_champ)
+            # 2. Symmetric promotion: if a new #1 Amplifier emerged for size |A|, test it on current k=0 Archive cores!
+            for la, amp_champ in best_amps.items():
+                asig = _program_structure(amp_champ.amp)
+                if top_amp_sigs.get(la) != asig:
+                    top_amp_sigs[la] = asig
+                    k0_elites = [
+                        entry[1].core for cost_c, entry in sorted(arch.best.items())
+                        if 2 <= cost_c <= 11
+                    ]
+                    for elite_core in k0_elites[:5]:
+                        _enqueue_promotion(elite_core, amp_champ)
+
         if _relative_envelope_gap(ind, arch) <= margin + 1.0:
             pool.append(ind)
             if len(pool) > 150:
                 pool[:] = _prune_pool(pool, arch, root, margin, limit=150)
 
     def _prepare_task():
-        par = _select_parent(rng, arch, pool, positive_pool, root)
-        core, amp, donor_ray = _propose_child(
-            par, rng, mode, max_core, LA, tg.allow_sqrt, stats,
-            arch=arch, positive_pool=positive_pool,
-        )
-        stats["children"] += 1
-        if donor_ray is not None:
-            beta_warm_ray = donor_ray
+        force_full = False
+        if promotion_queue:
+            core, amp, beta_warm_ray = promotion_queue.popleft()
+            force_full = True
+            stats["promotions"] += 1
+            stats["children"] += 1
         else:
-            beta_warm_ray = (par.ray if _program_structure(amp) ==
-                             _program_structure(par.amp) else None)
+            par = _select_parent(rng, arch, pool, positive_pool, root)
+            core, amp, donor_ray = _propose_child(
+                par, rng, mode, eff_max_core, LA, tg.allow_sqrt, stats,
+                arch=arch, positive_pool=positive_pool,
+            )
+            stats["children"] += 1
+            if donor_ray is not None:
+                beta_warm_ray = donor_ray
+            else:
+                beta_warm_ray = (par.ray if _program_structure(amp) ==
+                                 _program_structure(par.amp) else None)
         if use_fingerprint:
             key, free = fingerprint(core, rng)
             if key[1] < 0:
@@ -590,7 +669,7 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
         bt = buckets.get(key) if key is not None else None
         if bt is not None:
             stats["bucket_hits"] += 1
-        max_cost = max_core + effective_K * max(1, LA)
+        max_cost = max(max_total_ops, eff_max_core + effective_K * max(1, LA))
         envelopes = {c: arch.envelope(c) for c in range(max_cost + 1)}
         niche_envelopes = {
             (c, is_rat): arch.niche_envelope(c, is_rat)
@@ -598,7 +677,8 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
         }
         child_seed = rng.randrange(1 << 30)
         return (tg.name, core, amp, effective_K, free, key, bt,
-                beta_warm_ray, use_racing, margin, envelopes, niche_envelopes, child_seed)
+                beta_warm_ray, use_racing, force_full, margin, envelopes,
+                niche_envelopes, max_total_ops, child_seed)
 
     if workers == 1:
         while time.time() - t0 < budget_s:

@@ -168,5 +168,8 @@ def run_tests():
                          [RayPoint(0, 2, 0.04, np.array([-2.0, -2.0]), np.zeros((0, 0)), 0.04)])
     arch_n.add(poly_ind); arch_n.add(rat_ind)
     assert arch_n.best[2][0] == 0.03 and (2, False) in arch_n.niche_best and (2, True) in arch_n.niche_best
-    print("[ok] DAG peephole simplifier, pole-free rational sampler, and dual-niche Archive verified")
+    assert np.isclose(arch_n.hypervolume(4, cmin=3), 2 * (-math.log10(0.03)))
+    unseen_b, unseen_f = arch_n.evaluate_unseen(TARGETS["exp2"], n_test=501)
+    assert 2 in unseen_b and len(unseen_f) == 1
+    print("[ok] DAG peephole simplifier, pole-free sampler, dual-niche Archive, and unseen 100k evaluator verified")
     print("all tests passed")

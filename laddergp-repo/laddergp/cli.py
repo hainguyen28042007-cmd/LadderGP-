@@ -1,7 +1,10 @@
 """Command-line interface for LadderGP."""
 import argparse
+import math
+import os
+import sys
 import numpy as np
-from .targets import TARGETS
+from .targets import HIGH_ACC_CMIN, TARGETS
 from .benchmarks import discrete_hv_from_points, paper_front, paper_table, table1, table2
 from .search import SEARCH_MODES, search
 from .plots import make_plots, plot_pareto, save_combined_fronts, save_seed_front
@@ -19,7 +22,8 @@ def main():
     ap.add_argument("--plot-seeds", action="store_true", help="search: save a PNG and JSON front after each seed")
     ap.add_argument("--seeds", type=int, default=1, help="independent search runs; report per-seed and median HV")
     ap.add_argument("--kmax", type=int, default=5)
-    ap.add_argument("--cmax", type=int, default=12, help="max integer operation cost for discrete hypervolume")
+    ap.add_argument("--cmax", type=int, default=16, help="max integer operation cost for search & discrete hypervolume")
+    ap.add_argument("--cmin", type=int, default=None, help="min operation cost for high-accuracy window HV (default: Paper range)")
     ap.add_argument("--workers", type=int, default=1, help="parallel worker processes for search (0 = all CPU cores)")
     ap.add_argument("--no-mp", action="store_true", help="paper: skip 60-digit mpmath evaluation")
     ap.add_argument("--mode", choices=SEARCH_MODES, default="zero-knowledge",
@@ -31,71 +35,112 @@ def main():
         if a.mode not in ("zero-knowledge", "no-amp"):
             ap.error(f"cannot combine --no-amp with --mode {a.mode}")
         a.mode = "no-amp"
-    if a.cmd == "tests": run_tests()
+    if a.cmd == "tests":
+        run_tests()
     elif a.cmd == "paper":
-        tgt = "all" if "--target" not in __import__("sys").argv else a.target
+        tgt = "all" if "--target" not in sys.argv else a.target
         if tgt != "all" and tgt not in TARGETS:
             ap.error(f"unknown target {tgt!r}; choose 'all' or one of {list(TARGETS)}")
         paper_table(tgt, cmax=a.cmax, use_mp=not a.no_mp)
-    elif a.cmd == "table1": table1(a.kmax)
-    elif a.cmd == "table2": table2()
+    elif a.cmd == "table1":
+        table1(a.kmax)
+    elif a.cmd == "table2":
+        table2()
     elif a.cmd == "pareto":
         print("saved", plot_pareto(a.outdir, a.budget if a.budget != 60 else 40, a.seed or 1, a.front_file, mode=a.mode))
     elif a.cmd == "plot":
-        for f in make_plots(a.outdir, a.recompute, a.budget if a.budget != 60 else 40, a.seed or 1, a.front_file, mode=a.mode): print("saved", f)
+        for f in make_plots(a.outdir, a.recompute, a.budget if a.budget != 60 else 40, a.seed or 1, a.front_file, mode=a.mode):
+            print("saved", f)
     else:
         if a.target not in TARGETS:
             ap.error(f"unknown target {a.target!r}; choose one of {list(TARGETS)}")
         if a.seeds < 1:
             ap.error("--seeds must be at least 1")
-        ref_pts = paper_front(a.target)
-        ref_hv = discrete_hv_from_points(ref_pts, a.cmax) if ref_pts else None
-        n_workers = (__import__("os").cpu_count() or 1) if a.workers == 0 else max(1, a.workers)
-        hvs = []
+        tg = TARGETS[a.target]
+        cmin_hi = a.cmin if a.cmin is not None else HIGH_ACC_CMIN.get(a.target, 7)
+        cmax_hi = max(a.cmax, cmin_hi)
+        # Evaluate published Paper reference front on the exact same 100k unseen test set U!
+        ref_pts = paper_front(a.target, n_test=100_001, unseen=True)
+        ref_by_cost = dict(ref_pts)
+        ref_hv_full = discrete_hv_from_points(ref_pts, a.cmax, cmin=1) if ref_pts else None
+        ref_hv_high = discrete_hv_from_points(ref_pts, cmax_hi, cmin=cmin_hi) if ref_pts else None
+
+        n_workers = (os.cpu_count() or 1) if a.workers == 0 else max(1, a.workers)
+        hvs_full, hvs_high = [], []
         seed_runs = []
         for run in range(a.seeds):
             run_seed = a.seed + run
-            arch, st = search(TARGETS[a.target], K=a.K, budget_s=a.budget, seed=run_seed,
+            arch, st = search(tg, K=a.K, budget_s=a.budget, seed=run_seed,
                               use_racing=not a.no_race, use_fingerprint=not a.no_fp,
-                              mode=a.mode, workers=n_workers)
-            hv = arch.hypervolume(a.cmax); hvs.append(hv)
-            seed_front = arch.front()
-            seed_archive = [(c, best[0]) for c, best in arch.best.items()]
-            seed_runs.append({"seed": run_seed, "hypervolume": hv,
-                              "front": seed_front, "archive": seed_archive})
+                              mode=a.mode, workers=n_workers, max_total_ops=cmax_hi)
+            # Final evaluation on dense 100,001-point unseen test set U (Paper Appendix A.10).
+            unseen_best, unseen_front = arch.evaluate_unseen(tg, n_test=100_001)
+            unseen_archive = [(c, entry[0]) for c, entry in unseen_best.items()]
+            hv_full = discrete_hv_from_points(unseen_archive, a.cmax, cmin=1)
+            hv_high = discrete_hv_from_points(unseen_archive, cmax_hi, cmin=cmin_hi)
+            hvs_full.append(hv_full)
+            hvs_high.append(hv_high)
+            seed_runs.append({
+                "seed": run_seed,
+                "hypervolume": hv_full,
+                "hypervolume_high": hv_high,
+                "front": unseen_front,
+                "archive": unseen_archive,
+            })
+
             print(f"\n=== seed {run_seed} (mode={a.mode}) ===")
             print("stats:", st)
-            print("first threshold attainment (seconds, min cost):",
-                  st["milestone_seconds"])
+            print("first threshold attainment (seconds, min cost):", st["milestone_seconds"])
             pb_calls = st["pullback_calls"]
             if pb_calls:
                 print("pullback:",
                       f"{st['pullback_success']}/{pb_calls} success "
                       f"({100 * st['pullback_success'] / pb_calls:.1f}%), "
                       f"{st['pullback_failure']} failure")
-            print("front (ops, sampled max err):")
-            for c, e in arch.front():
-                _, ind, k = arch.best[c]
-                print(f"  {c:>3}  {e:.2e}   (|C|={ind.core.cost()}, |A|={ind.amp.cost()}, k={k})")
-            ref_note = f" (published paper f64 reference HV={ref_hv:.2f})" if ref_hv is not None else ""
-            print(f"discrete hypervolume (cmax={a.cmax}, quality reference a=0):", round(hv, 2), ref_note)
+            print("\nPareto front on unseen 100k test set U (Paper metric: accuracy = -log10 max error):")
+            print(f"  {'ops':>3}  {'unseen_err':>10}  {'digits':>7}  {'paper_dig':>9}  {'delta':>7}  structure")
+            for c, e in unseen_front:
+                _, ind, k = unseen_best[c]
+                dig = -math.log10(e) if e > 0 and math.isfinite(e) else 0.0
+                p_err = ref_by_cost.get(c)
+                if p_err is not None and p_err > 0:
+                    p_dig = -math.log10(p_err)
+                    p_str, d_str = f"{p_dig:9.2f}", f"{dig - p_dig:+7.2f}"
+                else:
+                    p_str, d_str = f"{'-':>9}", f"{'-':>7}"
+                print(f"  {c:>3}  {e:>10.2e}  {dig:>7.2f}  {p_str}  {d_str}  "
+                      f"(|C|={ind.core.cost()}, |A|={ind.amp.cost()}, k={k})")
+
+            hi_note = f" (Paper HV={ref_hv_high:.2f})" if ref_hv_high is not None else ""
+            full_note = f" (Paper HV={ref_hv_full:.2f}*)" if ref_hv_full is not None else ""
+            print(f"High-accuracy window HV({cmin_hi}..{cmax_hi}): {hv_high:.2f}{hi_note}")
+            print(f"Full-range discrete  HV(1..{a.cmax}): {hv_full:.2f}{full_note}")
+            if ref_pts and min(c for c, _ in ref_pts) > 1:
+                print(f"  *Note: Paper only prints {a.target} programs from {min(c for c, _ in ref_pts)} ops upward; "
+                      f"use HV({cmin_hi}..{cmax_hi}) for like-for-like window comparison.")
+
             if a.plot_seeds:
                 json_path, pareto_path, search_path = save_seed_front(
-                    a.outdir, a.target, run_seed, seed_front, hv, seed_archive,
-                    mode=a.mode, budget_s=a.budget)
+                    a.outdir, a.target, run_seed, unseen_front, hv_full, unseen_archive,
+                    mode=a.mode, budget_s=a.budget, hv_high=hv_high,
+                    cmin_high=cmin_hi, cmax=a.cmax)
                 print("saved seed front:", pareto_path, search_path)
-            if not seed_front:
+            if not unseen_front:
                 continue
-            c = seed_front[-1][0]; _, ind, k = arch.best[c]
+            c = unseen_front[-1][0]; _, ind, k = unseen_best[c]
             rp = next(r for r in ind.ray if r.k == k)
             ind.core.set_consts(rp.theta)
-            if k > 0 and len(rp.betas): ind.amp.set_consts(rp.betas[0])
+            if k > 0 and len(rp.betas):
+                ind.amp.set_consts(rp.betas[-1])
             print("\nbest core:\n" + ind.core.to_code("core"), "\namplifier:\n" + ind.amp.to_code("amp", "y"),
-                  f"\nk={k} per-rung betas={rp.betas}")
-        if hvs:
-            print("\nAcross seeds: median discrete hypervolume =", float(np.median(hvs)),
-                  "; IQR =", tuple(float(v) for v in np.percentile(hvs, [25, 75])))
+                  f"\nk={k} per-rung betas (inner->outer)={rp.betas}")
+        if hvs_full:
+            print(f"\nAcross seeds: median HV({cmin_hi}..{cmax_hi}) =", round(float(np.median(hvs_high)), 2),
+                  "; IQR =", tuple(round(float(v), 2) for v in np.percentile(hvs_high, [25, 75])))
+            print(f"Across seeds: median HV(1..{a.cmax}) =", round(float(np.median(hvs_full)), 2),
+                  "; IQR =", tuple(round(float(v), 2) for v in np.percentile(hvs_full, [25, 75])))
         if a.plot_seeds and seed_runs:
             paths = save_combined_fronts(a.outdir, a.target, seed_runs,
-                                         mode=a.mode, budget_s=a.budget)
+                                         mode=a.mode, budget_s=a.budget,
+                                         cmin_high=cmin_hi, cmax=a.cmax)
             print("saved combined fronts:", *paths)

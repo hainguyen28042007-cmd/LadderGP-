@@ -13,8 +13,8 @@ def _load_recorded_front(front_file):
 
 
 def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=None,
-                    *, mode=None, budget_s=None):
-    """Save one seed's archive/front as JSON plus search/Pareto PNGs."""
+                    *, mode=None, budget_s=None, hv_high=None, cmin_high=None, cmax=15):
+    """Save one seed's archive/front as JSON plus Paper-style accuracy & error PNGs."""
     import os
     import matplotlib
     matplotlib.use("Agg")
@@ -33,37 +33,51 @@ def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=
         "seed": int(seed),
         "mode": mode,
         "budget_seconds": None if budget_s is None else float(budget_s),
+        "cmax": int(cmax),
         "hypervolume": None if hypervolume is None else float(hypervolume),
+        "cmin_high": None if cmin_high is None else int(cmin_high),
+        "hypervolume_high": None if hv_high is None else float(hv_high),
         "front": [[cost, error] for cost, error in points],
+        "front_digits": [[cost, (-math.log10(error) if error > 0 and math.isfinite(error) else 0.0)]
+                         for cost, error in points],
         "archive": [[cost, error] for cost, error in archive_points],
     }
     with open(json_path, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=2)
         fh.write("\n")
 
-    ylabel = "max relative error" if TARGETS[target_name].kind == "rel" else "max absolute error"
-    ref_front = paper_front(target_name)
+    kind_str = "rel." if TARGETS[target_name].kind == "rel" else "abs."
+    ref_front = paper_front(target_name, n_test=100_001, unseen=True)
     if points:
         costs, errors = zip(*points)
+        digits = [max(0.0, -math.log10(e)) if e > 0 and math.isfinite(e) else 0.0 for e in errors]
     else:
-        costs, errors = [], []
+        costs, errors, digits = [], [], []
+
+    # Plot 1: Paper-style Pareto front (operations vs accuracy digits = -log10(error), upward!)
     fig, ax = plt.subplots(figsize=(7, 4.5))
     if ref_front:
         rc, re = zip(*ref_front)
-        ax.semilogy(rc, re, "^--", color="black", alpha=.75, label="AutoNumerics-Zero (published, f64)")
-    ax.semilogy(costs, errors, "o-", color="C0", label="Pareto front")
-    ax.set_xlabel("operations"); ax.set_ylabel(ylabel)
-    ax.set_title(f"{target_name}: Pareto front for seed {seed}")
+        rd = [max(0.0, -math.log10(e)) for e in re]
+        ax.plot(rc, rd, "^--", color="black", alpha=.8, label="AutoNumerics-Zero (published)")
+    if costs:
+        ax.step(list(costs) + [max(costs) + 0.5], digits + [digits[-1]], where="post", color="C0", alpha=.5)
+        ax.plot(costs, digits, "o-", color="C0", label=f"LadderGP ({mode or 'search'})")
+    ax.set_xlabel("number of operations")
+    ax.set_ylabel(f"accuracy (digits, -log10 max {kind_str} error)")
+    ax.set_title(f"{target_name}: accuracy Pareto front (seed {seed})")
     ax.grid(True, which="both", alpha=.3); ax.legend()
     fig.tight_layout(); fig.savefig(pareto_path, dpi=150); plt.close(fig)
 
+    # Plot 2: Log-error view with archive scatter
+    ylabel = "max relative error" if TARGETS[target_name].kind == "rel" else "max absolute error"
     fig, ax = plt.subplots(figsize=(7, 4.5))
     if archive_points:
         ac, ae = zip(*archive_points)
         ax.semilogy(ac, ae, ".", color="lightgray", label="archive (best per cost)")
     if ref_front:
         rc, re = zip(*ref_front)
-        ax.semilogy(rc, re, "^--", color="black", alpha=.75, label="AutoNumerics-Zero (published, f64)")
+        ax.semilogy(rc, re, "^--", color="black", alpha=.75, label="AutoNumerics-Zero (published)")
     ax.semilogy(costs, errors, "o-", color="C0", label="Pareto front")
     ax.set_xlabel("operations"); ax.set_ylabel(ylabel)
     ax.set_title(f"{target_name}: search front for seed {seed}")
@@ -72,8 +86,9 @@ def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=
     return json_path, pareto_path, search_path
 
 
-def save_combined_fronts(outdir, target_name, seed_runs, *, mode=None, budget_s=None):
-    """Save the union archive/front and summary plots across all seeds."""
+def save_combined_fronts(outdir, target_name, seed_runs, *, mode=None, budget_s=None,
+                         cmin_high=None, cmax=15):
+    """Save the union archive/front and Paper-style accuracy plots across all seeds."""
     import os
     import matplotlib
     matplotlib.use("Agg")
@@ -83,15 +98,20 @@ def save_combined_fronts(outdir, target_name, seed_runs, *, mode=None, budget_s=
     os.makedirs(combined_dir, exist_ok=True)
     archive = [point for run in seed_runs for point in run["archive"]]
     front = pareto_filter(archive)
-    ref_front = paper_front(target_name)
+    ref_front = paper_front(target_name, n_test=100_001, unseen=True)
     payload = {
         "target": target_name,
         "mode": mode,
         "budget_seconds": None if budget_s is None else float(budget_s),
+        "cmax": int(cmax),
+        "cmin_high": None if cmin_high is None else int(cmin_high),
         "seed_count": len(seed_runs),
         "seeds": [run["seed"] for run in seed_runs],
         "hypervolumes": [run["hypervolume"] for run in seed_runs],
+        "hypervolumes_high": [run.get("hypervolume_high") for run in seed_runs],
         "front": [[int(c), float(e)] for c, e in front],
+        "front_digits": [[int(c), (-math.log10(e) if e > 0 and math.isfinite(e) else 0.0)]
+                         for c, e in front],
         "paper_reference_front": [[int(c), float(e)] for c, e in ref_front],
     }
     json_path = os.path.join(combined_dir, f"{target_name}_{len(seed_runs)}seeds_front.json")
@@ -99,19 +119,25 @@ def save_combined_fronts(outdir, target_name, seed_runs, *, mode=None, budget_s=
         json.dump(payload, fh, indent=2)
         fh.write("\n")
 
-    ylabel = "max relative error" if TARGETS[target_name].kind == "rel" else "max absolute error"
+    kind_str = "rel." if TARGETS[target_name].kind == "rel" else "abs."
     costs, errors = zip(*front) if front else ([], [])
+    digits = [max(0.0, -math.log10(e)) if e > 0 and math.isfinite(e) else 0.0 for e in errors]
     pareto_path = os.path.join(combined_dir, f"{target_name}_{len(seed_runs)}seeds_pareto_front.png")
     fig, ax = plt.subplots(figsize=(7, 4.5))
     if ref_front:
         rc, re = zip(*ref_front)
-        ax.semilogy(rc, re, "^--", color="black", alpha=.75, label="AutoNumerics-Zero (published, f64)")
-    ax.semilogy(costs, errors, "o-", color="C3", label=f"union front ({len(seed_runs)} seeds)")
-    ax.set_xlabel("operations"); ax.set_ylabel(ylabel)
-    ax.set_title(f"{target_name}: combined Pareto front ({len(seed_runs)} seeds)")
+        rd = [max(0.0, -math.log10(e)) for e in re]
+        ax.plot(rc, rd, "^--", color="black", alpha=.8, label="AutoNumerics-Zero (published)")
+    if costs:
+        ax.step(list(costs) + [max(costs) + 0.5], digits + [digits[-1]], where="post", color="C3", alpha=.5)
+        ax.plot(costs, digits, "o-", color="C3", label=f"union front ({len(seed_runs)} seeds)")
+    ax.set_xlabel("number of operations")
+    ax.set_ylabel(f"accuracy (digits, -log10 max {kind_str} error)")
+    ax.set_title(f"{target_name}: combined accuracy Pareto front ({len(seed_runs)} seeds)")
     ax.grid(True, which="both", alpha=.3); ax.legend()
     fig.tight_layout(); fig.savefig(pareto_path, dpi=150); plt.close(fig)
 
+    ylabel = "max relative error" if TARGETS[target_name].kind == "rel" else "max absolute error"
     search_path = os.path.join(combined_dir, f"{target_name}_{len(seed_runs)}seeds_search_front.png")
     fig, ax = plt.subplots(figsize=(7, 4.5))
     if archive:
@@ -119,7 +145,7 @@ def save_combined_fronts(outdir, target_name, seed_runs, *, mode=None, budget_s=
         ax.semilogy(ac, ae, ".", color="lightgray", alpha=.35, label="all seed archives")
     if ref_front:
         rc, re = zip(*ref_front)
-        ax.semilogy(rc, re, "^--", color="black", alpha=.75, label="AutoNumerics-Zero (published, f64)")
+        ax.semilogy(rc, re, "^--", color="black", alpha=.75, label="AutoNumerics-Zero (published)")
     ax.semilogy(costs, errors, "o-", color="C3", label=f"union front ({len(seed_runs)} seeds)")
     ax.set_xlabel("operations"); ax.set_ylabel(ylabel)
     ax.set_title(f"{target_name}: combined search front ({len(seed_runs)} seeds)")

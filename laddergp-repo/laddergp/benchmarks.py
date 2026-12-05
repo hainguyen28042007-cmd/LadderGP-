@@ -517,9 +517,9 @@ return x11
 }
 
 
-def eval_prog_sampled(prog, tg, n_test=4001):
-    """Evaluate a straight-line program in float64 on tg.test(n_test)."""
-    xt = tg.test(n_test)
+def eval_prog_sampled(prog, tg, n_test=4001, unseen=False):
+    """Evaluate a straight-line program in float64 on V (test) or dense unseen U (unseen_test)."""
+    xt = tg.unseen_test(n_test) if unseen else tg.test(n_test)
     gt = tg.g(xt)
     ft = prog.eval(xt)
     if not np.all(np.isfinite(ft)):
@@ -589,7 +589,7 @@ def eval_prog_mpmath(prog, target_name, dps=60, n_test=4001):
     return float(worst)
 
 
-def paper_front(target_name, n_test=4001):
+def paper_front(target_name, n_test=4001, unseen=False):
     """Return sorted [(ops, sampled_f64_err)] for published AutoNumerics-Zero programs."""
     programs = PAPER_PROGRAMS.get(target_name, {})
     if not programs:
@@ -598,18 +598,20 @@ def paper_front(target_name, n_test=4001):
     out = []
     for ops in sorted(programs):
         prog = from_code(programs[ops])
-        out.append((prog.cost(), eval_prog_sampled(prog, tg, n_test=n_test)))
+        out.append((prog.cost(), eval_prog_sampled(prog, tg, n_test=n_test, unseen=unseen)))
     return out
 
 
-def discrete_hv_from_points(points, cmax=12):
-    """Compute Archive-compatible discrete hypervolume on integer costs 1..cmax."""
+def discrete_hv_from_points(points, cmax=12, cmin=1):
+    """Compute Archive-compatible discrete hypervolume on integer costs cmin..cmax."""
     hv, cur = 0.0, 0.0
+    # Envelope at c includes any valid program with cost <= c.
     for c in range(1, cmax + 1):
         vals = [e for cost, e in points if cost <= c and np.isfinite(e) and e > 0]
         if vals:
             cur = max(cur, -math.log10(min(vals)))
-        hv += cur
+        if c >= cmin:
+            hv += cur
     return hv
 
 
@@ -665,10 +667,13 @@ def paper_table(target="all", cmax=12, use_mp=True):
                 "paper_bound": bound,
             })
         pts = [(r["ops"], r["sampled_f64"]) for r in rows]
-        hv12 = discrete_hv_from_points(pts, cmax)
-        hv20 = discrete_hv_from_points(pts, 20)
-        print(f"  Reference discrete HV (f64 sampled): HV(1..{cmax}) = {hv12:.2f} | HV(1..20) = {hv20:.2f}")
-        summary[name] = {"rows": rows, f"hv_{cmax}": hv12, "hv_20": hv20}
+        c_hi_min = min(r["ops"] for r in rows)
+        hv_all = discrete_hv_from_points(pts, cmax, cmin=1)
+        hv_win = discrete_hv_from_points(pts, max(cmax, c_hi_min), cmin=c_hi_min)
+        hv20 = discrete_hv_from_points(pts, 20, cmin=c_hi_min)
+        print(f"  Reference discrete HV (f64): HV(1..{cmax}) = {hv_all:.2f} | "
+              f"Paper-range HV({c_hi_min}..{max(cmax, c_hi_min)}) = {hv_win:.2f} | HV({c_hi_min}..20) = {hv20:.2f}")
+        summary[name] = {"rows": rows, f"hv_1_{cmax}": hv_all, f"hv_{c_hi_min}_{max(cmax, c_hi_min)}": hv_win, "hv_20": hv20}
     return summary
 
 def table1(kmax=5, **kw):

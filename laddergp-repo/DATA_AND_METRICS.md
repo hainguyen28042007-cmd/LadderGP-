@@ -21,25 +21,39 @@ published bound is a stronger result.
 baseline at a matched operation budget and computes sampled float64 maximum
 absolute error on 4,001 uniform points. It does not certify either result.
 
-## Float64 search metric
+## Three-tier evaluation protocol (aligned with AutoNumerics-Zero Appendix A)
 
-Search candidates are fitted, validated and ranked using float64 sampled
-real-arithmetic error. The search does not cast inputs or coefficients to
-float32 and does not optimize a hardware-aware ULP objective. This keeps the
-search metric aligned with the real-valued approximation experiments; it is
-still a sampled estimate and not an interval-certified bound.
+Search and final reporting follow a three-tier sampling hierarchy matching the
+original paper's $\mathcal{T} \subset \mathcal{V} \subset \mathcal{U}$ design:
 
-## Search cost and hypervolume
+1. **Optimization grid $\mathcal{T}$ (`nodes`)**: Chebyshev roots (plus
+   logarithmic near-zero points on open-left `(0, hi]` domains) used by the
+   inner LM/Lawson fitter (`48` nodes in cheap screening, `300` in full fit).
+2. **Validation grid $\mathcal{V}$ (`test(4001)`)**: ~`4e3` deterministic points
+   unseen during `lm_fit`, used for pure two-objective `(operations, error)`
+   Archive admission during search.
+3. **Final unseen test set $\mathcal{U}$ (`unseen_test(100_001)`)**: ~`1e5`
+   dense uniform points plus `2,001` logarithmic near-zero stress points,
+   strictly unseen during both fitting and Archive selection. All reported CLI
+   accuracies `a = -log10(E_U)` (in digits), JSON fronts, and plots are
+   evaluated on $\mathcal{U}$ alongside the published AutoNumerics-Zero
+   programs evaluated on the identical $\mathcal{U}$ grid.
 
-Search uses mutation, racing, fingerprints, and ray fitting under a wall-clock
-budget. The script reports seed, wall time, rung-fit counts, and fit time. For
-research comparisons, record the machine, Python/NumPy/SciPy versions, command,
-seed, and full JSON or console output alongside the result.
+## Pointwise accuracy and windowed hypervolume
 
-The archive's reported discrete hypervolume sums the accuracy envelope at
-integer operation costs 1 through 12, using accuracy reference zero. It is a
-custom discrete summary, not a continuous-area hypervolume. Compare it only
-with the same cost range and reference convention.
+AutoNumerics-Zero reports pointwise accuracy `a(n) = -log10(E)` (number of
+correct digits) at each operation count `n`, and only prints programs starting
+at `n >= 7` for `cos` (`n >= 6` for `bessel`, `n = 5` for `erf`). Summing a
+discrete hypervolume from `c = 1` therefore awards `1..6` op points to a search
+run while assigning `0` to the paper on `c = 1..6`. To avoid this distortion,
+the CLI reports **both**:
+
+- **Pointwise accuracy (`digits = -log10 E_U`)** with direct `delta` against
+  published programs at matching operation counts;
+- **High-accuracy window `HV(cmin..cmax)`** (default `cmin = 7` for `exp2` and
+  `cos`, `6` for `bessel`, `cmax = 15`), which compares search and published
+  programs strictly on the practical high-precision window; and
+- **Full-range `HV(1..cmax)`** for whole-front multi-seed summaries.
 
 ## Recorded values
 
