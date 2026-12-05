@@ -48,7 +48,7 @@ def _append_distinct_warm_start(candidates, warm_start, stats=None):
 
 def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, rng=None,
              restarts=6, bucket_theta=None, pullback_stats=None,
-             beta_warm_ray=None, max_total_ops=18):
+             beta_warm_ray=None, max_total_ops=18, envelopes=None, margin=0.35):
     nA = amp.n_consts(); la = amp.cost()
     amp_degen = la > 0 and is_degenerate_amp(amp)
     th = core.consts() if theta0 is None else np.array(theta0, float)
@@ -134,28 +134,30 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
     if not cheap and la > 0 and not amp_degen and len(ray) > 1 and has_free_core:
         # Descending pass: continue from the best rung down to k = 0 (pull-back warm start), keep improvements.
         top = min(range(len(ray)), key=lambda i: ray[i].err)
-        th = ray[top].theta
-        for k in range(top - 1, -1, -1):
-            # Keep the outermost `k` rungs from `ray[top]` so A^{-k}(g) stays valid.
-            b0 = ray[top].betas.reshape(top, nA)[top - k:] if k > 0 else np.zeros((0, nA))
-            cands = []
-            warm = pullback_warm(core, amp, k, tg, th, b0, free,
-                                 n_nodes=160, iters=220,
-                                 stats=pullback_stats)
-            if not _append_distinct_warm_start(cands, warm, pullback_stats):
+        top_env = envelopes.get(ray[top].cost, np.inf) if envelopes is not None else np.inf
+        if top > 0 and (envelopes is None or ray[top].err <= top_env * (10.0 ** (margin + 0.5))):
+            th = ray[top].theta
+            for k in range(top - 1, -1, -1):
+                # Keep the outermost `k` rungs from `ray[top]` so A^{-k}(g) stays valid.
+                b0 = ray[top].betas.reshape(top, nA)[top - k:] if k > 0 else np.zeros((0, nA))
+                cands = []
+                warm = pullback_warm(core, amp, k, tg, th, b0, free,
+                                     n_nodes=160, iters=220,
+                                     stats=pullback_stats)
+                if not _append_distinct_warm_start(cands, warm, pullback_stats):
+                    th = ray[k].theta
+                    continue
+                best = None
+                for c in cands:
+                    t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, 300, 35, 5)
+                    _, s_ = _validation_score(core, amp, t_, b_, xt, gt, tg)
+                    if best is None or s_ < best[3]:
+                        best = (t_, b_, e_, s_)
+                e, score = _validation_score(core, amp, best[0], best[1], xt, gt, tg)
+                if score < ray[k].score:
+                    ray[k] = RayPoint(k, core.cost() + k * la, e, best[0].copy(),
+                                      np.array(best[1]), score)
                 th = ray[k].theta
-                continue
-            best = None
-            for c in cands:
-                t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, 300, 35, 5)
-                _, s_ = _validation_score(core, amp, t_, b_, xt, gt, tg)
-                if best is None or s_ < best[3]:
-                    best = (t_, b_, e_, s_)
-            e, score = _validation_score(core, amp, best[0], best[1], xt, gt, tg)
-            if score < ray[k].score:
-                ray[k] = RayPoint(k, core.cost() + k * la, e, best[0].copy(),
-                                  np.array(best[1]), score)
-            th = ray[k].theta
     return ray
 
 
@@ -460,7 +462,7 @@ def _evaluate_candidate_worker(task):
     t0 = time.perf_counter()
     ray = eval_ray(core, amp, effective_K, tg, free, rng=rng, bucket_theta=bt,
                    pullback_stats=local_stats, beta_warm_ray=beta_warm_ray,
-                   max_total_ops=max_total_ops)
+                   max_total_ops=max_total_ops, envelopes=envelopes, margin=margin)
     local_stats["full_fit_seconds"] += time.perf_counter() - t0
     local_stats["full_rung_fits"] += len(ray)
     return (core, amp, ray), key, local_stats
@@ -470,18 +472,19 @@ SEARCH_MODES = ("zero-knowledge", "theory-guided", "no-amp")
 
 
 def _propose_child(par, rng, mode, max_core, LA, allow_sqrt, stats,
-                   arch=None, positive_pool=None):
+                   arch=None, positive_pool=None, max_k0_core=None):
     core, amp = par.core.copy(), par.amp.copy()
+    k0_cap = max_k0_core if max_k0_core is not None else max_core
     if mode == "no-amp":
-        core = mutate(core, rng, max_core, allow_sqrt=allow_sqrt)
+        core = mutate(core, rng, k0_cap, allow_sqrt=allow_sqrt)
         amp = identity()
         return core, amp, None
 
     # Fast k=0 Core exploration stream (60% in zero-knowledge): discover strong
-    # single-DAG cores at full speed, which Auto-Ray Promotion and crossover then amplify.
+    # single-DAG cores at full speed (up to max_total_ops), which Auto-Ray Promotion and crossover then amplify.
     if mode == "zero-knowledge" and rng.random() < 0.60:
         donor = _select_niche_elite(rng, arch) if (arch is not None and arch.niche_best) else par
-        core = mutate(donor.core, rng, max_core, allow_sqrt=allow_sqrt)
+        core = mutate(donor.core, rng, k0_cap, allow_sqrt=allow_sqrt)
         amp = identity()
         folded_core, count = fold_square_tail(core)
         if count:
@@ -504,8 +507,9 @@ def _propose_child(par, rng, mode, max_core, LA, allow_sqrt, stats,
             return core, amp, amp_donor.ray
 
     r = rng.random()
+    core_cap = k0_cap if amp.cost() == 0 else max_core
     if r < 0.68:
-        core = mutate(core, rng, max_core, allow_sqrt=allow_sqrt)
+        core = mutate(core, rng, core_cap, allow_sqrt=allow_sqrt)
     elif r < 0.90:
         amp = mutate(amp, rng, LA, allow_sqrt=allow_sqrt)
     elif r < 0.96:
@@ -516,7 +520,7 @@ def _propose_child(par, rng, mode, max_core, LA, allow_sqrt, stats,
             core = folded_core
             stats["fold"] += 1
         else:
-            core = mutate(core, rng, max_core, allow_sqrt=allow_sqrt)
+            core = mutate(core, rng, core_cap, allow_sqrt=allow_sqrt)
     else:
         if amp.cost() > 0:
             unfolded = unfold(core, amp)
@@ -541,8 +545,10 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
     workers = max(1, int(workers))
     rng = random.Random(seed)
     effective_K = 0 if mode == "no-amp" else K
-    # Ensure single-DAG baseline (--no-amp) has the exact same total-operation ceiling as LadderGP!
-    eff_max_core = max(max_core, max_total_ops) if mode == "no-amp" else min(max_core, max_total_ops)
+    # Ensure k=0 single-DAG cores in ALL modes have the same total-operation ceiling (max_total_ops),
+    # while k>0 amplified cores stay bounded by eff_max_core so amplifier rungs fit within max_total_ops.
+    k0_max_core = max(max_core, max_total_ops)
+    eff_max_core = k0_max_core if mode == "no-amp" else min(max_core, max_total_ops)
     arch, pool, positive_pool, buckets = Archive(), [], [], {}
     promotion_queue = deque()
     promoted_pairs = set()
@@ -646,7 +652,7 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
             par = _select_parent(rng, arch, pool, positive_pool, root)
             core, amp, donor_ray = _propose_child(
                 par, rng, mode, eff_max_core, LA, tg.allow_sqrt, stats,
-                arch=arch, positive_pool=positive_pool,
+                arch=arch, positive_pool=positive_pool, max_k0_core=k0_max_core,
             )
             stats["children"] += 1
             if donor_ray is not None:
