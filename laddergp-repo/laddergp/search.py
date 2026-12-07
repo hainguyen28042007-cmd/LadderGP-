@@ -472,7 +472,7 @@ SEARCH_MODES = ("zero-knowledge", "theory-guided", "no-amp")
 
 
 def _propose_child(par, rng, mode, max_core, LA, allow_sqrt, stats,
-                   arch=None, positive_pool=None, max_k0_core=None, k0_prob=0.60):
+                   arch=None, positive_pool=None, max_k0_core=None):
     core, amp = par.core.copy(), par.amp.copy()
     k0_cap = max_k0_core if max_k0_core is not None else max_core
     if mode == "no-amp":
@@ -480,13 +480,11 @@ def _propose_child(par, rng, mode, max_core, LA, allow_sqrt, stats,
         amp = identity()
         return core, amp, None
 
-    # Adaptive k=0 Core exploration stream: focus on compact cores (<= max_core) to feed
-    # Auto-Ray Promotion and fold, while allowing mature cores (>= max_core-2) to reach max_total_ops.
-    if mode == "zero-knowledge" and rng.random() < k0_prob:
+    # Fast k=0 Core exploration stream (60% in zero-knowledge): discover strong
+    # single-DAG cores at full speed (up to max_total_ops), which Auto-Ray Promotion and crossover then amplify.
+    if mode == "zero-knowledge" and rng.random() < 0.60:
         donor = _select_niche_elite(rng, arch) if (arch is not None and arch.niche_best) else par
-        allow_long_k0 = (donor.core.cost() >= max_core - 2 and rng.random() < 0.35)
-        stream_cap = k0_cap if allow_long_k0 else max_core
-        core = mutate(donor.core, rng, stream_cap, allow_sqrt=allow_sqrt)
+        core = mutate(donor.core, rng, k0_cap, allow_sqrt=allow_sqrt)
         amp = identity()
         folded_core, count = fold_square_tail(core)
         if count:
@@ -635,7 +633,7 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
                         entry[1].core for cost_c, entry in sorted(arch.best.items())
                         if 2 <= cost_c <= 11
                     ]
-                    for elite_core in k0_elites[:8]:
+                    for elite_core in k0_elites[:5]:
                         _enqueue_promotion(elite_core, amp_champ)
 
         if _relative_envelope_gap(ind, arch) <= margin + 1.0:
@@ -652,22 +650,9 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
             stats["children"] += 1
         else:
             par = _select_parent(rng, arch, pool, positive_pool, root)
-            k0_prob = 0.60
-            if mode == "zero-knowledge" and stats["full"] >= 300:
-                hi_entries = [
-                    k_val for c_val, (err_val, _, k_val) in arch.best.items()
-                    if c_val >= 7 and err_val <= 1e-6
-                ]
-                if len(hi_entries) >= 3:
-                    pos_frac = sum(1 for k_val in hi_entries if k_val > 0) / len(hi_entries)
-                    if pos_frac >= 0.60:
-                        k0_prob = 0.45
-                    elif pos_frac <= 0.20:
-                        k0_prob = 0.78
             core, amp, donor_ray = _propose_child(
                 par, rng, mode, eff_max_core, LA, tg.allow_sqrt, stats,
                 arch=arch, positive_pool=positive_pool, max_k0_core=k0_max_core,
-                k0_prob=k0_prob,
             )
             stats["children"] += 1
             if donor_ray is not None:
