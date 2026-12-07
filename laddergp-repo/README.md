@@ -78,9 +78,11 @@ comparing runs.
   a finite grid is not a certificate over that interval.
 - Search fitting and candidate selection use float64 real-arithmetic error.
   No float32 casting or hardware-aware ULP objective is used by the search.
-- Search hypervolume is a discrete sum over integer operation budgets 1 to 12,
-  with accuracy reference `a = -log10(error) = 0`. Keep the range and reference
-  fixed across comparisons.
+- Search hypervolume is reported as both high-accuracy windowed `HV(cmin..cmax)`
+  (matching published AutoNumerics-Zero operation ranges via `HIGH_ACC_CMIN`,
+  default `--cmax 16`) and full-range `HV(1..cmax)`, with accuracy reference
+  `a = -log10(error) = 0`. Keep `--cmin`, `--cmax`, `--K`, `--LA`, `--budget`,
+  and `--workers` fixed across comparisons.
 - Table 1 compares sampled refit estimates with published proof bounds. These
   values have different evidence status and are not a like-for-like comparison.
 - Table 2 reports sampled float64 absolute errors on a uniform grid. No
@@ -100,6 +102,8 @@ The module responsibilities and dependency flow are in [ARCHITECTURE.md](ARCHITE
 - `laddergp/plots.py`: plot generation and Pareto summaries.
 - `laddergp/cli.py`: command-line orchestration.
 - `laddergp/selftest.py`: built-in smoke checks.
+- `scripts/analyze_10seeds.py`: multi-seed Median/IQR + Mann-Whitney U + Pareto table generator.
+- `scripts/run_batch_10seeds_300s.py` / `scripts/run_batch_10seeds_600s.py`: resumable sequential batch runners.
 - `DATA_AND_METRICS.md`: metric definitions, data provenance notes and limits.
 - `CONTRIBUTING.md`: reproducibility requirements for future changes.
 

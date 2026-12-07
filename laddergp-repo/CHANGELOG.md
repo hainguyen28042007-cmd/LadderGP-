@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Support all 7 AutoNumerics-Zero targets (`exp2`, `cos`, `erf`, `airy`, `bessel`, `tanh`, `log1p`), `sqrt` DAG/fingerprint nodes, and all 23 published Appendix D reference programs.
+- Implement three-tier evaluation ($\mathcal{T} \subset \mathcal{V} \subset \mathcal{U}$ with 100,001-point unseen test set) and windowed `HV(cmin..cmax)` aligned with Paper operation ranges.
+- Add forward-mode analytical tangent Jacobian, Moré `x_scale="jac"` LM scaling, vectorized `pullback`, Auto-Ray Promotion, dual-niche Archive, and multi-worker `ProcessPoolExecutor` search.
+- Add `--LA`, `--cmin`, `--cmax` CLI flags and `scripts/analyze_10seeds.py` (Median, IQR, Mann-Whitney U, Cliff's delta) + resumable batch runners.
+
 ## 0.1.0
 
 - Package the merged LadderGP research script with install metadata and CLI.
