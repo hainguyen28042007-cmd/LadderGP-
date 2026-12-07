@@ -635,7 +635,7 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
                         entry[1].core for cost_c, entry in sorted(arch.best.items())
                         if 2 <= cost_c <= 11
                     ]
-                    for elite_core in k0_elites[:5]:
+                    for elite_core in k0_elites[:8]:
                         _enqueue_promotion(elite_core, amp_champ)
 
         if _relative_envelope_gap(ind, arch) <= margin + 1.0:
@@ -653,9 +653,12 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
         else:
             par = _select_parent(rng, arch, pool, positive_pool, root)
             k0_prob = 0.60
-            if mode == "zero-knowledge" and stats["full"] >= 150:
-                hi_entries = [k_val for c_val, (_, _, k_val) in arch.best.items() if c_val >= 7]
-                if hi_entries:
+            if mode == "zero-knowledge" and stats["full"] >= 300:
+                hi_entries = [
+                    k_val for c_val, (err_val, _, k_val) in arch.best.items()
+                    if c_val >= 7 and err_val <= 1e-6
+                ]
+                if len(hi_entries) >= 3:
                     pos_frac = sum(1 for k_val in hi_entries if k_val > 0) / len(hi_entries)
                     if pos_frac >= 0.60:
                         k0_prob = 0.45
