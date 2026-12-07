@@ -88,15 +88,17 @@ def build_report(results_dir: Path, out_path: Path, targets=None, seeds=10, suff
     for tgt in targets:
         tg = TARGETS[tgt]
         cmin = HIGH_ACC_CMIN.get(tgt, 7)
-        cmax_hi = max(cmax, cmin)
         zk_dir = results_dir / f"{tgt}_zk_{suffix}"
         na_dir = results_dir / f"{tgt}_noamp_{suffix}"
         zk_data = _load_combined(zk_dir, tgt, seeds)
         na_data = _load_combined(na_dir, tgt, seeds)
+        default_tgt_cmax = 20 if tgt == "airy" else cmax
+        tgt_cmax = int((zk_data or na_data or {}).get("cmax", default_tgt_cmax))
+        cmax_hi = max(tgt_cmax, cmin)
 
         ref_pts = paper_front(tgt, n_test=100_001, unseen=True)
         paper_hv_hi = discrete_hv_from_points(ref_pts, cmax_hi, cmin=cmin) if ref_pts else None
-        paper_hv_full = discrete_hv_from_points(ref_pts, cmax, cmin=1) if ref_pts else None
+        paper_hv_full = discrete_hv_from_points(ref_pts, tgt_cmax, cmin=1) if ref_pts else None
 
         zk_hi_s = _stats_summary(zk_data["hypervolumes_high"]) if zk_data else None
         na_hi_s = _stats_summary(na_data["hypervolumes_high"]) if na_data else None
@@ -164,7 +166,7 @@ def build_report(results_dir: Path, out_path: Path, targets=None, seeds=10, suff
             zk_front = dict(zk_data["front"]) if zk_data else {}
             na_front = dict(na_data["front"]) if na_data else {}
             ref_by_cost = dict(ref_pts) if ref_pts else {}
-            all_costs = sorted(set(zk_front) | set(na_front) | {c for c in ref_by_cost if c <= cmax})
+            all_costs = sorted(set(zk_front) | set(na_front) | {c for c in ref_by_cost if c <= tgt_cmax})
             sec.extend([
                 f"#### Combined Pareto Front gộp {seeds} seeds (độ chính xác `digits = -log10(E_U)`)",
                 "",
