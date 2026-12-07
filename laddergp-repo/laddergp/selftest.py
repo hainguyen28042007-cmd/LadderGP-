@@ -87,7 +87,7 @@ def run_tests():
     assert all(ind.amp.cost() == 0 and k == 0 for _, ind, k in arch_na.best.values())
     print("[ok] search modes (zero-knowledge, theory-guided, no-amp) enforce invariants")
     # 10. all 7 targets and all 23 published Appendix D programs evaluate cleanly
-    assert set(TARGETS) == {"exp2", "cos", "erf", "airy", "bessel", "tanh", "log1p"}
+    assert set(TARGETS) == {"exp2", "cos", "erf", "airy", "bessel", "tanh", "log1p", "exp2_wide", "cos_wide"}
     for name, tg in TARGETS.items():
         xn, xt_ = tg.nodes(64), tg.test(401)
         assert np.all(np.isfinite(tg.g(xn))) and np.all(np.isfinite(tg.g(xt_))), name

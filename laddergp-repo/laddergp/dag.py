@@ -556,9 +556,9 @@ def theory_amplifier(target_name):
     The recurrence is exact algebraically; its constants remain fit parameters.
     These are not complete target programs and do not seed a solved candidate.
     """
-    if target_name == "exp2":       # 2**(2x) = (2**x)**2
+    if target_name in ("exp2", "exp2_wide"):       # 2**(2x) = (2**x)**2
         return square_amp()
-    if target_name == "cos":        # cos(2x) = 2*cos(x)**2 - 1
+    if target_name in ("cos", "cos_wide"):        # cos(2x) = 2*cos(x)**2 - 1
         return Prog([[1, "c", 2.0, None], [2, "c", 1.0, None],
                      [3, "*", 0, 0], [4, "*", 1, 3],
                      [5, "-", 4, 2]], 5)
