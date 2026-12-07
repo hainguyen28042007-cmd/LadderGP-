@@ -50,7 +50,7 @@ TARGETS = {
     "tanh": Target("tanh", np.tanh, 1 / 4000, 1.0, "rel", open_left=True),
     "log1p": Target("log1p", np.log1p, 1 / 4000, 1.0, "rel", open_left=True),
     "exp2_wide": Target("exp2_wide", lambda x: 2.0 ** np.asarray(x, dtype=float), 1 / 4000, 8.0, "rel", open_left=True),
-    "cos_wide": Target("cos_wide", np.cos, 0.0, 2.0 * math.pi, "abs"),
+    "cos_wide": Target("cos_wide", np.cos, -math.pi, math.pi, "abs"),
 }
 
 # Practical high-accuracy operation windows matching Paper Figures 4 & 6 / Proposal Tables 1 & 2.
