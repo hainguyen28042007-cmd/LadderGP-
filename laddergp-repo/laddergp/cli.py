@@ -16,6 +16,7 @@ def main():
     ap.add_argument("cmd", choices=["tests", "paper", "table1", "table2", "search", "plot", "pareto"])
     ap.add_argument("--target", default="exp2", help="target name (or 'all' for 'paper' command)")
     ap.add_argument("--K", type=int, default=3)
+    ap.add_argument("--LA", type=int, default=3, help="max integer operation cost for Amplifier DAG")
     ap.add_argument("--budget", type=float, default=60); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--outdir", default="figs"); ap.add_argument("--recompute", action="store_true", help="plot: recompute Table 1 (slow)")
     ap.add_argument("--front-file", default=None, help="plot/pareto: use a recorded front JSON instead of running search")
@@ -70,7 +71,7 @@ def main():
         seed_runs = []
         for run in range(a.seeds):
             run_seed = a.seed + run
-            arch, st = search(tg, K=a.K, budget_s=a.budget, seed=run_seed,
+            arch, st = search(tg, K=a.K, LA=a.LA, budget_s=a.budget, seed=run_seed,
                               use_racing=not a.no_race, use_fingerprint=not a.no_fp,
                               mode=a.mode, workers=n_workers, max_total_ops=cmax_hi)
             # Final evaluation on dense 100,001-point unseen test set U (Paper Appendix A.10).
