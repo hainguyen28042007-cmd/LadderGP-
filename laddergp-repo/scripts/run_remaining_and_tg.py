@@ -112,6 +112,7 @@ def main():
                 "--cmax", str(cmax),
                 "--outdir", str(outdir),
                 "--plot-seeds",
+                "--resume",
             ]
             print(f"[RUN Stage 1] {' '.join(cmd)}", flush=True)
             subprocess.run(cmd, cwd=str(REPO_ROOT), check=True)

@@ -1,5 +1,6 @@
 """Command-line interface for LadderGP."""
 import argparse
+import json
 import math
 import os
 import sys
@@ -30,6 +31,7 @@ def main():
     ap.add_argument("--mode", choices=SEARCH_MODES, default="zero-knowledge",
                     help="search mode: zero-knowledge (default), theory-guided, or no-amp (K=0 baseline)")
     ap.add_argument("--no-amp", action="store_true", help="shorthand for --mode no-amp (K=0 AutoNumerics-Zero space)")
+    ap.add_argument("--resume", action="store_true", help="search: skip seeds whose saved front JSON already exists in outdir/seed_fronts")
     ap.add_argument("--no-race", action="store_true"); ap.add_argument("--no-fp", action="store_true")
     a = ap.parse_args()
     if a.no_amp:
@@ -71,6 +73,23 @@ def main():
         seed_runs = []
         for run in range(a.seeds):
             run_seed = a.seed + run
+            seed_json = os.path.join(a.outdir, "seed_fronts", f"{a.target}_seed_{run_seed:03d}_front.json")
+            if a.resume and os.path.exists(seed_json):
+                with open(seed_json, "r", encoding="utf-8") as fh:
+                    rec = json.load(fh)
+                hv_full = float(rec["hypervolume"])
+                hv_high = float(rec.get("hypervolume_high", hv_full))
+                hvs_full.append(hv_full)
+                hvs_high.append(hv_high)
+                seed_runs.append({
+                    "seed": int(rec.get("seed", run_seed)),
+                    "hypervolume": hv_full,
+                    "hypervolume_high": hv_high,
+                    "front": [tuple(pt) for pt in rec["front"]],
+                    "archive": [tuple(pt) for pt in rec.get("archive", rec["front"])],
+                })
+                print(f"\n=== seed {run_seed} (resumed from {seed_json}) === HV({cmin_hi}..{cmax_hi})={hv_high:.2f}")
+                continue
             arch, st = search(tg, K=a.K, LA=a.LA, budget_s=a.budget, seed=run_seed,
                               use_racing=not a.no_race, use_fingerprint=not a.no_fp,
                               mode=a.mode, workers=n_workers, max_total_ops=cmax_hi)
