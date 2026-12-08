@@ -47,9 +47,9 @@ python -m laddergp tests
 python -m laddergp paper
 python -m laddergp table1 --kmax 5
 python -m laddergp table2
-python -m laddergp search --target exp2 --mode zero-knowledge --workers 8 --budget 1800 --seeds 10
-python -m laddergp search --target exp2 --mode theory-guided --workers 8 --budget 1800 --seeds 10
-python -m laddergp search --target exp2 --no-amp --workers 8 --budget 1800 --seeds 10
+python -m laddergp search --target exp2 --mode zero-knowledge --workers 8 --budget 300 --seeds 10 --resume
+python -m laddergp search --target exp2 --mode theory-guided --workers 8 --budget 300 --seeds 5 --resume
+python -m laddergp search --target exp2 --no-amp --workers 8 --budget 300 --seeds 10 --resume
 python -m laddergp plot --budget 40 --outdir figs
 python -m laddergp pareto --budget 40 --outdir figs
 ```
@@ -64,9 +64,10 @@ comparing runs.
 
 ## Metric protocol
 
-- Seven targets are configured in `TARGETS`: `exp2`, `tanh`, `log1p` (maximum
+- Seven standard targets are configured in `TARGETS`: `exp2`, `tanh`, `log1p` (maximum
   relative error) and `cos`, `erf`, `airy` (`Ai(-7x)`), `bessel` (`I_{1/2}(x)`,
-  using `{+, -, *, /, sqrt}`) (maximum absolute error). Do not pool relative
+  using `{+, -, *, /, sqrt}`) (maximum absolute error), plus two wide-domain stress
+  targets (`exp2_wide` on `(0, 8]`, `cos_wide` on `[-pi, pi]`). Do not pool relative
   and absolute errors into a single cross-function score.
 - `python -m laddergp paper` re-evaluates all 23 published hardware-agnostic
   programs from AutoNumerics-Zero Appendix D under the exact LadderGP float64
@@ -103,7 +104,8 @@ The module responsibilities and dependency flow are in [ARCHITECTURE.md](ARCHITE
 - `laddergp/cli.py`: command-line orchestration.
 - `laddergp/selftest.py`: built-in smoke checks.
 - `scripts/analyze_10seeds.py`: multi-seed Median/IQR + Mann-Whitney U + Pareto table generator.
-- `scripts/run_batch_10seeds_300s.py` / `scripts/run_batch_10seeds_600s.py`: resumable sequential batch runners.
+- `scripts/run_batch_10seeds_300s.py` / `scripts/run_wide_stress_test.py` / `scripts/run_remaining_and_tg.py`: resumable sequential batch runners.
+- `results/MASTER_SUMMARY.md` & `results/LadderGP_Master_Summary_GECCO2027.pdf`: consolidated experimental summaries.
 - `DATA_AND_METRICS.md`: metric definitions, data provenance notes and limits.
 - `CONTRIBUTING.md`: reproducibility requirements for future changes.
 
