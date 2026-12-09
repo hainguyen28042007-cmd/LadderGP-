@@ -378,7 +378,7 @@ class Prog:
                         v[uid] = np.where(np.real(va) > 0, np.sqrt(va), np.nan + 0j)
                     else:
                         v[uid] = np.sqrt(va)
-                else:           v[uid] = v[a] / v[b]
+                else:           v[uid] = np.divide(v[a], v[b])
             out = v[self.out]
         # Broadcast constant outputs without multiplying by the input. The old
         # `out + 0*x` idiom emitted invalid-multiply warnings when an upstream
@@ -460,8 +460,8 @@ class Prog:
             for uid, op, a, b in self.nodes:
                 if op == "c":
                     val = float(a if theta is None or uid in self.fixed_consts else theta[ci])
-                    v[uid] = val
-                    dv[uid] = 0.0
+                    v[uid] = np.full(x_arr.shape, val, dtype=float)
+                    dv[uid] = np.zeros_like(x_arr)
                     ci += 1
                 elif op == "+":
                     v[uid] = v[a] + v[b]; dv[uid] = dv[a] + dv[b]
@@ -473,7 +473,7 @@ class Prog:
                     sr = np.where(v[a] > 0.0, np.sqrt(np.maximum(v[a], 0.0)), np.nan)
                     v[uid] = sr; dv[uid] = 0.5 * dv[a] / sr
                 else:
-                    inv_b = 1.0 / v[b]
+                    inv_b = np.divide(1.0, v[b])
                     q = v[a] * inv_b
                     v[uid] = q; dv[uid] = (dv[a] - q * dv[b]) * inv_b
             out = np.broadcast_to(np.asarray(v[self.out], dtype=float), x_arr.shape).copy()
@@ -494,7 +494,7 @@ class Prog:
                 elif op == "-": value = v[a] - v[b]
                 elif op == "*": value = v[a] * v[b]
                 elif op == "sqrt": value = np.sqrt(v[a])
-                else:           value = v[a] / v[b]
+                else:           value = np.divide(v[a], v[b])
                 value = np.asarray(value)
                 if (not np.all(np.isfinite(value)) or
                         np.any(np.abs(value) > limit)):
