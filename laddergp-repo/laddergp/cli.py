@@ -33,6 +33,9 @@ def main():
     ap.add_argument("--no-amp", action="store_true", help="shorthand for --mode no-amp (K=0 AutoNumerics-Zero space)")
     ap.add_argument("--resume", action="store_true", help="search: skip seeds whose saved front JSON already exists in outdir/seed_fronts")
     ap.add_argument("--no-race", action="store_true"); ap.add_argument("--no-fp", action="store_true")
+    ap.add_argument("--no-pullback", action="store_true", help="ablation: disable pull-back warm starts A^{-k}(g)")
+    ap.add_argument("--no-lawson", action="store_true", help="ablation: disable Lawson minimax reweighting (LM least-squares only)")
+    ap.add_argument("--no-lm", action="store_true", help="ablation: replace analytical-Jacobian LM with derivative-free Powell")
     a = ap.parse_args()
     if a.no_amp:
         if a.mode not in ("zero-knowledge", "no-amp"):
@@ -92,6 +95,8 @@ def main():
                 continue
             arch, st = search(tg, K=a.K, LA=a.LA, budget_s=a.budget, seed=run_seed,
                               use_racing=not a.no_race, use_fingerprint=not a.no_fp,
+                              use_pullback=not a.no_pullback, use_lawson=not a.no_lawson,
+                              use_lm=not a.no_lm,
                               mode=a.mode, workers=n_workers, max_total_ops=cmax_hi)
             # Final evaluation on dense 100,001-point unseen test set U (Paper Appendix A.10).
             unseen_best, unseen_front = arch.evaluate_unseen(tg, n_test=100_001)

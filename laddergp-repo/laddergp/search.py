@@ -48,11 +48,12 @@ def _append_distinct_warm_start(candidates, warm_start, stats=None):
 
 def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, rng=None,
              restarts=6, bucket_theta=None, pullback_stats=None,
-             beta_warm_ray=None, max_total_ops=18, envelopes=None, margin=0.35):
+             beta_warm_ray=None, max_total_ops=18, envelopes=None, margin=0.35,
+             use_pullback=True, use_lawson=True, use_lm=True):
     nA = amp.n_consts(); la = amp.cost()
     amp_degen = la > 0 and is_degenerate_amp(amp)
     th = core.consts() if theta0 is None else np.array(theta0, float)
-    n_nodes, iters, lawson = (48, 18, 1) if cheap else (300, 45, 6)
+    n_nodes, iters, lawson = (48, 18, 1 if use_lawson else 0) if cheap else (300, 45, 6 if use_lawson else 0)
     ray, prev_b = [], np.zeros((0, nA))
     xt = tg.test(801 if cheap else 4001); gt = tg.g(xt)
     has_free_core = bool(len(th) and np.any(free))
@@ -89,36 +90,36 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
                 for idx_r in range(n_rs):
                     hi_exp = 1.5 if idx_r % 2 == 0 else 3.8
                     cands.append(np.array([new_const(rng, -2.0, hi_exp) for _ in th]))
-        if k > 0 and has_free_core and (not cheap or nA == 0):
+        if use_pullback and k > 0 and has_free_core and (not cheap or nA == 0):
             high_acc = bool(ray and ray[0].err < 1e-5)
             pb_nodes, pb_iters = (48, 30) if cheap else ((160, 220) if high_acc else (112, 80))
             warm = pullback_warm(core, amp, k, tg, th, b0, free,
                                  n_nodes=pb_nodes, iters=pb_iters,
-                                 stats=pullback_stats)
+                                 stats=pullback_stats, use_lm=use_lm)
             _append_distinct_warm_start(cands, warm, pullback_stats)
         best = None
         if cheap and len(cands) > 1:
             # Screen candidate starts quickly on k=0/pull-back with 0 Lawson steps, then refine only the winner.
             best_init = None
             for c in cands:
-                t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, n_nodes, 10, 0)
+                t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, n_nodes, 10, 0, use_lm=use_lm)
                 if best_init is None or e_ < best_init[2]:
                     best_init = (t_, b_, e_)
-            t_, b_, e_ = fit_minimax(core, amp, k, tg, best_init[0], best_init[1], free, n_nodes, iters, lawson)
+            t_, b_, e_ = fit_minimax(core, amp, k, tg, best_init[0], best_init[1], free, n_nodes, iters, lawson, use_lm=use_lm)
             _, s_ = _validation_score(core, amp, t_, b_, xt, gt, tg)
             best = (t_, b_, e_, s_)
         else:
             if len(cands) > 2:
                 scored_inits = []
                 for c in cands:
-                    t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, 96, 22, 1)
+                    t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, 96, 22, 1 if use_lawson else 0, use_lm=use_lm)
                     scored_inits.append((e_, t_, b_))
                 scored_inits.sort(key=lambda item: item[0])
                 polish_cands = [(item[1], item[2]) for item in scored_inits[:2]]
             else:
                 polish_cands = [(c, b0) for c in cands]
             for c_th, c_b in polish_cands:
-                t_, b_, e_ = fit_minimax(core, amp, k, tg, c_th, c_b, free, n_nodes, 40, 6)
+                t_, b_, e_ = fit_minimax(core, amp, k, tg, c_th, c_b, free, n_nodes, 40, 6 if use_lawson else 0, use_lm=use_lm)
                 _, s_ = _validation_score(core, amp, t_, b_, xt, gt, tg)
                 if best is None or s_ < best[3]:
                     best = (t_, b_, e_, s_)
@@ -131,7 +132,7 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
         if k == 1 and len(ray) >= 2 and np.isfinite(ray[0].err) and e >= ray[0].err * 0.9:
             break
 
-    if not cheap and la > 0 and not amp_degen and len(ray) > 1 and has_free_core:
+    if use_pullback and not cheap and la > 0 and not amp_degen and len(ray) > 1 and has_free_core:
         # Descending pass: continue from the best rung down to k = 0 (pull-back warm start), keep improvements.
         top = min(range(len(ray)), key=lambda i: ray[i].err)
         top_env = envelopes.get(ray[top].cost, np.inf) if envelopes is not None else np.inf
@@ -143,13 +144,13 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
                 cands = []
                 warm = pullback_warm(core, amp, k, tg, th, b0, free,
                                      n_nodes=160, iters=220,
-                                     stats=pullback_stats)
+                                     stats=pullback_stats, use_lm=use_lm)
                 if not _append_distinct_warm_start(cands, warm, pullback_stats):
                     th = ray[k].theta
                     continue
                 best = None
                 for c in cands:
-                    t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, 300, 35, 5)
+                    t_, b_, e_ = fit_minimax(core, amp, k, tg, c, b0, free, 300, 35, 5 if use_lawson else 0, use_lm=use_lm)
                     _, s_ = _validation_score(core, amp, t_, b_, xt, gt, tg)
                     if best is None or s_ < best[3]:
                         best = (t_, b_, e_, s_)
@@ -420,7 +421,8 @@ def _init_worker_env():
 def _evaluate_candidate_worker(task):
     """Picklable worker entry point for multi-process evaluation on Windows/POSIX."""
     (target_name, core, amp, effective_K, free, key, bt, beta_warm_ray,
-     use_racing, force_full, margin, envelopes, niche_envelopes, max_total_ops, child_seed) = task
+     use_racing, force_full, margin, envelopes, niche_envelopes, max_total_ops, child_seed,
+     use_pullback, use_lawson, use_lm) = task
     tg = TARGETS[target_name]
     rng = random.Random(child_seed)
     local_stats = {
@@ -441,7 +443,8 @@ def _evaluate_candidate_worker(task):
         t0 = time.perf_counter()
         ray_c = eval_ray(core, amp, effective_K, tg, free, cheap=True, rng=rng,
                          pullback_stats=local_stats, beta_warm_ray=beta_warm_ray,
-                         max_total_ops=max_total_ops)
+                         max_total_ops=max_total_ops,
+                         use_pullback=use_pullback, use_lawson=use_lawson, use_lm=use_lm)
         local_stats["cheap_fit_seconds"] += time.perf_counter() - t0
         local_stats["cheap_rung_fits"] += len(ray_c)
         eff_margin = margin + (0.25 if core.cost() >= 6 else 0.0)
@@ -462,7 +465,8 @@ def _evaluate_candidate_worker(task):
     t0 = time.perf_counter()
     ray = eval_ray(core, amp, effective_K, tg, free, rng=rng, bucket_theta=bt,
                    pullback_stats=local_stats, beta_warm_ray=beta_warm_ray,
-                   max_total_ops=max_total_ops, envelopes=envelopes, margin=margin)
+                   max_total_ops=max_total_ops, envelopes=envelopes, margin=margin,
+                   use_pullback=use_pullback, use_lawson=use_lawson, use_lm=use_lm)
     local_stats["full_fit_seconds"] += time.perf_counter() - t0
     local_stats["full_rung_fits"] += len(ray)
     return (core, amp, ray), key, local_stats
@@ -539,7 +543,7 @@ def _propose_child(par, rng, mode, max_core, LA, allow_sqrt, stats,
 
 def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose=True,
            use_racing=True, use_fingerprint=True, mode="zero-knowledge", workers=1,
-           max_total_ops=16):
+           max_total_ops=16, use_pullback=True, use_lawson=True, use_lm=True):
     if mode not in SEARCH_MODES:
         raise ValueError(f"unknown search mode {mode!r}; expected one of {SEARCH_MODES}")
     workers = max(1, int(workers))
@@ -684,7 +688,8 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
         child_seed = rng.randrange(1 << 30)
         return (tg.name, core, amp, effective_K, free, key, bt,
                 beta_warm_ray, use_racing, force_full, margin, envelopes,
-                niche_envelopes, max_total_ops, child_seed)
+                niche_envelopes, max_total_ops, child_seed,
+                use_pullback, use_lawson, use_lm)
 
     if workers == 1:
         while time.time() - t0 < budget_s:
