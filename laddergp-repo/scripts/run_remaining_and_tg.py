@@ -55,39 +55,18 @@ def _iqr_str(vals):
 
 
 def refresh_tg_summary():
-    lines = [
-        "# Tổng hợp Ablation `--mode theory-guided` (5 seeds, budget 300s, workers=8)",
-        "",
-        "> So sánh `theory-guided` (`5 seeds: 0..4`) với `zero-knowledge` (`10 seeds`) và `--no-amp` (`10 seeds`) ở cùng `budget=300s` trên tập `unseen_test(100_001)`.",
-        "",
-        "| Target | Cửa sổ | `theory-guided` (N=5) Median (IQR) | `zero-knowledge` (N=10) Median (IQR) | `--no-amp` (N=10) Median (IQR) | Mann-Whitney `p` (tg vs zk) |",
-        "|---|---:|---:|---:|---:|---:|",
+    cmd = [
+        PYTHON,
+        str(REPO_ROOT / "scripts" / "analyze_10seeds.py"),
+        "--results-dir", str(RESULTS_DIR),
+        "--out", str(RESULTS_DIR / "SUMMARY_ALL7_300S.md"),
+        "--targets", *ALL7_TARGETS,
+        "--seeds", "10",
+        "--suffix", "300s_10s",
+        "--cmax", "16",
+        "--tg-out", str(RESULTS_DIR / "SUMMARY_TG_ABLATION.md"),
     ]
-    for tgt, la, cmax in STAGE2_SPECS:
-        tg_file = RESULTS_DIR / f"{tgt}_tg_300s_5s" / "combined" / f"{tgt}_5seeds_front.json"
-        zk_file = RESULTS_DIR / f"{tgt}_zk_300s_10s" / "combined" / f"{tgt}_10seeds_front.json"
-        na_file = RESULTS_DIR / f"{tgt}_noamp_300s_10s" / "combined" / f"{tgt}_10seeds_front.json"
-
-        tg_vals = json.loads(tg_file.read_text(encoding="utf-8"))["hypervolumes_high"] if tg_file.exists() else None
-        zk_vals = json.loads(zk_file.read_text(encoding="utf-8"))["hypervolumes_high"] if zk_file.exists() else None
-        na_vals = json.loads(na_file.read_text(encoding="utf-8"))["hypervolumes_high"] if na_file.exists() else None
-
-        p_str = "-"
-        if tg_vals and zk_vals:
-            p = float(mannwhitneyu(tg_vals, zk_vals, alternative="two-sided").pvalue)
-            p_str = f"{p:.4f}" if p >= 1e-4 else f"{p:.2e}"
-
-        lines.append(
-            f"| `{tgt}` (`LA={la}`) | `7..{cmax}` | "
-            f"{_iqr_str(tg_vals) if tg_vals else '*Chưa có*'} | "
-            f"{_iqr_str(zk_vals) if zk_vals else '*Chưa có*'} | "
-            f"{_iqr_str(na_vals) if na_vals else '*Chưa có*'} | "
-            f"{p_str} |"
-        )
-
-    out = RESULTS_DIR / "SUMMARY_TG_ABLATION.md"
-    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"Saved theory-guided summary to {out}", flush=True)
+    subprocess.run(cmd, cwd=str(REPO_ROOT), check=True)
 
 
 def main():

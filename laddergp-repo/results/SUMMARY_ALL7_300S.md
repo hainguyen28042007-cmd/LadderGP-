@@ -1,34 +1,38 @@
 # Tổng hợp kết quả thực nghiệm LadderGP (10 seeds, budget 300s, workers=8, cmax=16)
 
-> **Quy ước đánh giá:** Mọi giá trị `HV` và `digits = -log10(E_U)` đều được tính trên tập kiểm tra độc lập `unseen_test(100_001)` (`100,001` điểm). Kiểm định thống kê dùng **Mann-Whitney U test (two-sided)** trên tập `HV(cmin..cmax)` qua các seed, kèm **Cliff's delta** ($\delta > 0$ nghĩa là `zero-knowledge` có xu hướng cao hơn `--no-amp`).
+> **Quy ước đánh giá & Thuật ngữ:**
+> - **`LadderGP-evolved`** (CLI `--mode zero-knowledge`): kiến trúc LadderGP đầy đủ với amplifier tiến hóa $A$ (khác với baseline *zero-knowledge* trong AutoNumerics-Zero).
+> - **`FlatGP (no-amp)`** (CLI `--no-amp`): baseline chỉ chạy lõi $C$ ($k=0$, tắt hoàn toàn amplifier).
+> - Mọi giá trị `HV` và `digits = -log10(E_U)` đều tính trên tập kiểm tra độc lập `unseen_test(100_001)`. Kiểm định dùng **Mann-Whitney U (two-sided)**, hiệu chỉnh đa kiểm định **Holm-Bonferroni** ($m=7$), kèm **Cliff's $\delta$** và khoảng tin cậy **Bootstrap 95% CI** ($B=4000$, $\delta > 0 \Rightarrow$ `LadderGP-evolved` cao hơn).
+> - **Paper Ref HV:** Chỉ tính trên các hàm paper công bố Pareto front đa điểm (`exp2`, `cos`, `bessel`). `erf` và `airy` paper chỉ công bố 1 chương trình duy nhất (`5 ops` và `19 ops`), nên bảng tổng hợp để `-` cho Paper HV để tránh kéo dài 1 điểm qua cả cửa sổ.
 
-## 1. Bảng tổng hợp HV(cmin..cmax) & Kiểm định Mann-Whitney U
+## 1. Bảng tổng hợp HV(cmin..cmax) & Kiểm định Holm-Bonferroni
 
-| Target | Loại sai số | Cửa sổ `cmin..cmax` | `zero-knowledge` Median (IQR) | `--no-amp` Median (IQR) | Paper Ref HV | Mann-Whitney U `p` (2-sided) | Cliff's $\delta$ | Kết luận ($\alpha=0.05$) |
-|---|---|---:|---:|---:|---:|---:|---:|---|
-| `exp2` | `rel` | `7..16` | **92.48** (86.01–105.97) | **92.96** (84.93–96.20) | 132.67 | 0.9097 | 0.040 | ns (p >= 0.05) |
-| `cos` | `abs` | `7..16` | **97.23** (90.03–101.74) | **100.34** (99.35–102.76) | 113.33 | 0.2730 | -0.300 | ns (p >= 0.05) |
-| `erf` | `abs` | `5..16` | **59.57** (57.98–62.45) | **54.94** (53.99–56.18) | 27.99 | 0.0091 | 0.700 | zk > no-amp (**) |
-| `tanh` | `rel` | `7..16` | **76.67** (72.90–81.09) | **87.50** (84.46–108.28) | - | 0.0017 | -0.840 | no-amp > zk (**) |
-| `log1p` | `rel` | `7..16` | **69.07** (65.96–72.45) | **80.37** (74.62–82.65) | - | 0.0028 | -0.800 | no-amp > zk (**) |
-| `bessel` | `abs` | `6..16` | **65.68** (62.10–71.20) | **94.30** (87.37–104.84) | 123.67 | 0.0004 | -0.940 | no-amp > zk (***) |
-| `airy` | `abs` | `10..20` | **15.98** (15.37–16.01) | **20.37** (19.81–21.57) | 8.37 | 0.0002 | -1.000 | no-amp > zk (***) |
+| Target | Sai số | Cửa sổ | `LadderGP-evolved` Median (IQR) | `FlatGP (no-amp)` Median (IQR) | Paper HV* | `p_raw` | `p_Holm` | Cliff's $\delta$ [95% CI] | Kết luận ($\alpha=0.05$, Holm) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `exp2` | `rel` | `7..16` | **92.48** (86.01–105.97) | **92.96** (84.93–96.20) | 132.67 | 0.9097 | 0.9097 | +0.040 [-0.48, +0.56] | ns (p_Holm >= 0.05) |
+| `cos` | `abs` | `7..16` | **97.23** (90.03–101.74) | **100.34** (99.35–102.76) | 113.33 | 0.2730 | 0.5461 | -0.300 [-0.78, +0.24] | ns (p_Holm >= 0.05) |
+| `erf` | `abs` | `5..16` | **59.57** (57.98–62.45) | **54.94** (53.99–56.18) | - | 0.0091 | 0.0273 | +0.700 [+0.26, +1.00] | LadderGP-evolved (*) |
+| `tanh` | `rel` | `7..16` | **76.67** (72.90–81.09) | **87.50** (84.46–108.28) | - | 0.0017 | 0.0085 | -0.840 [-1.00, -0.52] | FlatGP (no-amp) (**) |
+| `log1p` | `rel` | `7..16` | **69.07** (65.96–72.45) | **80.37** (74.62–82.65) | - | 0.0028 | 0.0113 | -0.800 [-1.00, -0.48] | FlatGP (no-amp) (*) |
+| `bessel` | `abs` | `6..16` | **65.68** (62.10–71.20) | **94.30** (87.37–104.84) | 123.67 | 0.0004 | 0.0026 | -0.940 [-1.00, -0.76] | FlatGP (no-amp) (**) |
+| `airy` | `abs` | `10..20` | **15.98** (15.37–16.01) | **20.37** (19.81–21.57) | - | 0.0002 | 0.0013 | -1.000 [-1.00, -1.00] | FlatGP (no-amp) (**) |
 
 ## 2. Chi tiết từng Target
 
-### Target `exp2` (`rel` error, cửa sổ chuẩn `7..16`)
+### Target `exp2` (`rel` error, cửa sổ `7..16`)
 
 #### Thống kê đầy đủ qua các seed
 
 | Chế độ | `N` | `HV(cmin..cmax)` Median | IQR (Q25–Q75) | Mean ± SD | Min–Max | `HV(1..cmax)` Median |
 |---|---:|---:|---:|---:|---:|---:|
-| `zero-knowledge` | 10 | **92.48** | 86.01–105.97 | 94.10 ± 12.13 | 74.88–109.68 | 112.23 |
-| `--no-amp` | 10 | **92.96** | 84.93–96.20 | 93.66 ± 11.41 | 82.54–119.93 | 112.94 |
-| `Paper (ref)` | - | 132.67 | - | - | - | 152.08* |
+| `LadderGP-evolved` | 10 | **92.48** | 86.01–105.97 | 94.10 ± 12.13 | 74.88–109.68 | 112.23 |
+| `FlatGP (no-amp)` | 10 | **92.96** | 84.93–96.20 | 93.66 ± 11.41 | 82.54–119.93 | 112.94 |
+| `Paper (ref, multi-point)` | - | 132.67 | - | - | - | 152.08* |
 
 #### Chi tiết `HV(cmin..cmax)` từng seed
 
-| Seed | `zero-knowledge` | `--no-amp` | Chênh lệch (`zk - no-amp`) |
+| Seed | `LadderGP-evolved` | `FlatGP (no-amp)` | Chênh lệch (`evolved - no-amp`) |
 |---:|---:|---:|---:|
 | 0 | 90.57 | 82.54 | +8.03 |
 | 1 | 85.60 | 82.88 | +2.71 |
@@ -41,9 +45,9 @@
 | 8 | 108.77 | 91.55 | +17.21 |
 | 9 | 99.40 | 94.78 | +4.62 |
 
-#### Combined Pareto Front gộp 10 seeds (độ chính xác `digits = -log10(E_U)`)
+#### Combined Pareto Front gộp 10 seeds (`digits = -log10(E_U)` trên 100k mẫu; Paper là cận proof/Appendix D)
 
-| Ops | `zk` Err (`digits`) | `--no-amp` Err (`digits`) | Paper Err (`digits`) | `zk - no-amp` (digits) |
+| Ops | `LadderGP-evolved` Err (`digits`) | `FlatGP (no-amp)` Err (`digits`) | Paper Ref Err (`digits`) | `evolved - no-amp` (digits) |
 |---:|---:|---:|---:|---:|
 | 0 | 3.33e-01 (0.48) | 3.34e-01 (0.48) | - | +0.00 |
 | 1 | 3.63e-02 (1.44) | 3.56e-02 (1.45) | - | -0.01 |
@@ -63,19 +67,19 @@
 | 15 | 4.54e-14 (13.34) | - | - | - |
 | 16 | 3.37e-14 (13.47) | - | - | - |
 
-### Target `cos` (`abs` error, cửa sổ chuẩn `7..16`)
+### Target `cos` (`abs` error, cửa sổ `7..16`)
 
 #### Thống kê đầy đủ qua các seed
 
 | Chế độ | `N` | `HV(cmin..cmax)` Median | IQR (Q25–Q75) | Mean ± SD | Min–Max | `HV(1..cmax)` Median |
 |---|---:|---:|---:|---:|---:|---:|
-| `zero-knowledge` | 10 | **97.23** | 90.03–101.74 | 95.96 ± 9.04 | 78.43–107.34 | 111.93 |
-| `--no-amp` | 10 | **100.34** | 99.35–102.76 | 100.83 ± 4.39 | 93.92–110.35 | 115.47 |
-| `Paper (ref)` | - | 113.33 | - | - | - | 113.33* |
+| `LadderGP-evolved` | 10 | **97.23** | 90.03–101.74 | 95.96 ± 9.04 | 78.43–107.34 | 111.93 |
+| `FlatGP (no-amp)` | 10 | **100.34** | 99.35–102.76 | 100.83 ± 4.39 | 93.92–110.35 | 115.47 |
+| `Paper (ref, multi-point)` | - | 113.33 | - | - | - | 113.33* |
 
 #### Chi tiết `HV(cmin..cmax)` từng seed
 
-| Seed | `zero-knowledge` | `--no-amp` | Chênh lệch (`zk - no-amp`) |
+| Seed | `LadderGP-evolved` | `FlatGP (no-amp)` | Chênh lệch (`evolved - no-amp`) |
 |---:|---:|---:|---:|
 | 0 | 78.43 | 96.33 | -17.90 |
 | 1 | 100.09 | 100.45 | -0.36 |
@@ -88,9 +92,9 @@
 | 8 | 93.83 | 99.19 | -5.37 |
 | 9 | 101.42 | 110.35 | -8.94 |
 
-#### Combined Pareto Front gộp 10 seeds (độ chính xác `digits = -log10(E_U)`)
+#### Combined Pareto Front gộp 10 seeds (`digits = -log10(E_U)` trên 100k mẫu; Paper là cận proof/Appendix D)
 
-| Ops | `zk` Err (`digits`) | `--no-amp` Err (`digits`) | Paper Err (`digits`) | `zk - no-amp` (digits) |
+| Ops | `LadderGP-evolved` Err (`digits`) | `FlatGP (no-amp)` Err (`digits`) | Paper Ref Err (`digits`) | `evolved - no-amp` (digits) |
 |---:|---:|---:|---:|---:|
 | 0 | 5.00e-01 (0.30) | 5.00e-01 (0.30) | - | -0.00 |
 | 1 | 2.88e-01 (0.54) | 2.85e-01 (0.54) | - | -0.00 |
@@ -109,19 +113,19 @@
 | 14 | 5.18e-14 (13.29) | 2.66e-15 (14.57) | - | -1.29 |
 | 15 | - | 1.28e-15 (14.89) | 6.40e-15 (14.19) | - |
 
-### Target `erf` (`abs` error, cửa sổ chuẩn `5..16`)
+### Target `erf` (`abs` error, cửa sổ `5..16`)
 
 #### Thống kê đầy đủ qua các seed
 
 | Chế độ | `N` | `HV(cmin..cmax)` Median | IQR (Q25–Q75) | Mean ± SD | Min–Max | `HV(1..cmax)` Median |
 |---|---:|---:|---:|---:|---:|---:|
-| `zero-knowledge` | 10 | **59.57** | 57.98–62.45 | 60.49 ± 5.43 | 50.82–70.51 | 65.17 |
-| `--no-amp` | 10 | **54.94** | 53.99–56.18 | 55.16 ± 2.83 | 50.27–60.76 | 60.37 |
-| `Paper (ref)` | - | 27.99 | - | - | - | 27.99* |
+| `LadderGP-evolved` | 10 | **59.57** | 57.98–62.45 | 60.49 ± 5.43 | 50.82–70.51 | 65.17 |
+| `FlatGP (no-amp)` | 10 | **54.94** | 53.99–56.18 | 55.16 ± 2.83 | 50.27–60.76 | 60.37 |
+| `Paper (single point @ 5 ops)` | - | `- (1 điểm: 2.33 digits)` | - | - | - | - |
 
 #### Chi tiết `HV(cmin..cmax)` từng seed
 
-| Seed | `zero-knowledge` | `--no-amp` | Chênh lệch (`zk - no-amp`) |
+| Seed | `LadderGP-evolved` | `FlatGP (no-amp)` | Chênh lệch (`evolved - no-amp`) |
 |---:|---:|---:|---:|
 | 0 | 50.82 | 56.33 | -5.52 |
 | 1 | 56.99 | 54.93 | +2.06 |
@@ -134,9 +138,9 @@
 | 8 | 59.22 | 60.76 | -1.54 |
 | 9 | 57.67 | 52.50 | +5.17 |
 
-#### Combined Pareto Front gộp 10 seeds (độ chính xác `digits = -log10(E_U)`)
+#### Combined Pareto Front gộp 10 seeds (`digits = -log10(E_U)` trên 100k mẫu; Paper là cận proof/Appendix D)
 
-| Ops | `zk` Err (`digits`) | `--no-amp` Err (`digits`) | Paper Err (`digits`) | `zk - no-amp` (digits) |
+| Ops | `LadderGP-evolved` Err (`digits`) | `FlatGP (no-amp)` Err (`digits`) | Paper Ref Err (`digits`) | `evolved - no-amp` (digits) |
 |---:|---:|---:|---:|---:|
 | 0 | 4.98e-01 (0.30) | 4.98e-01 (0.30) | - | -0.00 |
 | 1 | 2.46e-01 (0.61) | 2.46e-01 (0.61) | - | +0.00 |
@@ -155,18 +159,18 @@
 | 15 | 1.32e-08 (7.88) | 3.96e-07 (6.40) | - | +1.48 |
 | 16 | 7.30e-09 (8.14) | 7.08e-08 (7.15) | - | +0.99 |
 
-### Target `tanh` (`rel` error, cửa sổ chuẩn `7..16`)
+### Target `tanh` (`rel` error, cửa sổ `7..16`)
 
 #### Thống kê đầy đủ qua các seed
 
 | Chế độ | `N` | `HV(cmin..cmax)` Median | IQR (Q25–Q75) | Mean ± SD | Min–Max | `HV(1..cmax)` Median |
 |---|---:|---:|---:|---:|---:|---:|
-| `zero-knowledge` | 10 | **76.67** | 72.90–81.09 | 75.91 ± 8.81 | 57.21–89.86 | 92.41 |
-| `--no-amp` | 10 | **87.50** | 84.46–108.28 | 95.78 ± 15.99 | 80.90–121.45 | 103.35 |
+| `LadderGP-evolved` | 10 | **76.67** | 72.90–81.09 | 75.91 ± 8.81 | 57.21–89.86 | 92.41 |
+| `FlatGP (no-amp)` | 10 | **87.50** | 84.46–108.28 | 95.78 ± 15.99 | 80.90–121.45 | 103.35 |
 
 #### Chi tiết `HV(cmin..cmax)` từng seed
 
-| Seed | `zero-knowledge` | `--no-amp` | Chênh lệch (`zk - no-amp`) |
+| Seed | `LadderGP-evolved` | `FlatGP (no-amp)` | Chênh lệch (`evolved - no-amp`) |
 |---:|---:|---:|---:|
 | 0 | 89.86 | 120.03 | -30.17 |
 | 1 | 57.21 | 83.41 | -26.20 |
@@ -179,9 +183,9 @@
 | 8 | 72.39 | 94.95 | -22.56 |
 | 9 | 81.74 | 112.73 | -30.99 |
 
-#### Combined Pareto Front gộp 10 seeds (độ chính xác `digits = -log10(E_U)`)
+#### Combined Pareto Front gộp 10 seeds (`digits = -log10(E_U)` trên 100k mẫu; Paper là cận proof/Appendix D)
 
-| Ops | `zk` Err (`digits`) | `--no-amp` Err (`digits`) | Paper Err (`digits`) | `zk - no-amp` (digits) |
+| Ops | `LadderGP-evolved` Err (`digits`) | `FlatGP (no-amp)` Err (`digits`) | Paper Ref Err (`digits`) | `evolved - no-amp` (digits) |
 |---:|---:|---:|---:|---:|
 | 0 | 3.13e-01 (0.50) | 3.13e-01 (0.50) | - | +0.00 |
 | 1 | 1.36e-01 (0.87) | 1.35e-01 (0.87) | - | -0.00 |
@@ -200,18 +204,18 @@
 | 14 | - | 2.19e-15 (14.66) | - | - |
 | 15 | - | 1.88e-15 (14.73) | - | - |
 
-### Target `log1p` (`rel` error, cửa sổ chuẩn `7..16`)
+### Target `log1p` (`rel` error, cửa sổ `7..16`)
 
 #### Thống kê đầy đủ qua các seed
 
 | Chế độ | `N` | `HV(cmin..cmax)` Median | IQR (Q25–Q75) | Mean ± SD | Min–Max | `HV(1..cmax)` Median |
 |---|---:|---:|---:|---:|---:|---:|
-| `zero-knowledge` | 10 | **69.07** | 65.96–72.45 | 69.55 ± 5.16 | 61.32–79.00 | 84.54 |
-| `--no-amp` | 10 | **80.37** | 74.62–82.65 | 79.33 ± 5.78 | 70.55–88.83 | 96.22 |
+| `LadderGP-evolved` | 10 | **69.07** | 65.96–72.45 | 69.55 ± 5.16 | 61.32–79.00 | 84.54 |
+| `FlatGP (no-amp)` | 10 | **80.37** | 74.62–82.65 | 79.33 ± 5.78 | 70.55–88.83 | 96.22 |
 
 #### Chi tiết `HV(cmin..cmax)` từng seed
 
-| Seed | `zero-knowledge` | `--no-amp` | Chênh lệch (`zk - no-amp`) |
+| Seed | `LadderGP-evolved` | `FlatGP (no-amp)` | Chênh lệch (`evolved - no-amp`) |
 |---:|---:|---:|---:|
 | 0 | 61.32 | 77.38 | -16.07 |
 | 1 | 69.22 | 83.08 | -13.86 |
@@ -224,9 +228,9 @@
 | 8 | 65.04 | 70.55 | -5.52 |
 | 9 | 68.92 | 72.68 | -3.76 |
 
-#### Combined Pareto Front gộp 10 seeds (độ chính xác `digits = -log10(E_U)`)
+#### Combined Pareto Front gộp 10 seeds (`digits = -log10(E_U)` trên 100k mẫu; Paper là cận proof/Appendix D)
 
-| Ops | `zk` Err (`digits`) | `--no-amp` Err (`digits`) | Paper Err (`digits`) | `zk - no-amp` (digits) |
+| Ops | `LadderGP-evolved` Err (`digits`) | `FlatGP (no-amp)` Err (`digits`) | Paper Ref Err (`digits`) | `evolved - no-amp` (digits) |
 |---:|---:|---:|---:|---:|
 | 0 | 4.43e-01 (0.35) | 4.43e-01 (0.35) | - | +0.00 |
 | 1 | 1.81e-01 (0.74) | 1.81e-01 (0.74) | - | +0.00 |
@@ -244,19 +248,19 @@
 | 14 | 4.37e-10 (9.36) | 1.09e-11 (10.96) | - | -1.60 |
 | 15 | - | 2.09e-12 (11.68) | - | - |
 
-### Target `bessel` (`abs` error, cửa sổ chuẩn `6..16`)
+### Target `bessel` (`abs` error, cửa sổ `6..16`)
 
 #### Thống kê đầy đủ qua các seed
 
 | Chế độ | `N` | `HV(cmin..cmax)` Median | IQR (Q25–Q75) | Mean ± SD | Min–Max | `HV(1..cmax)` Median |
 |---|---:|---:|---:|---:|---:|---:|
-| `zero-knowledge` | 10 | **65.68** | 62.10–71.20 | 67.96 ± 8.95 | 58.61–88.90 | 74.93 |
-| `--no-amp` | 10 | **94.30** | 87.37–104.84 | 96.57 ± 12.04 | 83.01–119.55 | 103.77 |
-| `Paper (ref)` | - | 123.67 | - | - | - | 123.67* |
+| `LadderGP-evolved` | 10 | **65.68** | 62.10–71.20 | 67.96 ± 8.95 | 58.61–88.90 | 74.93 |
+| `FlatGP (no-amp)` | 10 | **94.30** | 87.37–104.84 | 96.57 ± 12.04 | 83.01–119.55 | 103.77 |
+| `Paper (ref, multi-point)` | - | 123.67 | - | - | - | 123.67* |
 
 #### Chi tiết `HV(cmin..cmax)` từng seed
 
-| Seed | `zero-knowledge` | `--no-amp` | Chênh lệch (`zk - no-amp`) |
+| Seed | `LadderGP-evolved` | `FlatGP (no-amp)` | Chênh lệch (`evolved - no-amp`) |
 |---:|---:|---:|---:|
 | 0 | 67.10 | 106.92 | -39.81 |
 | 1 | 61.33 | 97.46 | -36.13 |
@@ -269,9 +273,9 @@
 | 8 | 64.42 | 91.14 | -26.72 |
 | 9 | 65.51 | 84.01 | -18.49 |
 
-#### Combined Pareto Front gộp 10 seeds (độ chính xác `digits = -log10(E_U)`)
+#### Combined Pareto Front gộp 10 seeds (`digits = -log10(E_U)` trên 100k mẫu; Paper là cận proof/Appendix D)
 
-| Ops | `zk` Err (`digits`) | `--no-amp` Err (`digits`) | Paper Err (`digits`) | `zk - no-amp` (digits) |
+| Ops | `LadderGP-evolved` Err (`digits`) | `FlatGP (no-amp)` Err (`digits`) | Paper Ref Err (`digits`) | `evolved - no-amp` (digits) |
 |---:|---:|---:|---:|---:|
 | 0 | 1.61e-01 (0.79) | 1.61e-01 (0.79) | - | +0.00 |
 | 1 | 1.12e-01 (0.95) | 1.11e-01 (0.95) | - | -0.00 |
@@ -290,19 +294,19 @@
 | 15 | 2.38e-10 (9.62) | - | - | - |
 | 16 | 1.26e-10 (9.90) | - | - | - |
 
-### Target `airy` (`abs` error, cửa sổ chuẩn `10..20`)
+### Target `airy` (`abs` error, cửa sổ `10..20`)
 
 #### Thống kê đầy đủ qua các seed
 
 | Chế độ | `N` | `HV(cmin..cmax)` Median | IQR (Q25–Q75) | Mean ± SD | Min–Max | `HV(1..cmax)` Median |
 |---|---:|---:|---:|---:|---:|---:|
-| `zero-knowledge` | 10 | **15.98** | 15.37–16.01 | 15.56 ± 0.87 | 13.74–16.32 | 20.52 |
-| `--no-amp` | 10 | **20.37** | 19.81–21.57 | 20.48 ± 1.53 | 17.49–22.71 | 25.14 |
-| `Paper (ref)` | - | 8.37 | - | - | - | 8.37* |
+| `LadderGP-evolved` | 10 | **15.98** | 15.37–16.01 | 15.56 ± 0.87 | 13.74–16.32 | 20.52 |
+| `FlatGP (no-amp)` | 10 | **20.37** | 19.81–21.57 | 20.48 ± 1.53 | 17.49–22.71 | 25.14 |
+| `Paper (single point @ 19 ops)` | - | `- (1 điểm: 4.18 digits)` | - | - | - | - |
 
 #### Chi tiết `HV(cmin..cmax)` từng seed
 
-| Seed | `zero-knowledge` | `--no-amp` | Chênh lệch (`zk - no-amp`) |
+| Seed | `LadderGP-evolved` | `FlatGP (no-amp)` | Chênh lệch (`evolved - no-amp`) |
 |---:|---:|---:|---:|
 | 0 | 15.99 | 22.04 | -6.06 |
 | 1 | 16.00 | 17.49 | -1.48 |
@@ -315,9 +319,9 @@
 | 8 | 15.95 | 21.05 | -5.10 |
 | 9 | 16.09 | 21.74 | -5.65 |
 
-#### Combined Pareto Front gộp 10 seeds (độ chính xác `digits = -log10(E_U)`)
+#### Combined Pareto Front gộp 10 seeds (`digits = -log10(E_U)` trên 100k mẫu; Paper là cận proof/Appendix D)
 
-| Ops | `zk` Err (`digits`) | `--no-amp` Err (`digits`) | Paper Err (`digits`) | `zk - no-amp` (digits) |
+| Ops | `LadderGP-evolved` Err (`digits`) | `FlatGP (no-amp)` Err (`digits`) | Paper Ref Err (`digits`) | `evolved - no-amp` (digits) |
 |---:|---:|---:|---:|---:|
 | 0 | 4.78e-01 (0.32) | 4.77e-01 (0.32) | - | -0.00 |
 | 2 | 4.36e-01 (0.36) | 4.35e-01 (0.36) | - | -0.00 |
@@ -339,3 +343,4 @@
 | 18 | 1.44e-02 (1.84) | 2.01e-03 (2.70) | - | -0.86 |
 | 19 | - | 2.01e-03 (2.70) | 6.55e-05 (4.18) | - |
 | 20 | - | 1.15e-03 (2.94) | - | - |
+

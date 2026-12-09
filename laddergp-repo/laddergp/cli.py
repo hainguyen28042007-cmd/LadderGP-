@@ -119,8 +119,16 @@ def main():
                       f"{st['pullback_failure']} failure")
             print("\nPareto front on unseen 100k test set U (Paper metric: accuracy = -log10 max error):")
             print(f"  {'ops':>3}  {'unseen_err':>10}  {'digits':>7}  {'paper_dig':>9}  {'delta':>7}  structure")
+            front_structures = []
             for c, e in unseen_front:
                 _, ind, k = unseen_best[c]
+                front_structures.append({
+                    "ops": int(c),
+                    "error": float(e),
+                    "core_ops": int(ind.core.cost()),
+                    "amp_ops": int(ind.amp.cost()),
+                    "k": int(k),
+                })
                 dig = -math.log10(e) if e > 0 and math.isfinite(e) else 0.0
                 p_err = ref_by_cost.get(c)
                 if p_err is not None and p_err > 0:
@@ -139,21 +147,43 @@ def main():
                 print(f"  *Note: Paper only prints {a.target} programs from {min(c for c, _ in ref_pts)} ops upward; "
                       f"use HV({cmin_hi}..{cmax_hi}) for like-for-like window comparison.")
 
+            best_prog = None
+            if unseen_front:
+                c_best, e_best = unseen_front[-1]
+                _, ind, k = unseen_best[c_best]
+                rp = next(r for r in ind.ray if r.k == k)
+                ind.core.set_consts(rp.theta)
+                if k > 0 and len(rp.betas):
+                    ind.amp.set_consts(rp.betas[-1])
+                core_code = ind.core.to_code("core")
+                amp_code = ind.amp.to_code("amp", "y")
+                best_prog = {
+                    "ops": int(c_best),
+                    "error": float(e_best),
+                    "core_ops": int(ind.core.cost()),
+                    "amp_ops": int(ind.amp.cost()),
+                    "k": int(k),
+                    "theta": [float(v) for v in rp.theta],
+                    "betas": [[float(b) for b in rung] for rung in rp.betas],
+                    "core_code": core_code,
+                    "amp_code": amp_code,
+                }
             if a.plot_seeds:
+                stats_summary = {str(sk): sv for sk, sv in st.items() if isinstance(sv, (int, float))}
                 json_path, pareto_path, search_path = save_seed_front(
                     a.outdir, a.target, run_seed, unseen_front, hv_full, unseen_archive,
                     mode=a.mode, budget_s=a.budget, hv_high=hv_high,
-                    cmin_high=cmin_hi, cmax=a.cmax)
+                    cmin_high=cmin_hi, cmax=a.cmax,
+                    front_structures=front_structures,
+                    milestone_seconds=st.get("milestone_seconds"),
+                    stats=stats_summary,
+                    best_program=best_prog)
                 print("saved seed front:", pareto_path, search_path)
-            if not unseen_front:
+            if not best_prog:
                 continue
-            c = unseen_front[-1][0]; _, ind, k = unseen_best[c]
-            rp = next(r for r in ind.ray if r.k == k)
-            ind.core.set_consts(rp.theta)
-            if k > 0 and len(rp.betas):
-                ind.amp.set_consts(rp.betas[-1])
-            print("\nbest core:\n" + ind.core.to_code("core"), "\namplifier:\n" + ind.amp.to_code("amp", "y"),
-                  f"\nk={k} per-rung betas (inner->outer)={rp.betas}")
+            print("\nbest core:\n" + best_prog["core_code"],
+                  "\namplifier:\n" + best_prog["amp_code"],
+                  f"\nk={best_prog['k']} per-rung betas (inner->outer)={best_prog['betas']}")
         if hvs_full:
             print(f"\nAcross seeds: median HV({cmin_hi}..{cmax_hi}) =", round(float(np.median(hvs_high)), 2),
                   "; IQR =", tuple(round(float(v), 2) for v in np.percentile(hvs_high, [25, 75])))
