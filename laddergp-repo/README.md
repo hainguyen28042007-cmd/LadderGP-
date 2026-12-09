@@ -6,9 +6,11 @@ DAG, and a maximum repetition count. The evaluator fits constants and scores
 the resulting accuracy-versus-operation-count ray.
 
 The implementation is split into small modules by responsibility and can be
-used as an installable Python project. It is experimental software: it does **not** provide interval
-certification or a hardware throughput benchmark. Sampled maxima must not be
-described as proven error bounds.
+used as an installable Python project. Search fitting and candidate selection use
+sampled `float64` grids and must not themselves be treated as proofs; post-hoc
+rigorous interval certification (degree-6 Taylor Models in `mpmath.iv`) and
+`float64` ULP verification are available separately via
+`scripts/certify_programs.py`.
 
 Search defaults to `--mode zero-knowledge`: both Core and Amplifier start as
 the identity (`return x`), with no target-name branches, hand-seeded amplifier
@@ -103,7 +105,8 @@ The module responsibilities and dependency flow are in [ARCHITECTURE.md](ARCHITE
 - `laddergp/plots.py`: plot generation and Pareto summaries.
 - `laddergp/cli.py`: command-line orchestration.
 - `laddergp/selftest.py`: built-in smoke checks.
-- `scripts/analyze_10seeds.py`: multi-seed Median/IQR + Mann-Whitney U + Pareto table generator.
+- `scripts/analyze_10seeds.py`: multi-seed Median/IQR, Holm-Bonferroni Mann-Whitney U, Bootstrap 95% CI Cliff's delta, matched-N `tg` report, and Pareto tables.
+- `scripts/certify_programs.py`: post-hoc degree-6 Taylor Model (`mpmath.iv`, 50-digit) pole-freeness/error certification and `float64` ULP checker.
 - `scripts/run_batch_10seeds_300s.py` / `scripts/run_wide_stress_test.py` / `scripts/run_remaining_and_tg.py`: resumable sequential batch runners.
 - `results/MASTER_SUMMARY.md` & `results/LadderGP_Master_Summary_GECCO2027.pdf`: consolidated experimental summaries.
 - `DATA_AND_METRICS.md`: metric definitions, data provenance notes and limits.

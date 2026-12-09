@@ -10,6 +10,7 @@ fig_*.png
 !figures/
 !figures/*.png
 laddergp_results.json
+results/*/
 .pytest_cache/
 .ruff_cache/
 *.log

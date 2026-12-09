@@ -67,8 +67,13 @@ reproduced by this repository.
 
 ## Certification status
 
-No interval arithmetic is implemented. No result from the sample grids should
-be called a rigorous bound. A publication-quality result needs interval
-verification for headline programs, multiple independent search seeds and a
-matched compute budget. Float32 or hardware-aware claims require a separate
-explicit protocol, which is outside the current float64 search.
+Search fitting (`nodes`), validation (`test`), and unseen scoring (`unseen_test`)
+rely on finite sampled grids; sampled search errors alone should not be called
+rigorous bounds. For post-hoc verification of exported programs on elementary
+targets without `sqrt` (`exp2`, `exp2_wide`, `cos`, `cos_wide`, `erf`, `tanh`,
+`log1p`), `scripts/certify_programs.py` implements degree-6 interval Taylor
+Models in 50-digit `mpmath.iv` arithmetic to prove pole-freeness and enclose the
+real-arithmetic supremum error, alongside dense `float64` ULP measurements.
+Targets containing `sqrt` (`bessel`) or special Airy evaluations (`airy`) remain
+sampled until `sqrt`/Airy Taylor Models are added. Float32 or hardware-aware
+claims require a separate explicit protocol outside the current float64 search.
