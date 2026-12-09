@@ -108,6 +108,7 @@ The module responsibilities and dependency flow are in [ARCHITECTURE.md](ARCHITE
 - `scripts/analyze_10seeds.py`: multi-seed Median/IQR, Holm-Bonferroni Mann-Whitney U, Bootstrap 95% CI Cliff's delta, matched-N `tg` report, and Pareto tables.
 - `scripts/certify_programs.py`: post-hoc degree-6 Taylor Model (`mpmath.iv`, 50-digit) pole-freeness/error certification and `float64` ULP checker.
 - `scripts/run_batch_10seeds_300s.py` / `scripts/run_wide_stress_test.py` / `scripts/run_remaining_and_tg.py`: resumable sequential batch runners.
+- `baseline/`: categorized taxonomy of all internal, literature, and classical human-crafted numerical baselines (`poly_minimax`, `pade`, `rational_minimax`, `continued_fraction`, `scaling_squaring`), plus unified summary in [`baseline/results/HUMAN_BASELINES_SUMMARY.md`](baseline/results/HUMAN_BASELINES_SUMMARY.md).
 - `results/MASTER_SUMMARY.md` & `results/LadderGP_Master_Summary_GECCO2027.pdf`: consolidated experimental summaries.
 - `DATA_AND_METRICS.md`: metric definitions, data provenance notes and limits.
 - `CONTRIBUTING.md`: reproducibility requirements for future changes.
