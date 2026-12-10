@@ -16,7 +16,7 @@ Thư mục này phân loại toàn bộ các baseline hiện có trong dự án 
 | `rational_minimax` | **Rational Minimax (Diff-Correction / Loeb LP + LM)** | Human-Crafted Baseline | Implemented & Evaluated across all 9 targets | Pole-free rational P(z)/Q(z) minimax via Differential Correction LP bisection + LM/Lawson polish. |
 | `continued_fraction` | **Continued Fractions (Analytic CF + Thiele CF)** | Human-Crafted Baseline | Implemented & Evaluated across all 9 targets | Classic analytic C-fractions (Lambert tanh, Gauss log1p, Euler exp2) + 60-digit Thiele Chebyshev rational interpolation CFs. |
 | `scaling_squaring` | **Scaling-and-Squaring (Padé-core & Minimax-core)** | Human-Crafted Baseline | Implemented & Evaluated on algebraically reducible targets | Exact range-reduction ladders (2^(x/2^k), cos(x/2^k) via v^2-2, tanh(x/2^k) doubling, optional log1p sqrt) paired with Padé and Minimax cores. |
-| `component_ablations` | **Engine Component Ablations (--no-race, --no-fp, no-LM/CMA-ES, no-pullback)** | Planned Ablation | CLI flags exist for race/fp; full runs pending | Needed to isolate contribution of LM/Lawson vs genetic search. |
+| `component_ablations` | **Engine Component Ablations (--no-lm, --no-lawson, --no-race, --no-fp, --no-pullback)** | Search Ablation (Internal) | Completed (19 runs: 5 ablations across exp2, cos, erf, exp2_wide @ 300s×5s) | Confirms analytical-Jacobian LM is critical (-1.000 Cliff's delta when replaced by Powell); disabling Lawson increases 300s throughput. |
 | `external_sr` | **External SR / Zero-Knowledge GP (AN0 search, PySR, Operon)** | Planned External Baseline | Not yet run | 300s wall-clock comparison against AutoNumerics-Zero search and external symbolic regression tools. |
 
 ## Cấu trúc thư mục

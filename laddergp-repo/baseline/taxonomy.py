@@ -84,14 +84,14 @@ BASELINE_CATALOG = [
         "status": "Implemented & Evaluated on algebraically reducible targets",
         "notes": "Exact range-reduction ladders (2^(x/2^k), cos(x/2^k) via v^2-2, tanh(x/2^k) doubling, optional log1p sqrt) paired with Padé and Minimax cores.",
     },
-    # Category D: Planned / Missing Baselines
+    # Category D: Engine Ablations & Planned External Baselines
     {
         "id": "component_ablations",
-        "name": "Engine Component Ablations (--no-race, --no-fp, no-LM/CMA-ES, no-pullback)",
-        "category": "Planned Ablation",
-        "cli": "python -m laddergp search --no-race / --no-fp ...",
-        "status": "CLI flags exist for race/fp; full runs pending",
-        "notes": "Needed to isolate contribution of LM/Lawson vs genetic search.",
+        "name": "Engine Component Ablations (--no-lm, --no-lawson, --no-race, --no-fp, --no-pullback)",
+        "category": "Search Ablation (Internal)",
+        "cli": "python scripts/run_component_ablation.py",
+        "status": "Completed (19 runs: 5 ablations across exp2, cos, erf, exp2_wide @ 300s×5s)",
+        "notes": "Confirms analytical-Jacobian LM is critical (-1.000 Cliff's delta when replaced by Powell); disabling Lawson increases 300s throughput.",
     },
     {
         "id": "external_sr",

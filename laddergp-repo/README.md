@@ -99,6 +99,7 @@ The module responsibilities and dependency flow are in [ARCHITECTURE.md](ARCHITE
 - `laddergp/dag.py`: straight-line program representation and mutation operators.
 - `laddergp/targets.py`: target functions and evaluation grids.
 - `laddergp/fitting.py`: LM/Lawson fitting, pull-back and numerical metrics.
+- `laddergp/dd.py`: vectorized 106-bit `double-double` (`--precision dd`) evaluation and residual-scaled QR/SVD LM polish.
 - `laddergp/fingerprints.py`: prime-field family fingerprints.
 - `laddergp/search.py`: ray evaluation, archive and outer search.
 - `laddergp/benchmarks.py`: Table 1 and Table 2 reproductions.
@@ -107,6 +108,7 @@ The module responsibilities and dependency flow are in [ARCHITECTURE.md](ARCHITE
 - `laddergp/selftest.py`: built-in smoke checks.
 - `scripts/analyze_10seeds.py`: multi-seed Median/IQR, Holm-Bonferroni Mann-Whitney U, Bootstrap 95% CI Cliff's delta, matched-N `tg` report, and Pareto tables.
 - `scripts/certify_programs.py`: post-hoc degree-6 Taylor Model (`mpmath.iv`, 50-digit) pole-freeness/error certification and `float64` ULP checker.
+- `scripts/run_component_ablation.py` / `scripts/run_exp2_dd.py`: 19-run component ablation suite (`SUMMARY_ABLATION_300S.md`) and extended-precision `double-double` `exp2` >10 ops runner (`SUMMARY_EXP2_DD.md`).
 - `scripts/run_batch_10seeds_300s.py` / `scripts/run_wide_stress_test.py` / `scripts/run_remaining_and_tg.py`: resumable sequential batch runners.
 - `baseline/`: categorized taxonomy of all internal, literature, and classical human-crafted numerical baselines (`poly_minimax`, `pade`, `rational_minimax`, `continued_fraction`, `scaling_squaring`), plus unified summary in [`baseline/results/HUMAN_BASELINES_SUMMARY.md`](baseline/results/HUMAN_BASELINES_SUMMARY.md).
 - `results/MASTER_SUMMARY.md` & `results/LadderGP_Master_Summary_GECCO2027.pdf`: consolidated experimental summaries.
