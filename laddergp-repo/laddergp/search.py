@@ -20,6 +20,8 @@ class RayPoint:
     theta: np.ndarray
     betas: np.ndarray
     score: float = np.inf
+    theta_lo: np.ndarray = None
+    betas_lo: np.ndarray = None
 
 
 def _validation_score(core, amp, theta, betas, xt, gt, tg):
@@ -49,7 +51,7 @@ def _append_distinct_warm_start(candidates, warm_start, stats=None):
 def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, rng=None,
              restarts=6, bucket_theta=None, pullback_stats=None,
              beta_warm_ray=None, max_total_ops=18, envelopes=None, margin=0.35,
-             use_pullback=True, use_lawson=True, use_lm=True):
+             use_pullback=True, use_lawson=True, use_lm=True, precision="f64"):
     nA = amp.n_consts(); la = amp.cost()
     amp_degen = la > 0 and is_degenerate_amp(amp)
     th = core.consts() if theta0 is None else np.array(theta0, float)
@@ -125,8 +127,27 @@ def eval_ray(core, amp, K, tg, free, theta0=None, betas0=None, *, cheap=False, r
                     best = (t_, b_, e_, s_)
         th_, b_, _, _ = best
         e, score = _validation_score(core, amp, th_, b_, xt, gt, tg)
+        th_lo, b_lo = None, None
+        if precision == "dd" and not cheap and np.isfinite(e) and e < 1e-10:
+            from .dd import dd_polish, get_dd_grid, max_err_dd
+            x_dd, gf_h, gf_l = get_dd_grid(tg, n_nodes, is_nodes=True)
+            xt_dd, gth, gtl = get_dd_grid(tg, 4001, is_nodes=False)
+            th_l0 = (ray[-1].theta_lo.copy()
+                     if (k > 0 and ray and ray[-1].theta_lo is not None and len(ray[-1].theta_lo) == len(th_))
+                     else np.zeros_like(th_))
+            bs_arr = np.asarray(b_, dtype=float)
+            bs_l0 = np.zeros_like(bs_arr)
+            th_h2, th_l2, bs_h2, bs_l2, _ = dd_polish(
+                core, amp, k, x_dd, gf_h, gf_l, tg.kind,
+                th_, th_l0, bs_arr, bs_l0, free,
+                steps=25, lawson_steps=2,
+            )
+            e_dd = max_err_dd(core, amp, th_h2, th_l2, bs_h2, bs_l2, xt_dd, gth, gtl, tg.kind)
+            if np.isfinite(e_dd) and e_dd < e:
+                th_, b_, th_lo, b_lo, e = th_h2, bs_h2, th_l2, bs_l2, e_dd
+                score = fitness_score(e, th_, b_)
         ray.append(RayPoint(k, core.cost() + k * la, e, th_.copy(),
-                            np.array(b_), score))
+                            np.array(b_), score, th_lo, b_lo))
         th, prev_b = th_, np.array(b_).reshape(k, nA) if k > 0 else prev_b
         # Early ray cutoff: if rung 1 fails to improve over k=0, skip higher rungs on this amplifier.
         if k == 1 and len(ray) >= 2 and np.isfinite(ray[0].err) and e >= ray[0].err * 0.9:
@@ -221,16 +242,26 @@ class Archive:
                 hv += cur
         return hv
 
-    def evaluate_unseen(self, tg, n_test=100_001):
+    def evaluate_unseen(self, tg, n_test=100_001, precision="f64", dd_unseen_grid=None):
         """Re-evaluate all Archive champions on the dense unseen test set U (Paper Appendix A.10)."""
-        xu = tg.unseen_test(n_test)
-        gu = tg.g(xu)
+        if precision == "dd":
+            from .dd import get_dd_unseen, max_err_dd
+            xu, ghu, glu = dd_unseen_grid if dd_unseen_grid is not None else get_dd_unseen(tg, n_test)
+        else:
+            xu = tg.unseen_test(n_test)
+            gu = tg.g(xu)
         unseen_best = {}
         for c, (_, ind, k) in sorted(self.best.items()):
             rp = next((q for q in ind.ray if q.k == k), None)
             if rp is None:
                 continue
-            eu = max_err(ind.core, ind.amp, rp.theta, rp.betas, xu, gu, tg.kind)
+            if precision == "dd":
+                bs_h = np.asarray(rp.betas, dtype=float)
+                th_l = np.zeros_like(rp.theta) if rp.theta_lo is None else rp.theta_lo
+                bs_l = np.zeros_like(bs_h) if rp.betas_lo is None else rp.betas_lo
+                eu = max_err_dd(ind.core, ind.amp, rp.theta, th_l, bs_h, bs_l, xu, ghu, glu, tg.kind)
+            else:
+                eu = max_err(ind.core, ind.amp, rp.theta, rp.betas, xu, gu, tg.kind)
             if np.isfinite(eu):
                 unseen_best[c] = (eu, ind, k)
         front_u, cur = [], np.inf
@@ -422,7 +453,7 @@ def _evaluate_candidate_worker(task):
     """Picklable worker entry point for multi-process evaluation on Windows/POSIX."""
     (target_name, core, amp, effective_K, free, key, bt, beta_warm_ray,
      use_racing, force_full, margin, envelopes, niche_envelopes, max_total_ops, child_seed,
-     use_pullback, use_lawson, use_lm) = task
+     use_pullback, use_lawson, use_lm, precision) = task
     tg = TARGETS[target_name]
     rng = random.Random(child_seed)
     local_stats = {
@@ -444,7 +475,8 @@ def _evaluate_candidate_worker(task):
         ray_c = eval_ray(core, amp, effective_K, tg, free, cheap=True, rng=rng,
                          pullback_stats=local_stats, beta_warm_ray=beta_warm_ray,
                          max_total_ops=max_total_ops,
-                         use_pullback=use_pullback, use_lawson=use_lawson, use_lm=use_lm)
+                         use_pullback=use_pullback, use_lawson=use_lawson, use_lm=use_lm,
+                         precision=precision)
         local_stats["cheap_fit_seconds"] += time.perf_counter() - t0
         local_stats["cheap_rung_fits"] += len(ray_c)
         eff_margin = margin + (0.25 if core.cost() >= 6 else 0.0)
@@ -466,7 +498,8 @@ def _evaluate_candidate_worker(task):
     ray = eval_ray(core, amp, effective_K, tg, free, rng=rng, bucket_theta=bt,
                    pullback_stats=local_stats, beta_warm_ray=beta_warm_ray,
                    max_total_ops=max_total_ops, envelopes=envelopes, margin=margin,
-                   use_pullback=use_pullback, use_lawson=use_lawson, use_lm=use_lm)
+                   use_pullback=use_pullback, use_lawson=use_lawson, use_lm=use_lm,
+                   precision=precision)
     local_stats["full_fit_seconds"] += time.perf_counter() - t0
     local_stats["full_rung_fits"] += len(ray)
     return (core, amp, ray), key, local_stats
@@ -543,7 +576,7 @@ def _propose_child(par, rng, mode, max_core, LA, allow_sqrt, stats,
 
 def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose=True,
            use_racing=True, use_fingerprint=True, mode="zero-knowledge", workers=1,
-           max_total_ops=16, use_pullback=True, use_lawson=True, use_lm=True):
+           max_total_ops=16, use_pullback=True, use_lawson=True, use_lm=True, precision="f64"):
     if mode not in SEARCH_MODES:
         raise ValueError(f"unknown search mode {mode!r}; expected one of {SEARCH_MODES}")
     workers = max(1, int(workers))
@@ -689,7 +722,7 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
         return (tg.name, core, amp, effective_K, free, key, bt,
                 beta_warm_ray, use_racing, force_full, margin, envelopes,
                 niche_envelopes, max_total_ops, child_seed,
-                use_pullback, use_lawson, use_lm)
+                use_pullback, use_lawson, use_lm, precision)
 
     if workers == 1:
         while time.time() - t0 < budget_s:

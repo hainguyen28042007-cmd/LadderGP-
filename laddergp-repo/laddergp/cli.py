@@ -36,6 +36,8 @@ def main():
     ap.add_argument("--no-pullback", action="store_true", help="ablation: disable pull-back warm starts A^{-k}(g)")
     ap.add_argument("--no-lawson", action="store_true", help="ablation: disable Lawson minimax reweighting (LM least-squares only)")
     ap.add_argument("--no-lm", action="store_true", help="ablation: replace analytical-Jacobian LM with derivative-free Powell")
+    ap.add_argument("--precision", choices=["f64", "dd"], default="f64",
+                    help="arithmetic precision: f64 (standard float64) or dd (106-bit double-double polish & unseen eval)")
     a = ap.parse_args()
     if a.no_amp:
         if a.mode not in ("zero-knowledge", "no-amp"):
@@ -72,6 +74,10 @@ def main():
         ref_hv_high = discrete_hv_from_points(ref_pts, cmax_hi, cmin=cmin_hi) if ref_pts else None
 
         n_workers = (os.cpu_count() or 1) if a.workers == 0 else max(1, a.workers)
+        dd_u_grid = None
+        if a.precision == "dd":
+            from .dd import get_dd_unseen
+            dd_u_grid = get_dd_unseen(tg, 100_001)
         hvs_full, hvs_high = [], []
         seed_runs = []
         for run in range(a.seeds):
@@ -96,10 +102,12 @@ def main():
             arch, st = search(tg, K=a.K, LA=a.LA, budget_s=a.budget, seed=run_seed,
                               use_racing=not a.no_race, use_fingerprint=not a.no_fp,
                               use_pullback=not a.no_pullback, use_lawson=not a.no_lawson,
-                              use_lm=not a.no_lm,
+                              use_lm=not a.no_lm, precision=a.precision,
                               mode=a.mode, workers=n_workers, max_total_ops=cmax_hi)
             # Final evaluation on dense 100,001-point unseen test set U (Paper Appendix A.10).
-            unseen_best, unseen_front = arch.evaluate_unseen(tg, n_test=100_001)
+            unseen_best, unseen_front = arch.evaluate_unseen(
+                tg, n_test=100_001, precision=a.precision, dd_unseen_grid=dd_u_grid
+            )
             unseen_archive = [(c, entry[0]) for c, entry in unseen_best.items()]
             hv_full = discrete_hv_from_points(unseen_archive, a.cmax, cmin=1)
             hv_high = discrete_hv_from_points(unseen_archive, cmax_hi, cmin=cmin_hi)
@@ -168,8 +176,11 @@ def main():
                     "core_ops": int(ind.core.cost()),
                     "amp_ops": int(ind.amp.cost()),
                     "k": int(k),
+                    "precision": a.precision,
                     "theta": [float(v) for v in rp.theta],
+                    "theta_lo": [float(v) for v in rp.theta_lo] if rp.theta_lo is not None else None,
                     "betas": [[float(b) for b in rung] for rung in rp.betas],
+                    "betas_lo": [[float(b) for b in rung] for rung in rp.betas_lo] if rp.betas_lo is not None else None,
                     "core_code": core_code,
                     "amp_code": amp_code,
                 }
