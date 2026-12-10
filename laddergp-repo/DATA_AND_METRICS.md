@@ -55,6 +55,10 @@ the CLI reports **both**:
   programs strictly on the practical high-precision window; and
 - **Full-range `HV(1..cmax)`** for whole-front multi-seed summaries.
 
+## Precision modes (`--precision f64 | dd`)
+
+Search fitting and candidate selection default to `float64` real-arithmetic error (`--precision f64`). When `--precision dd` is enabled, any candidate reaching `< 1e-10` undergoes `dd_polish` in vectorized **106-bit `double-double` (`hi + lo`, ~31.9 decimal digits)** using residual-scaled QR/SVD Levenberg-Marquardt (`laddergp/dd.py`), and final unseen scores on $\mathcal{U}$ are computed in `double-double`, lifting the `float64` ULP cancellation barrier (~13.5–16 digits) for amplified ladders `g(x)^(2^k)` at `11+` operations. Default `--cmax 16` (`20` for `airy`). Keep `--cmin`, `--cmax`, `--K`, `--LA`, `--budget`, `--precision`, and `--workers` fixed across comparisons.
+
 ## Recorded values
 
 `T1_RECORDED`, `COS_PAPER`, and `PROVEN` are constants embedded in the script.

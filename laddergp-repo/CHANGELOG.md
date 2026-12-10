@@ -3,9 +3,9 @@
 ## 0.3.0
 
 - Add `baseline/` package categorizing all internal/literature baselines and implementing 5 classical human-crafted numerical families (`poly_minimax`, `pade`, `rational_minimax`, `continued_fraction`, `scaling_squaring`) across all 9 targets (`baseline/results/HUMAN_BASELINES_SUMMARY.md`).
-- Add `--no-lm`, `--no-lawson`, `--no-pullback` ablation flags and complete 19-run matched `N=5` component ablation suite (`results/SUMMARY_ABLATION_300S.md`), confirming analytical-Jacobian LM is essential (`-1.000` Cliff's delta when replaced by Powell).
+- Add `--no-lm`, `--no-lawson`, `--no-pullback` ablation flags and complete 19-run matched `N=5` component ablation suite, confirming analytical-Jacobian LM is essential (`-1.000` Cliff's delta when replaced by Powell).
 - Add vectorized 106-bit `double-double` arithmetic (`laddergp/dd.py`, `--precision dd`) and complete Priority 1 (`exp2` >10 ops, `5 seeds × 300s`): `LadderGP-evolved` crosses the `float64` floor (`17.39` digits at `15 ops`, `mpmath`-verified `4.05e-18`), beating `FlatGP` across all 5 seeds (`HV(7..16)` `128.03` vs `91.48`, `p = 0.0079`, `delta = +1.000`).
-- Sync `results/MASTER_SUMMARY.md` and `results/LadderGP_Master_Summary_GECCO2027.pdf` across all 7 experimental groups.
+- Consolidate all fragmented `SUMMARY_*.md` reports, `600s` budget scaling, `paper`/`table2` benchmarks, and updated architecture/metric docs into a single unified [`results/MASTER_SUMMARY.md`](results/MASTER_SUMMARY.md) and [`results/LadderGP_Master_Summary_GECCO2027.pdf`](results/LadderGP_Master_Summary_GECCO2027.pdf).
 
 ## 0.2.0
 
