@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- Add equal-budget (`300s × 8`, `5 seeds`, `cmax=16`) external & classical-search baseline suite (`baseline/run_external.py`): `AN0-CMAES (k=0)` via `--opt {lm,powell,cmaes}` and `PyOperon` (`raw` & `+f64 LM/Lawson polish` via CSE AST converter) across `exp2`, `cos`, `erf`, and `exp2_wide` (`baseline/results/EXTERNAL_BASELINES_SUMMARY.md`).
+- Confirm `LadderGP-evolved` and `FlatGP (no-amp)` outperform both `AN0-CMAES` (`10.27–29.25`) and `PyOperon` (`9.85–65.10`) across all 4 targets (`Cliff's delta = +1.000`, `p_raw = 0.0079`, `p_Holm = 0.0317` per 4-target suite / `0.0952` global `m=12`), completing `12/12` baseline groups in `baseline/taxonomy.py`.
+- Sync final external baseline tables and `106-bit dd` convergence / Holm-corrected ablation notes into `results/MASTER_SUMMARY.md` and `results/LadderGP_Master_Summary_GECCO2027.pdf`.
+
 ## 0.3.0
 
 - Add `baseline/` package categorizing all internal/literature baselines and implementing 5 classical human-crafted numerical families (`poly_minimax`, `pade`, `rational_minimax`, `continued_fraction`, `scaling_squaring`) across all 9 targets (`baseline/results/HUMAN_BASELINES_SUMMARY.md`).

@@ -95,11 +95,11 @@ BASELINE_CATALOG = [
     },
     {
         "id": "external_sr",
-        "name": "External SR / Zero-Knowledge GP (AN0 search, PySR, Operon)",
-        "category": "Planned External Baseline",
-        "cli": "-",
-        "status": "Not yet run",
-        "notes": "300s wall-clock comparison against AutoNumerics-Zero search and external symbolic regression tools.",
+        "name": "External SR / Zero-Knowledge GP (AN0-CMAES k=0, PyOperon raw & +f64 polish)",
+        "category": "External Baseline (Completed)",
+        "cli": "python -m baseline.run_external --suite all --budget 300 --seeds 5 --workers 8",
+        "status": "Completed (exp2, cos, erf, exp2_wide @ 300s×5s, 8 workers)",
+        "notes": "Matched-budget (300s×8) comparison: both LadderGP-evolved and FlatGP dominate AN0-CMAES (10.27–29.25) and PyOperon raw/+f64 polish (9.85–65.10) across all 4 targets (p_raw=0.0079, p_Holm=0.0317 [m=4] / 0.0952 [m=12], Cliff's delta=+1.000).",
     },
 ]
 

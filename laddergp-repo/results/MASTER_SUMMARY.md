@@ -18,6 +18,7 @@
    - **Miền rộng `exp2_wide (0, 8]`:** `LadderGP-evolved` (`55.06` median) thắng `FlatGP` (`51.57`, `p_Holm = 0.0057`), **tự phát hiện lại cơ chế *Scaling-and-Squaring*** sánh ngang baseline người làm `S&S (Minimax)` (`56.11`), trong khi 4 họ không co rút miền đều sụp đổ (`11.22–27.94`).
 2. **Kết quả âm đo đạc cẩn thận trên miền hẹp `float64`:** Trên `4/7` hàm chuẩn (`tanh`, `log1p`, `bessel`, `airy`), `FlatGP (no-amp)` thắng có ý nghĩa (`p_Holm <= 0.0113`), hòa trên `exp2` và `cos` (kể cả khi tăng lên `600s`). Chiến thắng trên `erf` (`p_Holm = 0.0273`) đến từ động lực tìm kiếm ngách `k=0` (`25%` điểm `5+` dùng `k > 0`, best dùng `k=0`), không phải từ bậc thang amplifier.
 3. **Vai trò từng thành phần (`Component Ablation`, đủ `N=10` trên cả 19 cấu hình):** Chỉ **Jacobian giải tích + `LM`** được chứng minh là thiết yếu trên cả `4/4` hàm (`p_Holm (m=19) = 0.0035`, `delta = -1.000`). Trái lại, tắt `Lawson` trên `exp2` làm **tăng có ý nghĩa** HV từ `92.48` lên **`115.11`** (`p_Holm = 0.0256`, `delta = +0.840`) do tăng thông lượng — lý giải thực nghiệm cho việc dùng `--no-lawson` ở thử nghiệm `dd`. `Racing`, `Pull-back` và `Fingerprint` không tạo khác biệt có ý nghĩa sau hiệu chỉnh (`p_Holm >= 0.3605`), nên bài báo **không khẳng định** chúng là đóng góp hiệu năng ở ngân sách `300s`.
+4. **Đối chứng Baseline ngoài & Tìm kiếm cổ điển cùng ngân sách (`300s × 8 workers`, `5 seeds`, `4` hàm tiêu biểu):** Cả `LadderGP-evolved` và `FlatGP (no-amp)` đều vượt tuyệt đối trên `5/5` seeds (`Cliff's delta = +1.000 [+1.00, +1.00]`, `p_raw = 0.0079`, `p_Holm = 0.0317` trên mỗi suite 4 hàm / `0.0952` gộp `m=12` ở `N=5`) trước **`AN0-CMAES (k=0)`** (`HV = 10.27–29.25`, đỉnh `1.56–3.22` chữ số vì tìm kiếm không gradient làm nghẽn thông lượng) và **`PyOperon`** (`float32` + cây biểu thức, không DAG chia sẻ/amplifier, kể cả sau khi polish bằng `float64 LM/Lawson`: `18.94–65.10`, đỉnh `4.46–8.88` chữ số).
 
 ---
 
@@ -131,7 +132,23 @@ $$f_k(x; \theta, \beta) = A(\cdots A(C(x; \theta); \beta_1)\cdots; \beta_k), \qq
 
 ---
 
-## 7. Chẩn đoán cơ chế `k > 0` & Chứng minh Interval Taylor Model bậc 10 (`mpmath.iv`, `dps=60`)
+## 7. Đối chiếu Baseline Ngoài & Tìm kiếm Cổ điển Cùng Ngân sách (`300s × 8 workers`, `5 seeds`)
+
+*Nguồn chi tiết: [`../baseline/results/EXTERNAL_BASELINES_SUMMARY.md`](../baseline/results/EXTERNAL_BASELINES_SUMMARY.md), [`../baseline/run_external.py`](../baseline/run_external.py). Chạy cùng `300s × 8 workers/threads`, `cmax=16`, đánh giá trên cùng `unseen_test(100_001)` trong `float64`. `LadderGP-evolved` và `FlatGP` dùng lát cắt khớp `N=5` (`seeds 0..4`).*
+
+| Target (`cmin..16`) | `LadderGP-evolved` (`N=5`) | `FlatGP (no-amp)` (`N=5`) | `AN0-CMAES (k=0)` | `PyOperon (raw)` | `PyOperon (+f64 polish)` | Đỉnh (`AN0` / `PyOp raw` / `PyOp+f64`) | Thống kê vs `evolved` & `FlatGP` |
+|---|---:|---:|---:|---:|---:|---|---|
+| **`exp2`** (`7..16`) | **`90.57`** (`87.23–108.17`) | `84.44` (`82.88–96.67`) | `29.21` (`28.29–30.12`) | `61.83` (`54.80–62.25`) | `65.10` (`61.49–66.80`) | `3.22` @ 4 / `8.08` @ 14 / `8.88` @ 14 | `p_raw=0.0079`, $\delta = +1.000$ |
+| **`cos`** (`7..16`) | `88.77` (`87.90–100.09`) | **`99.83`** (`96.33–100.23`) | `27.48` (`26.02–28.34`) | `39.38` (`39.25–39.51`) | `39.93` (`39.75–40.08`) | `2.98` @ 6 / `5.55` @ 16 / `5.60` @ 16 | `p_raw=0.0079`, $\delta = +1.000$ |
+| **`erf`** (`5..16`) | **`59.91`** (`56.99–61.14`) | `54.95` (`54.93–56.33`) | `29.25` (`27.34–32.13`) | `37.74` (`36.41–41.66`) | `38.35` (`37.13–42.90`) | `2.71` @ 7 / `6.92` @ 15 / `7.03` @ 15 | `p_raw=0.0079`, $\delta = +1.000$ |
+| **`exp2_wide`** (`7..16`) | **`54.92`** (`52.41–59.02`) | `51.85` (`47.19–52.68`) | `10.27` (`9.52–12.50`) | `9.85` (`8.38–10.31`) | `18.94` (`18.77–19.89`) | `1.56` @ 8 / `3.47` @ 16 / `4.46` @ 16 | `p_raw=0.0079`, $\delta = +1.000$ |
+
+- **Hiệu chỉnh & Độ mạnh hiệu ứng:** Mọi cặp so sánh giữa `LadderGP-evolved` (hoặc `FlatGP`) với cả 3 đường baseline ngoài trên cả 4 hàm đều cho **`Cliff's delta = +1.000 [1.00, 1.00]`**, **`p_raw = 0.0079`** (`p_Holm = 0.0317` trên mỗi suite `m=4` hoặc `p_Holm = 0.0952` gộp toàn bộ `m=12` ở `N=5`).
+- **Lý giải cơ chế:** `PyOperon` đánh giá nội bộ bằng `float32` (`~1e-7`) trên biểu diễn cây (không chia sẻ nút DAG, không amplifier `fold`), nên dù chuyển toàn bộ front sang DAG và tái tối ưu bằng `float64 LM/Lawson` vẫn chỉ nâng nhẹ trần đỉnh (`8.88` trên `exp2`, `4.46` trên `exp2_wide`); trong khi `AN0-CMAES (k=0)` mất thông lượng nặng vì tìm kiếm không gradient (`O(dim·100)` lượt đánh giá/lần fit vs `O(1)` tiếp tuyến giải tích của LM). Toàn bộ `12/12` nhóm baseline trong `baseline/taxonomy.py` đã hoàn tất.
+
+---
+
+## 8. Chẩn đoán cơ chế `k > 0` & Chứng minh Interval Taylor Model bậc 10 (`mpmath.iv`, `dps=60`)
 
 1. **Tỷ lệ sử dụng `k > 0` (`probe 1 seed × 25s`):** Trong cửa sổ `cmin+`, `exp2`, `exp2_wide`, `cos`, `cos_wide`, `airy` dùng `k > 0` ở **`100%`** điểm Pareto; ngược lại `tanh` `0/5`, `bessel` `0/1`, `log1p` `3/7` (`42.9%`), và `erf` chỉ `1/4` (`25.0%`, toàn front `1/9`, best `k=0`).
 2. **Chứng minh chặt bằng Taylor Model bậc 10 thích nghi trên đúng các chương trình tiêu biểu ([`../scripts/certify_programs.py`](../scripts/certify_programs.py)):**
@@ -151,10 +168,9 @@ $$f_k(x; \theta, \beta) = A(\cdots A(C(x; \theta); \beta_1)\cdots; \beta_k), \qq
 
 ---
 
-## 8. Kế hoạch thực nghiệm tiếp theo (Cụm B trước hạn GECCO 2027)
+## 9. Kế hoạch thực nghiệm tiếp theo (Cụm B trước hạn GECCO 2027)
 
-*(Component Ablation `N=10` đã hoàn tất 19/19 cấu hình — còn 2 hạng mục thực nghiệm lớn trước khi viết bài:)*
+*(Component Ablation `N=10` đã hoàn tất 19/19 cấu hình; External & Classical Baselines `AN0-CMAES` + `PyOperon raw/+f64 polish` đã hoàn tất 12/12 nhóm trong Taxonomy — chỉ còn 1 hạng mục thực nghiệm lớn trước khi viết bài:)*
 
-1. **Baseline ngoài cùng ngân sách (`300s × 8 workers`):** Cài và chạy đối chứng `AutoNumerics-Zero` (`k=0`) + **CMA-ES** (cùng **`pyoperon` / `PySR`**) trên `exp2`, `cos`, `erf`, `exp2_wide`.
-2. **Đường cong HV theo thời gian (`60s–1200s`):** Đặc biệt cho **`exp2` `106-bit dd`** để theo dõi độ nới rộng giữa `LadderGP-evolved (dd)` và `FlatGP (dd)`.
-3. **Hoàn thiện bản thảo GECCO 2027 (`18/01` abstract, `25/01` full paper):** Đặt trọng tâm vào *(i) cơ chế `Laurent bậc thấp + bình phương sâu` trên miền rộng và độ chính xác vượt sàn `float64` (`dd` + chứng minh interval `17.39` digits)*, và *(ii) kết quả âm trung thực trên miền hẹp `float64`*.
+1. **Đường cong HV theo thời gian (`60s–1200s`):** Đặc biệt cho **`exp2` `106-bit dd`** để theo dõi độ nới rộng giữa `LadderGP-evolved (dd)` và `FlatGP (dd)`.
+2. **Hoàn thiện bản thảo GECCO 2027 (`18/01` abstract, `25/01` full paper):** Đặt trọng tâm vào *(i) cơ chế `Laurent bậc thấp + bình phương sâu` trên miền rộng và độ chính xác vượt sàn `float64` (`dd` + chứng minh interval `17.39` digits)*, *(ii) ưu thế vượt trội trước `AN0-CMAES` & `PyOperon` ở cùng ngân sách `300s × 8` (`+1.000` Cliff's delta)*, và *(iii) kết quả âm trung thực trên miền hẹp `float64`*.
