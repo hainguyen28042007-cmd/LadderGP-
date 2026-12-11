@@ -36,9 +36,13 @@ def main():
     ap.add_argument("--no-pullback", action="store_true", help="ablation: disable pull-back warm starts A^{-k}(g)")
     ap.add_argument("--no-lawson", action="store_true", help="ablation: disable Lawson minimax reweighting (LM least-squares only)")
     ap.add_argument("--no-lm", action="store_true", help="ablation: replace analytical-Jacobian LM with derivative-free Powell")
+    ap.add_argument("--opt", choices=["lm", "powell", "cmaes"], default="lm",
+                    help="inner constant optimizer: lm (default), powell, or cmaes (AN0-style baseline)")
     ap.add_argument("--precision", choices=["f64", "dd"], default="f64",
                     help="arithmetic precision: f64 (standard float64) or dd (106-bit double-double polish & unseen eval)")
     a = ap.parse_args()
+    if a.no_lm and a.opt == "lm":
+        a.opt = "powell"
     if a.no_amp:
         if a.mode not in ("zero-knowledge", "no-amp"):
             ap.error(f"cannot combine --no-amp with --mode {a.mode}")
@@ -102,7 +106,7 @@ def main():
             arch, st = search(tg, K=a.K, LA=a.LA, budget_s=a.budget, seed=run_seed,
                               use_racing=not a.no_race, use_fingerprint=not a.no_fp,
                               use_pullback=not a.no_pullback, use_lawson=not a.no_lawson,
-                              use_lm=not a.no_lm, precision=a.precision,
+                              use_lm=not a.no_lm, opt=a.opt, precision=a.precision,
                               mode=a.mode, workers=n_workers, max_total_ops=cmax_hi)
             # Final evaluation on dense 100,001-point unseen test set U (Paper Appendix A.10).
             unseen_best, unseen_front = arch.evaluate_unseen(

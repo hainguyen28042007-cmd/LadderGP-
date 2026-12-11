@@ -177,8 +177,10 @@ def _scale(g, kind):
     return 1.0 / np.maximum(np.abs(g), 1e-300) if kind == "rel" else np.ones_like(g)
 
 
-def lm_fit(core, amp, k, x, g, kind, theta0, betas0, free, weights, iters, fit_betas=True, use_lm=True):
-    """Levenberg-Marquardt on the (weighted) end-to-end error using analytical tangents (or Powell if use_lm=False)."""
+def lm_fit(core, amp, k, x, g, kind, theta0, betas0, free, weights, iters, fit_betas=True, use_lm=True, opt="lm"):
+    """Levenberg-Marquardt (or Powell/CMA-ES) on the weighted end-to-end error."""
+    if not use_lm and opt == "lm":
+        opt = "powell"
     fi = np.flatnonzero(free)
     n_amp_c = amp.n_consts()
     free_amp = ([i for i in range(n_amp_c) if i not in set(amp.fixed_const_indices())]
@@ -230,12 +232,51 @@ def lm_fit(core, amp, k, x, g, kind, theta0, betas0, free, weights, iters, fit_b
     if len(z0) == 0 or len(z0) > len(x):
         return th0, b0
     try:
-        if use_lm:
+        if opt == "lm":
             # With an analytical `jac` callable, SciPy's MINPACK `lmder` increments `nfev`
             # once per residual evaluation (~1-2 per LM iteration), independent of len(z0).
             sol = least_squares(res, z0, jac=jac, method="lm", x_scale="jac",
                                 max_nfev=max(25, iters * 2))
             z = sol.x
+        elif opt == "cmaes":
+            import cma
+            from scipy.optimize import minimize
+
+            def loss_mse(z):
+                th, bs = unpack(z)
+                f = forward_checked(core, amp, th, bs, x)
+                if f is None:
+                    return 1e12
+                with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                    r = np.where(np.isfinite(f), (f - g) * sc, 1e3)
+                    r = np.where(np.isfinite(r) & (np.abs(r) <= 1e60), r, 1e3)
+                    return float(np.mean(r * r))
+
+            if len(z0) == 1:
+                sol = minimize(loss_mse, z0, method="Powell",
+                               options={"maxfev": max(40, iters * 3)})
+                z = sol.x if loss_mse(sol.x) < loss_mse(z0) else z0
+            else:
+                z_scale = np.maximum(0.25 * np.abs(z0), 0.25)
+                u0 = np.zeros_like(z0)
+                es = cma.CMAEvolutionStrategy(
+                    u0.tolist(),
+                    1.0,
+                    {
+                        "verbose": -9,
+                        "verb_disp": 0,
+                        "verb_log": 0,
+                        "maxfevals": max(80, iters * max(6, len(z0))),
+                        "tolfun": 1e-11,
+                        "tolx": 1e-11,
+                    },
+                )
+                while not es.stop():
+                    cand_us = es.ask()
+                    vals = [loss_mse(z0 + z_scale * np.asarray(u, dtype=float)) for u in cand_us]
+                    es.tell(cand_us, vals)
+                z_best = z0 + z_scale * np.asarray(es.result.xbest, dtype=float)
+                z = z_best if loss_mse(z_best) < loss_mse(z0) else z0
         else:
             from scipy.optimize import minimize
 
@@ -282,13 +323,16 @@ def fitness_score(err, theta, betas, *, constant_weight=0.01, hi=1e6):
 
 
 def fit_minimax(core, amp, k, tg, theta0, betas0, free, n_nodes=400, iters=40, lawson=6,
-                fit_betas=True, use_lm=True):
-    """LM (or Powell if use_lm=False) + Lawson reweighting; returns (theta, betas, train_err)."""
+                fit_betas=True, use_lm=True, opt="lm"):
+    """LM (or Powell/CMA-ES) + Lawson reweighting; returns (theta, betas, train_err)."""
+    if not use_lm and opt == "lm":
+        opt = "powell"
     x = tg.nodes(n_nodes); g = tg.g(x)
     th, bs = np.array(theta0, float), np.array(betas0, float)
     w = np.ones(len(x)); best = (max_err(core, amp, th, bs, x, g, tg.kind), th, bs)
     for step_idx in range(lawson + 1):
-        th, bs = lm_fit(core, amp, k, x, g, tg.kind, th, bs, free, w * len(x), iters, fit_betas, use_lm=use_lm)
+        th, bs = lm_fit(core, amp, k, x, g, tg.kind, th, bs, free, w * len(x), iters, fit_betas,
+                        use_lm=use_lm, opt=opt)
         e = max_err(core, amp, th, bs, x, g, tg.kind)
         if e < best[0]:
             best = (e, th.copy(), bs.copy())
@@ -306,7 +350,7 @@ def fit_minimax(core, amp, k, tg, theta0, betas0, free, n_nodes=400, iters=40, l
 
 
 def pullback_warm(core, amp, k, tg, theta0, betas0, free, n_nodes=160, iters=220,
-                  stats=None, use_lm=True):
+                  stats=None, use_lm=True, opt="lm"):
     """Fit the core to A^{-k} g; skip immediately if Core has no free constants."""
     if len(theta0) == 0 or not np.any(free):
         if stats is not None:
@@ -324,5 +368,6 @@ def pullback_warm(core, amp, k, tg, theta0, betas0, free, n_nodes=160, iters=220
     if t is None:
         return None
     ident = identity()
-    th, _ = lm_fit(core, ident, 0, x, t, tg.kind, theta0, np.zeros((0, 0)), free, np.ones(len(x)), iters, use_lm=use_lm)
+    th, _ = lm_fit(core, ident, 0, x, t, tg.kind, theta0, np.zeros((0, 0)), free,
+                   np.ones(len(x)), iters, use_lm=use_lm, opt=opt)
     return th
