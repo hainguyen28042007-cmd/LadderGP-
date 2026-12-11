@@ -89,9 +89,9 @@ BASELINE_CATALOG = [
         "id": "component_ablations",
         "name": "Engine Component Ablations (--no-lm, --no-lawson, --no-race, --no-fp, --no-pullback)",
         "category": "Search Ablation (Internal)",
-        "cli": "python scripts/run_component_ablation.py",
-        "status": "Completed (19 runs: 5 ablations across exp2, cos, erf, exp2_wide @ 300s×5s)",
-        "notes": "Confirms analytical-Jacobian LM is critical (-1.000 Cliff's delta when replaced by Powell); disabling Lawson increases 300s throughput.",
+        "cli": "python scripts/run_component_ablation.py --seeds 10",
+        "status": "Completed (19 runs across exp2, cos, erf, exp2_wide @ 300s×10s)",
+        "notes": "With N=10, Powell (no-LM) collapses significantly across all 4 targets (p_Holm=0.0035, delta=-1.000); --no-lawson significantly improves 300s exp2 HV (p_Holm=0.0256, +22.64).",
     },
     {
         "id": "external_sr",

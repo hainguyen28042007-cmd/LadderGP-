@@ -17,7 +17,7 @@
    - **Độ chính xác mở rộng `exp2` `106-bit double-double` (Ưu tiên 1 — H3):** `LadderGP-evolved` vượt `FlatGP` tuyệt đối trên cả `5/5` seeds (`HV(7..16) = 128.03` vs `91.48`, `HV(11..16) = 89.88` vs `60.37`, `p = 0.0079`, **`delta = +1.000`**), **tự tái tạo khai triển Bernoulli $\frac{1}{u} - \frac{1}{2} + \frac{u}{12}$ kết hợp $y^{1024}$ (`amp = y^4, k=5`)** và giữ độ dốc `~1.20 digits/op` xuyên trần `float64` lên **`17.39` chữ số (`IV <= 4.104e-18` được chứng minh chặt)** tại `15 ops` — dù về *số phép toán thuần túy* vẫn thấp hơn cấu trúc đối xứng `7`-op làm tay (`21.13` chữ số ở `14 ops`) và đắt hơn theo chi phí phần cứng `dd` vs `float64`.
    - **Miền rộng `exp2_wide (0, 8]`:** `LadderGP-evolved` (`55.06` median) thắng `FlatGP` (`51.57`, `p_Holm = 0.0057`), **tự phát hiện lại cơ chế *Scaling-and-Squaring*** sánh ngang baseline người làm `S&S (Minimax)` (`56.11`), trong khi 4 họ không co rút miền đều sụp đổ (`11.22–27.94`).
 2. **Kết quả âm đo đạc cẩn thận trên miền hẹp `float64`:** Trên `4/7` hàm chuẩn (`tanh`, `log1p`, `bessel`, `airy`), `FlatGP (no-amp)` thắng có ý nghĩa (`p_Holm <= 0.0113`), hòa trên `exp2` và `cos` (kể cả khi tăng lên `600s`). Chiến thắng trên `erf` (`p_Holm = 0.0273`) đến từ động lực tìm kiếm ngách `k=0` (`25%` điểm `5+` dùng `k > 0`, best dùng `k=0`), không phải từ bậc thang amplifier.
-3. **Vai trò từng thành phần (`Component Ablation`, `N=5`):** Chỉ **Jacobian giải tích + `LM`** được chứng minh là thiết yếu (thay bằng `Powell` khiến HV sụp đổ 100% cả 4 hàm, `delta = -1.000`). Tắt `Lawson`, `Racing`, hoặc `Pull-back` không làm giảm HV ở `300s` (thậm chí tăng trung vị `exp2`), nên bài báo **không khẳng định** `racing`/`fingerprint`/`pull-back` là đóng góp hiệu năng cho đến khi có dữ liệu `N=10` hoặc ngân sách cao hơn.
+3. **Vai trò từng thành phần (`Component Ablation`, đủ `N=10` trên cả 19 cấu hình):** Chỉ **Jacobian giải tích + `LM`** được chứng minh là thiết yếu trên cả `4/4` hàm (`p_Holm (m=19) = 0.0035`, `delta = -1.000`). Trái lại, tắt `Lawson` trên `exp2` làm **tăng có ý nghĩa** HV từ `92.48` lên **`115.11`** (`p_Holm = 0.0256`, `delta = +0.840`) do tăng thông lượng — lý giải thực nghiệm cho việc dùng `--no-lawson` ở thử nghiệm `dd`. `Racing`, `Pull-back` và `Fingerprint` không tạo khác biệt có ý nghĩa sau hiệu chỉnh (`p_Holm >= 0.3605`), nên bài báo **không khẳng định** chúng là đóng góp hiệu năng ở ngân sách `300s`.
 
 ---
 
@@ -68,20 +68,19 @@ $$f_k(x; \theta, \beta) = A(\cdots A(C(x; \theta); \beta_1)\cdots; \beta_k), \qq
 | **`log1p`** (`LA=3`) | `58.47` (54.39–58.83) | `71.04` (69.22–72.92) | `81.18` (79.56–83.08) | `0.0556` | `0.2778` | `-0.760 [-1.00, -0.20]` | Gợi ý `evolved > seeded` |
 | **`exp2_wide`** (`LA=3`) | `52.44` (51.07–61.87) | `54.92` (52.41–59.02) | `51.85` (47.19–52.68) | `0.8413` | `1.0000` | `-0.120 [-0.84, +0.68]` | Hòa (`ns`) |
 
-### 4.2. Component Ablation (`19 runs × 5 seeds × 300s`, Holm `m=19`)
+### 4.2. Component Ablation (`19 runs × N=10 seeds × 300s`, Holm `m=19` & Phase 1 `m=8`)
 
-*(Lưu ý thống kê: Với `N=5 vs N=5`, $p_{\min} = 2/\binom{10}{5} \approx 0.0079$, khi nhân `m=19` luôn cho `p_Holm >= 0.1508` bất kể độ lớn hiệu ứng; cần mở rộng lên `N=10` trên tập phép thử định trước.)*
-
-| Biến thể Ablation | Target | Full (`N=5`) | Ablation Median (IQR) | Delta Med | `p_raw` | `p_Holm` (`m=19`) | Cliff's $\delta$ [95% CI] |
+| Biến thể Ablation | Target | Full (`N=10`) | Ablation Median (IQR) | Delta Med | `p_raw` | `p_Holm` (`m=19`) | Cliff's $\delta$ [95% CI] |
 |---|---|---:|---:|---:|---:|---:|---|
-| **Powell (`--no-lm`)** | `exp2` | `90.57` | **`47.61`** (46.09–48.82) | `-42.96` | **`0.0079`** | `0.1508` | `-1.000 [-1.00, -1.00]` |
-| **Powell (`--no-lm`)** | `cos` | `88.77` | **`29.57`** (26.86–32.09) | `-59.20` | **`0.0079`** | `0.1508` | `-1.000 [-1.00, -1.00]` |
-| **Powell (`--no-lm`)** | `erf` | `59.91` | **`27.24`** (27.21–30.16) | `-32.67` | **`0.0079`** | `0.1508` | `-1.000 [-1.00, -1.00]` |
-| **Powell (`--no-lm`)** | `exp2_wide` | `54.92` | **`22.38`** (21.25–22.70) | `-32.55` | **`0.0079`** | `0.1508` | `-1.000 [-1.00, -1.00]` |
-| **No Lawson (`--no-lawson`)** | `exp2` / `cos` / `erf` / `wide` | `90.57 / 88.77 / 59.91 / 54.92` | **`115.44`** / `105.01` / `61.35` / `56.63` | `+24.87 / +16.24 / +1.44 / +1.71` | `0.0159`..`1.0` | `0.2381`..`1.0` | `+0.920` (`exp2`), `-0.04`..`+0.60` |
-| **No Racing (`--no-race`)** | `exp2` / `cos` / `erf` / `wide` | `90.57 / 88.77 / 59.91 / 54.92` | **`115.74`** / `95.93` / `59.99` / `57.83` | `+25.17 / +7.16 / +0.08 / +2.91` | `>= 0.3095` | `1.0000` | `+0.120`..`+0.440` |
-| **No Fingerprint (`--no-fp`)** | `exp2` / `cos` / `erf` / `wide` | `90.57 / 88.77 / 59.91 / 54.92` | `98.75 / 94.62 / 57.42 / 57.52` | `+8.18 / +5.85 / -2.50 / +2.60` | `>= 0.4206` | `1.0000` | `-0.120`..`+0.360` |
-| **No Pull-back (`--no-pullback`)** | `exp2` / `cos` / `exp2_wide` | `90.57 / 88.77 / 54.92` | **`109.97`** / `91.11` / `57.74` | `+19.40 / +2.34 / +2.81` | `0.0556`..`1.0` | `0.7778`..`1.0` | `+0.040`..`+0.760` |
+| **Powell (`--no-lm`)** | `exp2` | `92.48` (86.01–105.97) | **`49.10`** (47.29–51.17) | `-43.38` | `0.0002` | **`0.0035`** | `-1.000 [-1.00, -1.00]` |
+| **Powell (`--no-lm`)** | `exp2_wide` | `55.06` (53.91–59.89) | **`23.90`** (21.85–26.15) | `-31.16` | `0.0002` | **`0.0035`** | `-1.000 [-1.00, -1.00]` |
+| **Powell (`--no-lm`)** | `cos` | `97.23` (90.03–101.74) | **`34.41`** (30.20–38.13) | `-62.82` | `0.0002` | **`0.0035`** | `-1.000 [-1.00, -1.00]` |
+| **Powell (`--no-lm`)** | `erf` | `59.57` (57.98–62.45) | **`28.92`** (27.53–33.50) | `-30.64` | `0.0002` | **`0.0035`** | `-1.000 [-1.00, -1.00]` |
+| **No Lawson (`--no-lawson`)** | **`exp2`** | `92.48` (86.01–105.97) | **`115.11`** (110.87–115.89) | **`+22.64`** | `0.0017` | **`0.0256`** *(P1: `0.0102`)* | **`+0.840 [+0.52, +1.00]`** |
+| **No Lawson (`--no-lawson`)** | `exp2_wide` / `cos` / `erf` | `55.06 / 97.23 / 59.57` | `62.49 / 102.62 / 65.78` | `+7.43 / +5.38 / +6.21` | `0.089..0.427` | `1.0000` | `+0.220 .. +0.460` |
+| **No Racing (`--no-race`)** | `exp2` / `wide` / `cos` / `erf` | `92.48 / 55.06 / 97.23 / 59.57` | `113.33 / 59.80 / 94.17 / 58.54` | `+20.86 / +4.74 / -3.06 / -1.03` | `0.026..0.623` | `0.3605..1.0` | `+0.60 (`exp2`) .. -0.22` |
+| **No Pull-back (`--no-pullback`)** | `exp2` / `wide` / `cos` | `92.48 / 55.06 / 97.23` | `111.06 / 55.45 / 89.85` | `+18.58 / +0.39 / -7.39` | `0.026..0.734` | `0.3605..1.0` | `+0.60 (`exp2`) .. -0.30` |
+| **No Fingerprint (`--no-fp`)** | `exp2` / `wide` / `cos` / `erf` | `92.48 / 55.06 / 97.23 / 59.57` | `96.51 / 60.90 / 94.25 / 57.06` | `+4.03 / +5.84 / -2.99 / -2.50` | `0.104..0.623` | `1.0000` | `-0.340 .. +0.440` |
 
 ---
 
@@ -154,7 +153,8 @@ $$f_k(x; \theta, \beta) = A(\cdots A(C(x; \theta); \beta_1)\cdots; \beta_k), \qq
 
 ## 8. Kế hoạch thực nghiệm tiếp theo (Cụm B trước hạn GECCO 2027)
 
-1. **Baseline ngoài cùng ngân sách (`300s × 8 workers`):** Cài và chạy đối chứng `AutoNumerics-Zero` + **CMA-ES** (cùng `PySR` / `Operon`) trên `exp2`, `cos`, `erf`, `exp2_wide`.
-2. **Component Ablation `N=10` seeds:** Bổ sung `seeds 5..9` cho 4 biến thể cốt lõi (`nolm`, `nolawson`, `norace`, `nopullback`) với số phép thử định trước để kiểm định Holm đủ lực (`p_min ≈ 1.1e-5`).
-3. **Đường cong HV theo thời gian (`60s–1200s`):** Đặc biệt cho **`exp2` `106-bit dd`** để theo dõi độ nới rộng giữa `LadderGP-evolved (dd)` và `FlatGP (dd)`.
-4. **Hoàn thiện bản thảo GECCO 2027 (`18/01` abstract, `25/01` full paper):** Đặt trọng tâm vào *(i) cơ chế `Laurent bậc thấp + bình phương sâu` trên miền rộng và độ chính xác vượt sàn `float64` (`dd` + chứng minh interval `17.39` digits)*, và *(ii) kết quả âm trung thực trên miền hẹp `float64`*.
+*(Component Ablation `N=10` đã hoàn tất 19/19 cấu hình — còn 2 hạng mục thực nghiệm lớn trước khi viết bài:)*
+
+1. **Baseline ngoài cùng ngân sách (`300s × 8 workers`):** Cài và chạy đối chứng `AutoNumerics-Zero` (`k=0`) + **CMA-ES** (cùng **`pyoperon` / `PySR`**) trên `exp2`, `cos`, `erf`, `exp2_wide`.
+2. **Đường cong HV theo thời gian (`60s–1200s`):** Đặc biệt cho **`exp2` `106-bit dd`** để theo dõi độ nới rộng giữa `LadderGP-evolved (dd)` và `FlatGP (dd)`.
+3. **Hoàn thiện bản thảo GECCO 2027 (`18/01` abstract, `25/01` full paper):** Đặt trọng tâm vào *(i) cơ chế `Laurent bậc thấp + bình phương sâu` trên miền rộng và độ chính xác vượt sàn `float64` (`dd` + chứng minh interval `17.39` digits)*, và *(ii) kết quả âm trung thực trên miền hẹp `float64`*.

@@ -207,20 +207,27 @@ def main():
     ap.add_argument("--budget", type=int, default=300)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--priority-only", action="store_true", help="Run only Phase 1 (8 runs on exp2 + exp2_wide)")
+    ap.add_argument("--phase2-only", action="store_true", help="Run only Phase 2 (11 remaining runs on cos, erf, nofp)")
     ap.add_argument("--only", nargs="+", default=None, help="Run only specific ablation tags")
     a = ap.parse_args()
 
-    specs = list(PRIORITY_SPECS) if a.priority_only else (PRIORITY_SPECS + REMAINING_SPECS)
+    if a.priority_only:
+        specs = list(PRIORITY_SPECS)
+    elif a.phase2_only:
+        specs = list(REMAINING_SPECS)
+    else:
+        specs = PRIORITY_SPECS + REMAINING_SPECS
     if a.only:
         allowed = set(a.only)
         specs = [sp for sp in specs if sp[0] in allowed]
 
+    ALL_SPECS = PRIORITY_SPECS + REMAINING_SPECS
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
     # Pre-hydrate all directories from backup / existing 5s folders before starting
     for tag, tgt in specs:
         outdir = RESULTS_DIR / f"{tgt}_abl_{tag}_{a.budget}s_{a.seeds}s"
         _sync_preexisting_and_backup(tgt, tag, a.budget, a.seeds, outdir)
-    refresh_progress_report(specs, a.seeds, a.budget)
+    refresh_progress_report(ALL_SPECS, a.seeds, a.budget)
 
     total = len(specs)
     for idx, (tag, tgt) in enumerate(specs, 1):
@@ -258,7 +265,7 @@ def main():
             subprocess.run(cmd, cwd=str(REPO_ROOT), check=True)
             _cleanup_1seed_combined(outdir, tgt)
             _mirror_seed_to_backup(tgt, outdir, s)
-            refresh_progress_report(specs, a.seeds, a.budget)
+            refresh_progress_report(ALL_SPECS, a.seeds, a.budget)
 
         # Combine all N seeds in <1s via --resume
         comb_cmd = [
@@ -279,7 +286,7 @@ def main():
         ]
         subprocess.run(comb_cmd, cwd=str(REPO_ROOT), check=True)
         _sync_preexisting_and_backup(tgt, tag, a.budget, a.seeds, outdir)
-        refresh_progress_report(specs, a.seeds, a.budget)
+        refresh_progress_report(ALL_SPECS, a.seeds, a.budget)
 
 
 if __name__ == "__main__":
