@@ -28,13 +28,13 @@ flowchart TD
 |---|---|
 | `laddergp/dag.py` | Program DAG, operation counts, parsing/printing, mutation, fold/unfold |
 | `laddergp/targets.py` | 7 standard + 2 wide-domain target definitions and fitting/evaluation grids |
-| `laddergp/fitting.py` | Forward-mode tangent Jacobian, pull-back inverse, LM/Lawson fit, error metrics |
+| `laddergp/fitting.py` | Forward-mode tangent Jacobian, pull-back inverse, LM/Lawson, Powell & CMA-ES (`--opt`) fit, error metrics |
 | `laddergp/dd.py` | Vectorized 106-bit `double-double` arithmetic (`--precision dd`) and QR/SVD LM polish |
 | `laddergp/fingerprints.py` | Probabilistic parameter-rank and prime-field family fingerprints |
-| `laddergp/search.py` | Ray fitting, dual-niche archive, discrete hypervolume, multi-worker evolutionary loop |
+| `laddergp/search.py` | Ray fitting, dual-niche archive, `--snapshots` checkpointing, discrete hypervolume, multi-worker loop |
 | `laddergp/benchmarks.py` | Appendix D 23-program verification, Table 1 (`mp60` exp2 refit), and Table 2 cosine ladder |
-| `laddergp/plots.py` | Table and combined Pareto plots + JSON structure/milestone provenance |
+| `laddergp/plots.py` | Table and combined Pareto plots + JSON structure/milestone/snapshot provenance |
 | `laddergp/selftest.py` | Built-in integration smoke checks (`python -m laddergp tests`) |
 | `laddergp/cli.py`, `__main__.py` | Console and `python -m laddergp` entry points |
-| `baseline/` | Project baseline taxonomy (`taxonomy.py`) + 5 classical human-crafted numerical families (`human_crafted.py`, `run_baselines.py`) |
-| `scripts/` | Batch runners (`run_batch_*`, `run_wide_stress_test.py`, `run_component_ablation.py`, `run_exp2_dd.py`), calibrated analyzer (`analyze_10seeds.py`), and `mpmath.iv` certifier (`certify_programs.py`) |
+| `baseline/` | Complete 12-group taxonomy (`taxonomy.py`), 5 classical human-crafted families (`human_crafted.py`, `run_baselines.py`), and equal-budget `AN0-CMAES` / `PyOperon` suite (`run_external.py`) |
+| `scripts/` | Batch runners (`run_batch_*`, `run_wide_stress_test.py`, `run_component_ablation.py`, `run_exp2_dd.py`, `run_cluster_b_overnight.py`), analyzer (`analyze_10seeds.py`), and `mpmath.iv` certifier (`certify_programs.py`) |

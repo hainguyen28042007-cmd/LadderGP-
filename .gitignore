@@ -8,6 +8,3 @@ dist/
 .pytest_cache/
 .ruff_cache/
 *.log
-backup_ablation_10s/
-backup_external_baselines/
-backup_cluster_b/

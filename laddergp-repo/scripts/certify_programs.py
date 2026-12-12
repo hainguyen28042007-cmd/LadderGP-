@@ -1,4 +1,4 @@
-"""Rigorous adaptive degree-8 Taylor Model interval-arithmetic (mpmath.iv) certification and float64 ULP analysis."""
+"""Rigorous adaptive degree-10 Taylor Model interval-arithmetic (mpmath.iv, dps=60) certification and float64 ULP analysis."""
 import ast
 import heapq
 import json

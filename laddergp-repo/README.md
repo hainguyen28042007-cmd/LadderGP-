@@ -8,8 +8,8 @@ the resulting accuracy-versus-operation-count ray.
 The implementation is split into small modules by responsibility and can be
 used as an installable Python project. Search fitting and candidate selection use
 sampled `float64` grids and must not themselves be treated as proofs; post-hoc
-rigorous interval certification (degree-6 Taylor Models in `mpmath.iv`) and
-`float64` ULP verification are available separately via
+rigorous interval certification (adaptive degree-10 Taylor Models in `mpmath.iv`, `dps=60`)
+and `float64` ULP verification are available separately via
 `scripts/certify_programs.py`.
 
 Search defaults to `--mode zero-knowledge`: both Core and Amplifier start as
@@ -24,6 +24,9 @@ engine:
 - `--mode no-amp` (or `--no-amp`): disables the amplifier (`K=0`, no
   fold/unfold), recovering the single-DAG AutoNumerics-Zero search space with
   the LM/Lawson inner loop.
+
+- `--precision {f64,dd}`: chooses `float64` or 106-bit `double-double` polish & unseen evaluation (`--no-lawson --precision dd`).
+- `--opt {lm,powell,cmaes}` & `--snapshots <secs>`: selects inner optimizer and records immutable unseen-test HV trajectories along a single run (e.g. `--snapshots 60,150,300,600,900,1200`).
 
 Selection uses generic constant regularization across all modes.
 
@@ -107,11 +110,11 @@ The module responsibilities and dependency flow are in [ARCHITECTURE.md](ARCHITE
 - `laddergp/cli.py`: command-line orchestration.
 - `laddergp/selftest.py`: built-in smoke checks.
 - `scripts/analyze_10seeds.py`: multi-seed Median/IQR, Holm-Bonferroni Mann-Whitney U, Bootstrap 95% CI Cliff's delta, matched-N `tg` report, and Pareto tables.
-- `scripts/certify_programs.py`: post-hoc degree-6 Taylor Model (`mpmath.iv`, 50-digit) pole-freeness/error certification and `float64` ULP checker.
-- `scripts/run_component_ablation.py` / `scripts/run_exp2_dd.py`: 19-run component ablation suite and extended-precision `double-double` `exp2` >10 ops runner (consolidated in `results/MASTER_SUMMARY.md`).
-- `scripts/run_batch_10seeds_300s.py` / `scripts/run_wide_stress_test.py` / `scripts/run_remaining_and_tg.py`: resumable sequential batch runners.
-- `baseline/`: categorized taxonomy of all internal, literature, and classical human-crafted numerical baselines (`poly_minimax`, `pade`, `rational_minimax`, `continued_fraction`, `scaling_squaring`), plus unified summary in [`baseline/results/HUMAN_BASELINES_SUMMARY.md`](baseline/results/HUMAN_BASELINES_SUMMARY.md).
-- `results/MASTER_SUMMARY.md` & `results/LadderGP_Master_Summary_GECCO2027.pdf`: consolidated experimental summaries.
+- `scripts/certify_programs.py`: post-hoc adaptive degree-10 Taylor Model (`mpmath.iv`, 60-digit) pole-freeness/error certification and `float64` ULP checker.
+- `scripts/run_component_ablation.py` / `scripts/run_exp2_dd.py` / `scripts/run_cluster_b_overnight.py`: 19-run `N=10` component ablation suite, `106-bit double-double` `exp2` >10 ops + `60s–1200s` time-scaling curve (`18.55` digits certified), `cos dd`, and `N=10` `k>0` diagnostics.
+- `scripts/run_batch_10seeds_300s.py` / `scripts/run_batch_10seeds_600s.py` / `scripts/run_wide_stress_test.py` / `scripts/run_remaining_and_tg.py`: resumable sequential batch runners.
+- `baseline/`: categorized taxonomy (`taxonomy.py`) of all 12 baseline groups — classical human-crafted families (`poly_minimax`, `pade`, `rational_minimax`, `continued_fraction`, `scaling_squaring`; [`baseline/results/HUMAN_BASELINES_SUMMARY.md`](baseline/results/HUMAN_BASELINES_SUMMARY.md)) and equal-budget external baselines (`AN0-CMAES k=0`, `PyOperon` raw & `+f64 LM polish`; [`baseline/run_external.py`](baseline/run_external.py), [`baseline/results/EXTERNAL_BASELINES_SUMMARY.md`](baseline/results/EXTERNAL_BASELINES_SUMMARY.md)).
+- `results/MASTER_SUMMARY.md` & `results/LadderGP_Master_Summary_GECCO2027.pdf`: consolidated single-source-of-truth experimental reports (backed by detailed logs in [`results/README.md`](results/README.md)).
 - `DATA_AND_METRICS.md`: metric definitions, data provenance notes and limits.
 - `CONTRIBUTING.md`: reproducibility requirements for future changes.
 

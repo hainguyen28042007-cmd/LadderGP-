@@ -50,9 +50,10 @@ the CLI reports **both**:
 
 - **Pointwise accuracy (`digits = -log10 E_U`)** with direct `delta` against
   published programs at matching operation counts;
-- **High-accuracy window `HV(cmin..cmax)`** (default `cmin = 7` for `exp2` and
-  `cos`, `6` for `bessel`, `cmax = 15`), which compares search and published
-  programs strictly on the practical high-precision window; and
+- **High-accuracy window `HV(cmin..cmax)`** (default `cmin = 7` for `exp2`,
+  `cos`, `tanh`, `log1p`, `5` for `erf`, `6` for `bessel`, `10` for `airy`,
+  `cmax = 16`), which compares search and published programs strictly on the
+  practical high-precision window; and
 - **Full-range `HV(1..cmax)`** for whole-front multi-seed summaries.
 
 ## Precision modes (`--precision f64 | dd`)
@@ -75,9 +76,10 @@ Search fitting (`nodes`), validation (`test`), and unseen scoring (`unseen_test`
 rely on finite sampled grids; sampled search errors alone should not be called
 rigorous bounds. For post-hoc verification of exported programs on elementary
 targets without `sqrt` (`exp2`, `exp2_wide`, `cos`, `cos_wide`, `erf`, `tanh`,
-`log1p`), `scripts/certify_programs.py` implements degree-6 interval Taylor
-Models in 50-digit `mpmath.iv` arithmetic to prove pole-freeness and enclose the
-real-arithmetic supremum error, alongside dense `float64` ULP measurements.
+`log1p`), `scripts/certify_programs.py` implements adaptive degree-10 interval
+Taylor Models in 60-digit `mpmath.iv` arithmetic (`DEG = 10`, `dps = 60`)
+to prove pole-freeness and enclose the real-arithmetic supremum error,
+alongside dense `float64` ULP measurements.
 Targets containing `sqrt` (`bessel`) or special Airy evaluations (`airy`) remain
 sampled until `sqrt`/Airy Taylor Models are added. Float32 or hardware-aware
 claims require a separate explicit protocol outside the current float64 search.
