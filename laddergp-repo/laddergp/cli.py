@@ -40,6 +40,8 @@ def main():
                     help="inner constant optimizer: lm (default), powell, or cmaes (AN0-style baseline)")
     ap.add_argument("--precision", choices=["f64", "dd"], default="f64",
                     help="arithmetic precision: f64 (standard float64) or dd (106-bit double-double polish & unseen eval)")
+    ap.add_argument("--snapshots", default=None,
+                    help="comma-separated elapsed-second checkpoints to snapshot archive HV on unseen test (e.g. 60,150,300,600,900,1200)")
     a = ap.parse_args()
     if a.no_lm and a.opt == "lm":
         a.opt = "powell"
@@ -78,6 +80,8 @@ def main():
         ref_hv_high = discrete_hv_from_points(ref_pts, cmax_hi, cmin=cmin_hi) if ref_pts else None
 
         n_workers = (os.cpu_count() or 1) if a.workers == 0 else max(1, a.workers)
+        snap_times = ([float(v.strip()) for v in a.snapshots.split(",") if v.strip()]
+                      if a.snapshots else None)
         dd_u_grid = None
         if a.precision == "dd":
             from .dd import get_dd_unseen
@@ -107,7 +111,8 @@ def main():
                               use_racing=not a.no_race, use_fingerprint=not a.no_fp,
                               use_pullback=not a.no_pullback, use_lawson=not a.no_lawson,
                               use_lm=not a.no_lm, opt=a.opt, precision=a.precision,
-                              mode=a.mode, workers=n_workers, max_total_ops=cmax_hi)
+                              mode=a.mode, workers=n_workers, max_total_ops=cmax_hi,
+                              snapshot_times=snap_times)
             # Final evaluation on dense 100,001-point unseen test set U (Paper Appendix A.10).
             unseen_best, unseen_front = arch.evaluate_unseen(
                 tg, n_test=100_001, precision=a.precision, dd_unseen_grid=dd_u_grid
@@ -188,6 +193,26 @@ def main():
                     "core_code": core_code,
                     "amp_code": amp_code,
                 }
+            hv_snapshots = None
+            raw_snaps = st.get("snapshot_archives") or {}
+            if raw_snaps:
+                hv_snapshots = {}
+                for ts, s_arch in sorted(raw_snaps.items()):
+                    s_best, s_front = s_arch.evaluate_unseen(
+                        tg, n_test=100_001, precision=a.precision, dd_unseen_grid=dd_u_grid
+                    )
+                    s_arch_pts = [(c, entry[0]) for c, entry in s_best.items()]
+                    s_hv_full = discrete_hv_from_points(s_arch_pts, a.cmax, cmin=1)
+                    s_hv_high = discrete_hv_from_points(s_arch_pts, cmax_hi, cmin=cmin_hi)
+                    t_key = str(int(ts) if float(ts).is_integer() else ts)
+                    hv_snapshots[t_key] = {
+                        "seconds": float(ts),
+                        "hypervolume": float(s_hv_full),
+                        "hypervolume_high": float(s_hv_high),
+                        "front": [[int(c), float(e)] for c, e in s_front],
+                    }
+                print("unseen HV snapshots:",
+                      {k: round(v["hypervolume_high"], 2) for k, v in hv_snapshots.items()})
             if a.plot_seeds:
                 stats_summary = {str(sk): sv for sk, sv in st.items() if isinstance(sv, (int, float))}
                 json_path, pareto_path, search_path = save_seed_front(
@@ -197,7 +222,8 @@ def main():
                     front_structures=front_structures,
                     milestone_seconds=st.get("milestone_seconds"),
                     stats=stats_summary,
-                    best_program=best_prog)
+                    best_program=best_prog,
+                    hv_snapshots=hv_snapshots)
                 print("saved seed front:", pareto_path, search_path)
             if not best_prog:
                 continue

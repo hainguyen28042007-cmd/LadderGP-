@@ -14,7 +14,8 @@ def _load_recorded_front(front_file):
 
 def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=None,
                     *, mode=None, budget_s=None, hv_high=None, cmin_high=None, cmax=15,
-                    front_structures=None, milestone_seconds=None, stats=None, best_program=None):
+                    front_structures=None, milestone_seconds=None, stats=None,
+                    best_program=None, hv_snapshots=None):
     """Save one seed's archive/front as JSON plus Paper-style accuracy & error PNGs."""
     import os
     import matplotlib
@@ -51,6 +52,8 @@ def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=
         payload["stats"] = stats
     if best_program is not None:
         payload["best_program"] = best_program
+    if hv_snapshots is not None:
+        payload["hv_snapshots"] = hv_snapshots
     with open(json_path, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=2)
         fh.write("\n")

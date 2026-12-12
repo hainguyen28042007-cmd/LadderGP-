@@ -244,6 +244,21 @@ class Archive:
                 hv += cur
         return hv
 
+    def clone_best(self):
+        """Return a lightweight immutable copy of current best champions per cost."""
+        snap = Archive()
+        for c, (err, ind, k) in self.best.items():
+            rays = [
+                RayPoint(
+                    r.k, r.cost, r.err, r.theta.copy(), r.betas.copy(), r.score,
+                    None if r.theta_lo is None else r.theta_lo.copy(),
+                    None if r.betas_lo is None else r.betas_lo.copy(),
+                )
+                for r in ind.ray
+            ]
+            snap.best[c] = (err, Individual(ind.core.copy(), ind.amp.copy(), rays), k)
+        return snap
+
     def evaluate_unseen(self, tg, n_test=100_001, precision="f64", dd_unseen_grid=None):
         """Re-evaluate all Archive champions on the dense unseen test set U (Paper Appendix A.10)."""
         if precision == "dd":
@@ -578,7 +593,8 @@ def _propose_child(par, rng, mode, max_core, LA, allow_sqrt, stats,
 
 def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose=True,
            use_racing=True, use_fingerprint=True, mode="zero-knowledge", workers=1,
-           max_total_ops=16, use_pullback=True, use_lawson=True, use_lm=True, opt="lm", precision="f64"):
+           max_total_ops=16, use_pullback=True, use_lawson=True, use_lm=True, opt="lm",
+           precision="f64", snapshot_times=None):
     if not use_lm and opt == "lm":
         opt = "powell"
     if mode not in SEARCH_MODES:
@@ -611,6 +627,19 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
     t0 = time.time(); run_clock = time.perf_counter(); last = 0
     thresholds = (1e-3, 1e-6, 1e-9, 1e-12)
     milestones = {f"{value:.0e}": None for value in thresholds}
+    snap_targets = sorted({float(v) for v in (snapshot_times or ()) if float(v) > 0})
+    next_snap_idx = 0
+    snapshot_archives = {}
+
+    def _capture_snapshots(force_to_budget=False):
+        nonlocal next_snap_idx
+        if not snap_targets:
+            return
+        elapsed = time.perf_counter() - run_clock
+        cutoff = budget_s * 1.1 if force_to_budget else elapsed
+        while next_snap_idx < len(snap_targets) and cutoff >= snap_targets[next_snap_idx]:
+            snapshot_archives[snap_targets[next_snap_idx]] = arch.clone_best()
+            next_snap_idx += 1
 
     def _best_amps_by_size():
         out = {}
@@ -738,6 +767,7 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
                 stats[sk] += sv
             if result is not None:
                 _absorb_evaluated(result[0], result[1], result[2], key)
+            _capture_snapshots()
             if verbose and time.time() - last > 10:
                 last = time.time()
                 print(f"[{last - t0:5.0f}s] children={stats['children']} full={stats['full']} "
@@ -766,13 +796,17 @@ def search(tg, K=3, LA=3, max_core=12, budget_s=60, seed=0, margin=0.35, verbose
                         stats[sk] += sv
                     if result is not None:
                         _absorb_evaluated(result[0], result[1], result[2], key)
+                _capture_snapshots()
                 if verbose and time.time() - last > 10:
                     last = time.time()
                     print(f"[{last - t0:5.0f}s] children={stats['children']} full={stats['full']} "
                           f"front={[(c, f'{e:.1e}') for c, e in arch.front()][:12]}", flush=True)
 
+    _capture_snapshots(force_to_budget=True)
     stats["wall_seconds"] = time.time() - t0
     stats["wall_budget_seconds"] = budget_s
     stats["positive_k_pool"] = len(positive_pool)
     stats["milestone_seconds"] = milestones
+    if snap_targets:
+        stats["snapshot_archives"] = snapshot_archives
     return arch, stats

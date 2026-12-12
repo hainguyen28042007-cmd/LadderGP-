@@ -78,8 +78,11 @@ def run_tests():
             skipped["pullback_warm_unavailable"] == 1)
     print("[ok] failed and duplicate pull-back starts skip redundant LM fits")
     # 9. explicit search modes preserve their structural invariants
-    arch_zk, st_zk = search(TARGETS["exp2"], K=2, budget_s=0.35, seed=0, verbose=False, mode="zero-knowledge")
+    arch_zk, st_zk = search(TARGETS["exp2"], K=2, budget_s=0.35, seed=0, verbose=False,
+                            mode="zero-knowledge", snapshot_times=(0.15, 0.35))
     assert st_zk["mode"] == "zero-knowledge" and st_zk["theory_prior_seeded"] == 0
+    snaps = st_zk.get("snapshot_archives") or {}
+    assert set(snaps) == {0.15, 0.35} and snaps[0.35].hypervolume(16, 7) >= snaps[0.15].hypervolume(16, 7) - 1e-9, list(snaps)
     arch_tg, st_tg = search(TARGETS["exp2"], K=2, budget_s=0.35, seed=0, verbose=False, mode="theory-guided")
     assert st_tg["mode"] == "theory-guided" and st_tg["theory_prior_seeded"] == 1
     arch_na, st_na = search(TARGETS["exp2"], K=3, budget_s=0.35, seed=0, verbose=False, mode="no-amp")

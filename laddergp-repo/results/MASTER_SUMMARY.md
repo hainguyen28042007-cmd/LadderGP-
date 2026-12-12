@@ -13,10 +13,10 @@
 
 ## Tóm tắt định vị bài báo (Calibrated Summary)
 
-1. **Định vị trung tâm:** Trên miền hẹp trong `float64`, chiến lược tiến hóa phẳng không amplifier (`FlatGP` / Padé-hữu tỉ) là đủ và hiệu quả hơn; **amplifier tiến hóa chỉ phát huy ưu thế rõ rệt khi bài toán thoát khỏi vùng trần `float64` hoặc trải rộng miền**:
-   - **Độ chính xác mở rộng `exp2` `106-bit double-double` (Ưu tiên 1 — H3):** `LadderGP-evolved` vượt `FlatGP` tuyệt đối trên cả `5/5` seeds (`HV(7..16) = 128.03` vs `91.48`, `HV(11..16) = 89.88` vs `60.37`, `p = 0.0079`, **`delta = +1.000`**), **tự tái tạo khai triển Bernoulli $\frac{1}{u} - \frac{1}{2} + \frac{u}{12}$ kết hợp $y^{1024}$ (`amp = y^4, k=5`)** và giữ độ dốc `~1.20 digits/op` xuyên trần `float64` lên **`17.39` chữ số (`IV <= 4.104e-18` được chứng minh chặt)** tại `15 ops` — dù về *số phép toán thuần túy* vẫn thấp hơn cấu trúc đối xứng `7`-op làm tay (`21.13` chữ số ở `14 ops`) và đắt hơn theo chi phí phần cứng `dd` vs `float64`.
+1. **Định vị trung tâm:** Trên miền hẹp trong `float64`, chiến lược tiến hóa phẳng không amplifier (`FlatGP` / Padé-hữu tỉ) là đủ và hiệu quả hơn; **amplifier tiến hóa chỉ phát huy ưu thế rõ rệt khi bài toán vượt xa ngưỡng ~16 chữ số (`exp2 dd`) hoặc trải rộng miền**:
+   - **Độ chính xác mở rộng `exp2` `106-bit double-double` (Ưu tiên 1 + Đường cong `60s–1200s` — H3):** Tại `300s (K=6)`, `LadderGP-evolved` vượt `FlatGP` tuyệt đối `5/5` seeds (`128.03` vs `91.48`, `p = 0.0079`, `delta = +1.000`), tự tái tạo Bernoulli $\frac{1}{u}-\frac{1}{2}+\frac{u}{12} + y^{1024}$ (`17.39` digits, `IV <= 4.104e-18`). Mở rộng lên **`1200s (K=7)`**, `evolved` tiếp tục thắng tại `1200s` (`131.60` vs `127.73`, `p = 0.0317`, `delta = +0.840`) và **`3/5` seeds tự phát hiện `y^2048` (qua 2 cách gấp `y²·(y⁴)^5` và `y⁴·(y⁸)^3`) vọt lên `18.55` chữ số (`2.80e-19`, chứng minh chặt `IV <= 2.816e-19..2.850e-19`)** tại `16 ops` (`29/29` điểm `ops >= 11` dùng `k > 0`), trong khi `FlatGP (dd)` dừng ở `15.33–16.08` chữ số. Ngược lại, trên **`cos` `106-bit dd` (`300s`)**, hai bên hòa (`103.73` vs `103.47`, `p = 0.8413`, `FlatGP` đạt `15.98` digits ở `16 ops`) vì tới `16 ops`, sai số `cos` vẫn nằm vừa chạm ngưỡng `16` chữ số chưa cần amplifier sâu (`k > 0` chỉ `9/21` ở `11+`).
    - **Miền rộng `exp2_wide (0, 8]`:** `LadderGP-evolved` (`55.06` median) thắng `FlatGP` (`51.57`, `p_Holm = 0.0057`), **tự phát hiện lại cơ chế *Scaling-and-Squaring*** sánh ngang baseline người làm `S&S (Minimax)` (`56.11`), trong khi 4 họ không co rút miền đều sụp đổ (`11.22–27.94`).
-2. **Kết quả âm đo đạc cẩn thận trên miền hẹp `float64`:** Trên `4/7` hàm chuẩn (`tanh`, `log1p`, `bessel`, `airy`), `FlatGP (no-amp)` thắng có ý nghĩa (`p_Holm <= 0.0113`), hòa trên `exp2` và `cos` (kể cả khi tăng lên `600s`). Chiến thắng trên `erf` (`p_Holm = 0.0273`) đến từ động lực tìm kiếm ngách `k=0` (`25%` điểm `5+` dùng `k > 0`, best dùng `k=0`), không phải từ bậc thang amplifier.
+2. **Kết quả âm đo đạc cẩn thận trên miền hẹp `float64`:** Trên `4/7` hàm chuẩn (`tanh`, `log1p`, `bessel`, `airy`), `FlatGP (no-amp)` thắng có ý nghĩa (`p_Holm <= 0.0113`), hòa trên `exp2` và `cos` (kể cả ở `600s` và `cos dd`). Chiến thắng trên `erf` (`p_Holm = 0.0273`) tại `300s` sử dụng cả hai ngách: thống kê đầy đủ `N=10` cho thấy ở `300s`, `erf` dùng `k > 0` ở **`48.4%–59.6%`** điểm `5+` (`9/10`–`10/10` đỉnh `k > 0`, certified `8.53` digits), khác với lượt `probe 25s` ban đầu chỉ dùng `25%`.
 3. **Vai trò từng thành phần (`Component Ablation`, đủ `N=10` trên cả 19 cấu hình):** Chỉ **Jacobian giải tích + `LM`** được chứng minh là thiết yếu trên cả `4/4` hàm (`p_Holm (m=19) = 0.0035`, `delta = -1.000`). Trái lại, tắt `Lawson` trên `exp2` làm **tăng có ý nghĩa** HV từ `92.48` lên **`115.11`** (`p_Holm = 0.0256`, `delta = +0.840`) do tăng thông lượng — lý giải thực nghiệm cho việc dùng `--no-lawson` ở thử nghiệm `dd`. `Racing`, `Pull-back` và `Fingerprint` không tạo khác biệt có ý nghĩa sau hiệu chỉnh (`p_Holm >= 0.3605`), nên bài báo **không khẳng định** chúng là đóng góp hiệu năng ở ngân sách `300s`.
 4. **Đối chứng Baseline ngoài & Tìm kiếm cổ điển cùng ngân sách (`300s × 8 workers`, `5 seeds`, `4` hàm tiêu biểu):** Cả `LadderGP-evolved` và `FlatGP (no-amp)` đều vượt tuyệt đối trên `5/5` seeds (`Cliff's delta = +1.000 [+1.00, +1.00]`, `p_raw = 0.0079`, `p_Holm = 0.0317` trên mỗi suite 4 hàm / `0.0952` gộp `m=12` ở `N=5`) trước **`AN0-CMAES (k=0)`** (`HV = 10.27–29.25`, đỉnh `1.56–3.22` chữ số vì tìm kiếm không gradient làm nghẽn thông lượng) và **`PyOperon`** (`float32` + cây biểu thức, không DAG chia sẻ/amplifier, kể cả sau khi polish bằng `float64 LM/Lawson`: `18.94–65.10`, đỉnh `4.46–8.88` chữ số).
 
@@ -109,6 +109,20 @@ $$f_k(x; \theta, \beta) = A(\cdots A(C(x; \theta); \beta_1)\cdots; \beta_k), \qq
 - **Giải thích hội tụ 5/5 seeds (`IQR = 128.03–128.03`):** Cả 5 seeds tiến hóa ra **5 biểu thức AST/tham số hóa khác nhau hoàn toàn** (`seed 0`: `c4/(c2/x + c3 + x) - c1`; `seed 1`: dạng nhân tử `6`-op `c2/((c4 + c2/x)*c3 + x) - c1`; `seed 2`: đảo dấu `c4 + c3/(c1 - c2/x - x)`; `seed 3`: đảo thứ tự + thêm điểm `12, 14 ops`; `seed 4`: nhân đôi biến `2x` `6`-op), nhưng tất cả đều hội tụ về cùng họ phân thức liên tục Bernoulli $\frac{1}{u} - \frac{1}{2} + \frac{u}{12}$ + $y^{1024}$ (`amp=y^4, k=5`, `c4/c2 = ln(2)/1024` đúng 16 chữ số). Tập `HV` là `[118.09, 128.03, 128.03, 128.03, 130.44]`, ba seed đạt `128.03` vì đều phủ đúng cùng dãy độ chính xác tối ưu tại các bậc `7, 8, 9, 10, 11, 13, 15`.
 - **Chẩn đoán khoảng cách `4.9` chữ số so với cấu trúc làm tay (`16.18` vs `21.05` ở `14 ops`):** Khi chạy trực tiếp `dd_polish` trên lõi `7`-op đối xứng `u = x + c3/x; g = c4/(c2 + c1/u + u) - c5` (`5` hằng số, `amp=y^2`) ngay từ các hằng số làm tròn `float64` của `closed_form(k)`, `dd_polish` lập tức đạt `14.48` (`10 ops`), `16.09` (`11`), `17.55` (`12`), `19.23` (`13`), **`21.13` (`14 ops`, `k=7`)**. Điều này khẳng định **`dd_polish` không phải nút thắt** — khoảng cách `~4.9` chữ số thuần túy đến từ việc tìm kiếm chưa lắp ghép được cấu trúc tái sử dụng biến `u` (`7 ops`, `5` hằng số) và bị giới hạn `--K 6` (trong khi `14 ops` của `Table 1` cần `k=7`).
 
+### 5.2. Đường cong HV theo thời gian (`exp2` `106-bit dd`, `60s–1200s`, `K=7`) & Đối chứng `cos` `dd` (`300s`)
+
+*Nguồn chi tiết: [`SUMMARY_EXP2_DD_CURVE.md`](SUMMARY_EXP2_DD_CURVE.md) ([`exp2_dd_time_curve.png`](exp2_dd_time_curve.png)) và [`SUMMARY_COS_DD.md`](SUMMARY_COS_DD.md) ([`cos_dd_comparison.png`](cos_dd_comparison.png)).*
+
+| Thí nghiệm (`5 seeds`, `--no-lawson --precision dd`) | `LadderGP-evolved (dd)` Med (IQR) | `FlatGP (dd)` Med (IQR) | `p_raw` | Cliff's $\delta$ [95% CI] | Đỉnh Combined (`evolved` vs `FlatGP`) |
+|---|---|---:|---:|---|---|
+| **`exp2 (K=7)` @ `60s` / `150s` / `300s`** | `80.24` / `106.21` / `119.55` | `76.44` / `92.66` / `113.94` | `0.55` / `0.15` / `0.31` | `+0.28` / `+0.60` / `+0.44` | Snapshot `unseen_test(100_001)` bất biến |
+| **`exp2 (K=7)` @ `600s` / `900s`** | `119.55` / `130.44` | `126.25` / `126.46` | `1.00` / `0.22` | `+0.04` / `+0.52` | `FlatGP` chạm trần `~16` dig từ `600s` |
+| **`exp2 (K=7)` @ `1200s` (`HV(7..16)`)** | **`131.60`** (130.44–131.60) | `127.73` (126.71–127.85) | **`0.0317`** | **`+0.840 [+0.36, +1.00]`** | `16op`: **`18.55`** (`2.80e-19`) vs `16.08` (`29/29` dùng `k>0`) |
+| **`cos (K=6)` @ `300s` (`HV(7..16)` / `11..16`)** | `103.73` (`73.49`) | `103.47` (`73.82`) | `0.8413` (`0.69`) | `-0.120 [-0.76, +0.68]` | `15op`: `14.14` vs `16op`: **`15.98`** (`9/21` dùng `k>0`) |
+
+- **Hai cấu trúc `y^2048` khám phá độc lập ở `1200s`:** Cả `3/5` seed đạt `18.55` digits (`2.80e-19`) theo hai cách gấp khác nhau: `seed 2, 4` dùng `core` `6`-op kết thúc bằng `v5*v5` + `amp = y^4, k=5` (`y^(2·1024)`), còn `seed 3` dùng `core` `7`-op kết thúc bằng `v5^4` + `amp = y^8, k=3` (`y^(4·512)`).
+- **Bài học đối chiếu `exp2 dd` vs `cos dd`:** Ở `<= 16 ops`, xấp xỉ hữu tỉ chẵn `FlatGP` của `cos` vẫn đạt được `15.98` digits mà không cần `dd` vượt `16` chữ số, nên `cos dd` hòa (`p=0.8413`); chỉ khi bài toán yêu cầu vượt qua ngưỡng `~16` digits (`exp2`: `17.39–18.55` digits) thì cấu trúc amplifier mới tạo bước tách vượt trần `FlatGP` (`16.08` digits ở `1200s`).
+
 ---
 
 ## 6. Đối chiếu 5 họ Baseline Người Làm (9/9 hàm) & Literature (`Appendix D` / `Table 2`)
@@ -150,7 +164,7 @@ $$f_k(x; \theta, \beta) = A(\cdots A(C(x; \theta); \beta_1)\cdots; \beta_k), \qq
 
 ## 8. Chẩn đoán cơ chế `k > 0` & Chứng minh Interval Taylor Model bậc 10 (`mpmath.iv`, `dps=60`)
 
-1. **Tỷ lệ sử dụng `k > 0` (`probe 1 seed × 25s`):** Trong cửa sổ `cmin+`, `exp2`, `exp2_wide`, `cos`, `cos_wide`, `airy` dùng `k > 0` ở **`100%`** điểm Pareto; ngược lại `tanh` `0/5`, `bessel` `0/1`, `log1p` `3/7` (`42.9%`), và `erf` chỉ `1/4` (`25.0%`, toàn front `1/9`, best `k=0`).
+1. **Tỷ lệ sử dụng `k > 0` đầy đủ trên `N=10` JSON có provenance ([`DIAGNOSTICS_KPOS_CERTIFY.md`](DIAGNOSTICS_KPOS_CERTIFY.md)):** Trên các bộ ablation `300s × 10 seeds` giữ `K=4, LA=3` (`nolawson`, `nofp`, `norace`, `nopb`), tỷ lệ điểm Pareto ở `c >= cmin` dùng `k > 0` đạt: `exp2` **`91.3%–100.0%`**, `exp2_wide` **`96.3%–100.0%`**, `cos` **`62.3%–86.2%`**, và **`erf` `48.4%–59.6%`** (`9/10`–`10/10` đỉnh `best_program` dùng `k > 0`) — bổ sung chính xác cho con số `25%` từ lượt `probe 25s` ban đầu. Ở `106-bit dd`: `exp2 (1200s)` đạt **`29/29` (`100%`)**, `cos (300s)` đạt **`9/21` (`42.9%`)** ở `ops >= 11`.
 2. **Chứng minh chặt bằng Taylor Model bậc 10 thích nghi trên đúng các chương trình tiêu biểu ([`../scripts/certify_programs.py`](../scripts/certify_programs.py)):**
 
 | Chương trình kiểm chứng | Lỗi thực / `dd` mẫu (`digits`) | Lỗi chạy `float64` (`digits`) | Max ULP (`f64`) | Không cực điểm (`IV`) | Cận Proof Interval (`IV` digits, số ô) |
@@ -158,19 +172,18 @@ $$f_k(x; \theta, \beta) = A(\cdots A(C(x; \theta); \beta_1)\cdots; \beta_k), \qq
 | Paper `exp2` (`10 ops`, `[0.00025, 1]`) | `3.523e-15` (`14.45`) | `5.11e-15` (`14.29`) | `23.0 ulp(f)` | Có | **`3.523e-15` (`14.45` dig, `191`)** |
 | Paper `cos` (`11 ops` / `13 ops`) | `6.147e-13` / `1.438e-13` | `6.16e-13` / `1.44e-13` | `2.77e3 / 647 ulp(1)` | Có | **`6.188e-13` (`12.21`) / `1.439e-13` (`12.84`, `128`)** |
 | Paper `erf` (`5 ops`) | `4.648e-03` (`2.33`) | `4.65e-03` (`2.33`) | `2.09e13 ulp(1)` | Có | **`4.648e-03` (`2.33` dig, `191`)** |
-| **`exp2 dd seed 0`** (`15 ops`, `|C|=5, |A|=2, k=5`) | `4.053e-18` (`17.39`) | **`2.08e-13` (`12.68`)** | `1.49e3 ulp(f)` | Có | **`4.104e-18` (`17.39` dig, `225`)** |
-| **`exp2 dd seed 1`** (`16 ops`, `|C|=6, |A|=2, k=5`) | `4.098e-18` (`17.39`) | `2.08e-13` (`12.68`) | `1.49e3 ulp(f)` | Có | **`4.099e-18` (`17.39` dig, `225`)** |
-| **`exp2 dd seed 2..4`** (`15–16 ops`, `k=5`) | `4.053e-18` (`17.39`) | `2.08e-13` (`12.68`) | `1.49e3 ulp(f)` | Có | **`4.102e-18..4.104e-18` (`17.39` dig, `225`)** |
-| **`exp2_wide nopb s3`** (`15 ops`, `|C|=9, |A|=2, k=3`) | `3.362e-11` (`10.47`) | `3.37e-11` (`10.47`) | `2.98e5 ulp(f)` | Có | **`3.424e-11` (`10.47` dig, `191`)** |
-| **`exp2_wide nopb s4`** (`16 ops`, `|C|=8, |A|=2, k=4`) | `1.530e-13` (`12.82`) | `3.15e-13` (`12.50`) | `1.88e3 ulp(f)` | Có | **`1.534e-13` (`12.81` dig, `191`)** |
-| **`exp2_wide nofp s2`** (`15 ops`, `|C|=7, |A|=2, k=4`) | `1.517e-13` (`12.82`) | `3.30e-13` (`12.48`) | `2.01e3 ulp(f)` | Có | **`1.517e-13` (`12.82` dig, `191`)** |
+| **`exp2 dd 300s` (`seed 0..4`, `15–16 ops`, `k=5`)** | `4.053e-18..4.098e-18` (`17.39`) | **`2.08e-13` (`12.68`)** | `1.49e3 ulp(f)` | Có | **`4.099e-18..4.104e-18` (`17.39` dig, `225`)** |
+| **`exp2 dd 1200s` (`s2, s3, s4`, `16 ops`, `y^2048`)** | **`2.797e-19..2.806e-19` (`18.55`)** | **`4.15e-13` (`12.38`)** | `3.08e3 ulp(f)` | Có | **`2.816e-19..2.850e-19` (`18.55` dig, `327–331`)** |
+| **`exp2 / cos` main peaks (`nolawson`, `16 / 14 ops`)** | `1.475e-14` / `6.942e-15` | `3.17e-14` / `8.22e-15` | `201 ulp(f)` / `35.5 ulp(1)` | Có | **`1.501e-14` (`13.82`) / `7.066e-15` (`14.15`)** |
+| **`erf` main peaks (`nolawson s5 / nofp s6`, `16 ops`)** | `2.922e-09` / `5.682e-09` | `2.92e-09` / `5.68e-09` | `1.32e7 / 2.56e7 ulp(1)` | Có | **`2.966e-09` (`8.53`) / `5.722e-09` (`8.24`)** |
+| **`exp2_wide` (`nolawson s9` / `nopb s4` / `nofp s2`)** | `1.090e-13` / `1.530e-13` / `1.517e-13` | `3.35e-13`..`3.15e-13` | `1.88e3..2.06e3 ulp(f)` | Có | **`1.092e-13` (`12.96`) / `1.517e-13` (`12.82`)** |
 | `LadderGP-evolved log1p` (`16 ops`, `probe 25s`) | — | `1.63e-05` (`4.79`) | `1.39e11 ulp(f)` | **Không (`POLE/FAIL`)** | `-` *(phát hiện cực điểm lấy mẫu bỏ sót)* |
 
 ---
 
-## 9. Kế hoạch thực nghiệm tiếp theo (Cụm B trước hạn GECCO 2027)
+## 9. Trạng thái hoàn thành & Chuẩn bị viết bài GECCO 2027 (`18/01` abstract, `25/01` paper)
 
-*(Component Ablation `N=10` đã hoàn tất 19/19 cấu hình; External & Classical Baselines `AN0-CMAES` + `PyOperon raw/+f64 polish` đã hoàn tất 12/12 nhóm trong Taxonomy — chỉ còn 1 hạng mục thực nghiệm lớn trước khi viết bài:)*
-
-1. **Đường cong HV theo thời gian (`60s–1200s`):** Đặc biệt cho **`exp2` `106-bit dd`** để theo dõi độ nới rộng giữa `LadderGP-evolved (dd)` và `FlatGP (dd)`.
-2. **Hoàn thiện bản thảo GECCO 2027 (`18/01` abstract, `25/01` full paper):** Đặt trọng tâm vào *(i) cơ chế `Laurent bậc thấp + bình phương sâu` trên miền rộng và độ chính xác vượt sàn `float64` (`dd` + chứng minh interval `17.39` digits)*, *(ii) ưu thế vượt trội trước `AN0-CMAES` & `PyOperon` ở cùng ngân sách `300s × 8` (`+1.000` Cliff's delta)*, và *(iii) kết quả âm trung thực trên miền hẹp `float64`*.
+**Toàn bộ các hạng mục thực nghiệm trong Proposal + Cụm A + Cụm B + Tùy chọn đã hoàn tất:**
+1. Bộ chuẩn `7/7` hàm + `600s` + Wide-domain (`N=10`), `Seeded` (`N=5`), Component Ablation (`19/19`, `N=10`), `5` họ Human Baselines (`9/9` hàm), External Baselines (`AN0-CMAES`, `PyOperon raw/+f64 polish`, `12/12` Taxonomy).
+2. Độ chính xác mở rộng `106-bit dd`: `exp2 300s (K=6, 17.39 dig)` + đường cong `60s–1200s (K=7, 18.55 dig)` + `cos dd 300s (K=6)` + chứng minh Interval `TaylorModel(DEG=10, dps=60)` cho toàn bộ chương trình tiêu biểu.
+3. **Bước cuối cùng:** Viết bản thảo GECCO 2027 xoay quanh 3 trụ cột đã kiểm chứng: *(i) cơ chế `Laurent bậc thấp + bình phương sâu` (`y^1024 → y^2048`) mở khóa vùng vượt sàn `float64` (`18.55` digits chứng minh chặt) và miền rộng `exp2_wide`, (ii) ưu thế áp đảo trước `AN0-CMAES` & `PyOperon` (`+1.000` Cliff's delta), (iii) kết quả âm trung thực trên miền hẹp `float64` và trên `cos dd <= 16 ops`*.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2
+
+- Add `--snapshots` checkpointing to `laddergp search` (`Archive.clone_best()` + post-search 100k unseen evaluation) and sequential overnight runner `scripts/run_cluster_b_overnight.py`.
+- Complete `exp2` `106-bit dd` time-scaling curve (`60s–1200s`, `K=7`, `5 seeds`, `results/SUMMARY_EXP2_DD_CURVE.md`): `LadderGP-evolved` outperforms `FlatGP` at `1200s` (`131.60` vs `127.73`, `p=0.0317`, `delta=+0.840`), with `3/5` seeds independently discovering `y^2048` (`18.55` digits / `2.80e-19` at `16 ops`, Taylor-Model certified `IV <= 2.816e-19..2.850e-19`) while `FlatGP` caps at `15.33–16.08` digits.
+- Complete optional `cos` `106-bit dd` (`300s`, `K=6`, `5 seeds`, `results/SUMMARY_COS_DD.md`): tie (`103.73` vs `103.47`, `p=0.8413`, `FlatGP` reaches `15.98` digits at `16 ops`), confirming amplifier dominance requires breaking beyond the ~16-digit floor.
+- Aggregate `N=10` `k > 0` usage and Taylor-Model interval proofs for main-run champions (`results/DIAGNOSTICS_KPOS_CERTIFY.md`), syncing `results/MASTER_SUMMARY.md` and `results/LadderGP_Master_Summary_GECCO2027.pdf`.
+
 ## 0.3.1
 
 - Add equal-budget (`300s × 8`, `5 seeds`, `cmax=16`) external & classical-search baseline suite (`baseline/run_external.py`): `AN0-CMAES (k=0)` via `--opt {lm,powell,cmaes}` and `PyOperon` (`raw` & `+f64 LM/Lawson polish` via CSE AST converter) across `exp2`, `cos`, `erf`, and `exp2_wide` (`baseline/results/EXTERNAL_BASELINES_SUMMARY.md`).
