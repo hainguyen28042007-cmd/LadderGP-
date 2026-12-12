@@ -11,6 +11,7 @@ All experimental results across the repository are consolidated into a single au
 - [`SUMMARY_COS_DD.md`](SUMMARY_COS_DD.md) & [`cos_dd_comparison.png`](cos_dd_comparison.png): Optional second `106-bit dd` target `cos` (`300s, K=6, 5 seeds`) Pareto front comparison.
 - [`exp2_dd_comparison.png`](exp2_dd_comparison.png): `exp2` `106-bit dd` `300s (K=6)` Pareto front plot vs `exp2_refit (mp60)` and Paper `≤10 ops`.
 - [`DIAGNOSTICS_KPOS_CERTIFY.md`](DIAGNOSTICS_KPOS_CERTIFY.md): Exact `k > 0` usage ratio across `N=10` JSONs with `front_structures` + Taylor Model interval certification of main-run peaks.
+- [`AUDIT_POLES_AND_DD.md`](AUDIT_POLES_AND_DD.md): Complete `POLE/FAIL` rate audit (`215/220 = 97.7%` pole-free, `5/220 = 2.3%` `POLE/FAIL`) across all saved `best_program` ASTs + full 5-seed `exp2 dd` (`300s` & `1200s`) AST table with paired `dd` vs `float64` ULP metrics and tightened `DEG=10` interval bounds.
 
 ## Multi-Seed Raw Artifacts (`seed_fronts/` & `combined/`, ignored by Git)
 - **7/7 Standard Targets (`10 seeds × 300s`):** `{exp2,cos,erf,tanh,log1p,bessel,airy}_{zk,noamp}_300s_10s` (`cmax=20` for `airy`)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3
+
+- Add parallel `TaylorModel(DEG=10, dps=60)` pole-free & interval audit across all 220 saved `best_program` ASTs (`scripts/audit_poles_and_dd.py`, `results/AUDIT_POLES_AND_DD.md`): `215/220` (`97.7%`) certified pole-free (`exp2` `0/70`, `exp2_wide` `1/50`, `erf` `1/40`, `cos` `3/60`).
+- Document all 5 independent `exp2 dd` ASTs (`300s K=6` & `1200s K=7`) with paired `dd` vs `float64` ULP metrics and tightened `17.39`/`18.55`-digit interval bounds.
+- Recalibrate `results/MASTER_SUMMARY.md`, `baseline/`, and `results/LadderGP_Master_Summary_GECCO2027.pdf` to paper claims `(C1)–(C4)`: apply `m=3` Holm correction to `dd` runs (`0.0238` / `0.0634 ns` / `0.8413`), clarify analytical LM as foundation (dropping non-significant ablation components as performance claims), label `AN0-style reimplementation (CMA-ES, k=0)`, make `--use-lawson` vs `--no-lawson` explicit per table, and frame `dd` specifically for extended-precision libraries.
+
 ## 0.3.2
 
 - Add `--snapshots` checkpointing to `laddergp search` (`Archive.clone_best()` + post-search 100k unseen evaluation) and sequential overnight runner `scripts/run_cluster_b_overnight.py`.

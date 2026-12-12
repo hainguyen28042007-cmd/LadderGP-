@@ -320,9 +320,9 @@ def refresh_summary(targets, seeds: int, budget: int, cmax: int):
     lines = [
         f"# Tổng hợp External & Classical Search Baselines (`{budget}s × 8 workers`, `N={seeds}`, Updated {time.strftime('%Y-%m-%d %H:%M:%S')})",
         "",
-        f"> **Giao thức công bằng:** Cả `AN0-CMAES (k=0)`, `PyOperon (raw)` và `PyOperon (+f64 LM polish)` đều chạy đúng ngân sách `{budget}s × 8` luồng/nhân, quy đổi cây/DAG về cùng `laddergp.dag.Prog` (`cmax={cmax}`), và đánh giá `HV(cmin..{cmax})` trên đúng `unseen_test(100_001)` (`seeds 0..{seeds-1}`).",
+        f"> **Giao thức công bằng:** Cả `AN0-style reimplementation (CMA-ES, k=0)`, `PyOperon (raw, float32 cây biểu thức)` và `PyOperon (+f64 LM polish)` đều chạy đúng ngân sách `{budget}s × 8` luồng/nhân (`f64` dùng `Lawson`; `PyOperon` dùng mục tiêu bình phương/MSE nội bộ rồi quy đổi), chuyển cây/DAG về cùng `laddergp.dag.Prog` (`cmax={cmax}`), và đánh giá `HV(cmin..{cmax})` trên đúng `unseen_test(100_001)` (`seeds 0..{seeds-1}`).",
         "",
-        f"| Target (`cmin..{cmax}`) | `LadderGP-evolved` (N={seeds}) | `FlatGP (no-amp)` (N={seeds}) | `AN0-CMAES (k=0)` | `PyOperon (raw)` | `PyOperon (+f64 polish)` |",
+        f"| Target (`cmin..{cmax}`) | `LadderGP-evolved` (N={seeds}) | `FlatGP (no-amp)` (N={seeds}) | `AN0-reimpl (CMA-ES, k=0)` | `PyOperon (raw)` | `PyOperon (+f64 polish)` |",
         "|---|---:|---:|---:|---:|---:|",
     ]
     for tgt in targets:
