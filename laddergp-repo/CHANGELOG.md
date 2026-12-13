@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5
+
+- Add `exp2` domain-width sweep targets (`exp2_w2`, `exp2_w4`, `exp2_w16` in `laddergp/targets.py`), resumable runner `scripts/run_optional_batch.py`, and `SUMMARY_EXP2_WIDTH_SWEEP.md`: confirms clear sign-flip from `(0, 1]` tie (`ΔHV = -0.48`, `δ = +0.040`) to positive amplifier advantage across all wider domains `(0, 2]` (`+13.13`, `δ = +0.840`, `91.4% k>0`), `(0, 4]` (`+11.96`, `δ = +0.840`, `97.3% k>0`), `(0, 8]` (`+3.49`, `p_Holm=0.0181`, `δ = +0.780`), and `(0, 16]` (`+9.97`, `p_Holm=0.0317`, `δ = +1.000`, `100.0% k>0`).
+- Complete `k > 0` & pole diagnostics (`5 seeds × 300s`) for `tanh` (`30.8% k>0`, `5/5` pole-free `IV 7.38–12.57`) and `log1p` (`40.5% k>0`, `5/5` pole-free `IV 6.83–8.52`) in `SUMMARY_KPOS_DIAGNOSTICS.md`.
+- Fix `mpf * mpi` type mismatch in `_tm_log1p` (`scripts/certify_programs.py`) that previously caused false `ValueError` rejections on `log1p` ASTs, and expand `AUDIT_POLES_AND_DD.md` to `310` distinct ASTs (`304/310 = 98.1%` pole-free, including `30/30` clean across `exp2_w2/w4/w16`).
+
 ## 0.3.4
 
 - Validate both central positive claims on independent `N=10` held-out seeds (`100..109`): `exp2 dd 300s` (`HV(7..16)` `123.79` vs `102.97`, `p_raw=0.0140`, `p_Holm(m=3)=0.0421`, `delta=+0.660 [+0.20, +1.00]`; `HV(11..16)` `88.08` vs `68.89`, `p=0.0010`) and `exp2_wide 300s` (`62.53` vs `53.75`, `p_raw=0.0211`, `p_Holm(m=3)=0.0423`, `delta=+0.620 [+0.12, +1.00]`).

@@ -191,8 +191,7 @@ def _tm_log1p(m, h):
     pow_inv = mp.iv.mpf(1)
     for k in range(1, DEG + 1):
         pow_inv = pow_inv / one_p_m
-        sign = mp.mpf(1) if k % 2 == 1 else mp.mpf(-1)
-        c[k] = sign * pow_inv / k
+        c[k] = (pow_inv / k) if k % 2 == 1 else (-pow_inv / k)
     rem = (mp.iv.mpf([-1, 1]) / ((DEG + 1) * (one_p_x ** (DEG + 1)))) * _power_iv(mp.iv.mpf([-h, h]), DEG + 1)
     return TaylorModel(c, rem, h)
 
@@ -214,7 +213,7 @@ def _tm_erf(m, h):
 
 
 def _target_tm(tgt_name, m, h):
-    if tgt_name in ("exp2", "exp2_wide"):
+    if tgt_name in ("exp2", "exp2_w2", "exp2_w4", "exp2_wide", "exp2_w16"):
         return _tm_exp_linear(mp.log(2), m, h)
     if tgt_name in ("cos", "cos_wide"):
         return _tm_cos(m, h)
@@ -357,7 +356,7 @@ def _eval_ssa_float64(consts, ops, ret_var, arg_name, x_arr, override_consts=Non
 
 
 def _target_mp(tgt_name, x_mp):
-    if tgt_name in ("exp2", "exp2_wide"):
+    if tgt_name in ("exp2", "exp2_w2", "exp2_w4", "exp2_wide", "exp2_w16"):
         return mp.exp(x_mp * mp.log(2))
     if tgt_name in ("cos", "cos_wide"):
         return mp.cos(x_mp)
@@ -471,7 +470,7 @@ def certify_program(
     uses_sqrt = any(op == "sqrt" for _, op, _, _ in core_ops) or (
         amp_parsed is not None and any(op == "sqrt" for _, op, _, _ in amp_parsed[1])
     )
-    if (tgt_name in ("exp2", "exp2_wide", "cos", "cos_wide", "tanh", "log1p", "erf")) and not uses_sqrt:
+    if (tgt_name in ("exp2", "exp2_w2", "exp2_w4", "exp2_wide", "exp2_w16", "cos", "cos_wide", "tanh", "log1p", "erf")) and not uses_sqrt:
         lo_cert = float(tg.lo)
         hi_cert = float(tg.hi)
         if tg.open_left and hi_cert > lo_cert:

@@ -81,3 +81,20 @@
 | `exp2_zk_dd_300s_h10s` s`104` | `16` (`7,3,3`) | `2.80e-19` (`18.55`) | `4.15e-13` (`12.38`) | `3.08e+03` | `2.817e-19` (**`18.55`**, `327`) |
 | `exp2_wide_zk_300s_h10s` s`104` | `15` (`6,3,3`) | `5.17e-13` (`12.29`) | `5.17e-13` (`12.29`) | `3.92e+03` | `POLE/FAIL` |
 | `exp2_wide_zk_300s_h10s` s`105` | `16` (`8,2,4`) | `2.22e-12` (`11.65`) | `2.22e-12` (`11.65`) | `1.90e+04` | `2.137e-12` (**`11.67`**, `191`) |
+
+## 4. Kiểm tra cực điểm trên bộ Quét độ rộng & Chẩn đoán (`40` ASTs, `TaylorModel DEG=10`)
+
+> **Lưu ý sửa lỗi `_tm_log1p`:** Kết quả lịch sử báo `POLE/FAIL` trên `log1p` `probe 25s` trước đây xuất phát từ lỗi ép kiểu `mpf * mpi` trong hàm `_tm_log1p` của `scripts/certify_programs.py`; sau khi sửa, toàn bộ `5/5` chương trình `log1p_zk_diag_300s_5s` đều chứng minh sạch cực điểm và khớp sát sai số lấy mẫu.
+
+| Bộ thí nghiệm (`folder`) | Target | Số seed | Không cực điểm (`IV`) | `POLE/FAIL` | Cận `IV digits` (Min – Max) |
+|---|---|---:|---:|---:|---|
+| `exp2_w2_zk_300s_5s` | `exp2_w2` `(0, 2]` | `5` | `5/5` | `0/5` | `8.66 – 14.15` |
+| `exp2_w2_noamp_300s_5s` | `exp2_w2` `(0, 2]` | `5` | `5/5` | `0/5` | `7.96 – 9.27` |
+| `exp2_w4_zk_300s_5s` | `exp2_w4` `(0, 4]` | `5` | `5/5` | `0/5` | `6.68 – 12.91` |
+| `exp2_w4_noamp_300s_5s` | `exp2_w4` `(0, 4]` | `5` | `5/5` | `0/5` | `5.42 – 7.42` |
+| `exp2_w16_zk_300s_5s` | `exp2_w16` `(0, 16]` | `5` | `5/5` | `0/5` | `6.61 – 11.35` |
+| `exp2_w16_noamp_300s_5s` | `exp2_w16` `(0, 16]` | `5` | `5/5` | `0/5` | `4.30 – 5.09` |
+| `tanh_zk_diag_300s_5s` | `tanh` | `5` | `5/5` | `0/5` | `7.38 – 12.57` |
+| `log1p_zk_diag_300s_5s` | `log1p` | `5` | `5/5` | `0/5` | `6.83 – 8.52` |
+
+**Tổng hợp toàn dự án (`310` ASTs riêng biệt = `270 + 40`):** **`304/310` (`98.1%`) không cực điểm**, **`6/310` (`1.9%`) `POLE/FAIL`** (`exp2: 0/100`, `exp2_w2/w4/w16: 0/30`, `exp2_wide: 2/70`, `erf: 1/40`, `cos: 3/60`, `tanh: 0/5`, `log1p: 0/5`).
