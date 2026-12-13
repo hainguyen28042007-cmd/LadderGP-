@@ -19,5 +19,6 @@ All experimental results across the repository are consolidated into a single au
 - **Matched `600s` Runs:** `exp2_{zk,noamp}_600s_5s` (5 seeds), `cos_{zk,noamp}_600s_3s` (3 seeds)
 - **Theory-Guided Ablation (`5 seeds × 300s`):** `{exp2,cos,tanh,log1p,exp2_wide}_tg_300s_5s` (`LA=4` for `tanh`)
 - **Component Ablations (`19 runs × 10 seeds × 300s` + earlier `5s` archives referenced by `certify_programs.py`):** `{exp2,cos,erf,exp2_wide}_abl_{nolm,nolawson,norace,nofp}_300s_{10s,5s}`, `{exp2,cos,exp2_wide}_abl_nopullback_300s_{10s,5s}`
-- **Extended Precision `106-bit dd` (`5 seeds`):** `exp2_{zk,noamp}_dd_300s_5s` (`K=6`), `exp2_{zk,noamp}_dd_1200s_5s` (`K=7`), `cos_{zk,noamp}_dd_300s_5s` (`K=6`)
+- **Extended Precision `106-bit dd` (`5–10 seeds`):** `exp2_{zk,noamp}_dd_300s_5s` (`K=6`), `exp2_{zk,noamp}_dd_300s_h10s` (held-out `100..109`), `exp2_{zk,noamp}_dd_1200s_{5s,10s}` (`K=7`), `cos_{zk,noamp}_dd_300s_5s` (`K=6`)
+- **Held-out Wide-Domain (`10 seeds` `100..109`):** `exp2_wide_{zk,noamp}_300s_h10s`
 - **Equal-Budget External Baselines (`5 seeds × 300s`):** `{exp2,cos,erf,exp2_wide}_{an0_cmaes,pyoperon,pyoperon_polish}_300s_5s` (summaries in [`../baseline/results/EXTERNAL_BASELINES_SUMMARY.md`](../baseline/results/EXTERNAL_BASELINES_SUMMARY.md))

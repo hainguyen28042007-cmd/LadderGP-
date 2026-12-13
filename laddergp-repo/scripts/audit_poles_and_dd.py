@@ -96,13 +96,106 @@ def tighten_dd_section(out_md: Path):
     print(f"Updated Section 2 with tightened bounds in {out_md}", flush=True)
 
 
+def audit_step3_section(out_md: Path):
+    """Audit poles & interval bounds for Step 3 N=10/held-out runs (60 seeds) and append Section 3."""
+    step3_folders = [
+        "exp2_zk_dd_1200s_10s",
+        "exp2_noamp_dd_1200s_10s",
+        "exp2_zk_dd_300s_h10s",
+        "exp2_noamp_dd_300s_h10s",
+        "exp2_wide_zk_300s_h10s",
+        "exp2_wide_noamp_300s_h10s",
+    ]
+    jobs = []
+    for folder in step3_folders:
+        for jf in sorted((RESULTS_DIR / folder / "seed_fronts").glob("*_front.json")):
+            jobs.append((folder, jf.name, len(jobs)))
+
+    print(f"Auditing {len(jobs)} Step 3 ASTs with 8 workers...", flush=True)
+    res_list = [None] * len(jobs)
+    with ProcessPoolExecutor(max_workers=8) as ex:
+        for idx, res in ex.map(_cert_worker, jobs):
+            res_list[idx] = res
+
+    by_f = {}
+    for r in res_list:
+        by_f.setdefault(r["folder"], []).append(r)
+
+    sec3 = [
+        "## 3. Kiểm tra cực điểm trên bộ Bước 3 (`1200s N=10` & Held-out `100..109`, `60` ASTs)",
+        "",
+        "| Bộ thí nghiệm (`folder`) | Target | Số seed | Không cực điểm (`IV`) | `POLE/FAIL` | Cận `IV digits` (Min – Max) | Cận `f64 digits` (Min – Max) | Ghi chú |",
+        "|---|---|---:|---:|---:|---:|---:|---|",
+    ]
+    t_all = t_pf = t_fl = 0
+    for folder in step3_folders:
+        rows = by_f.get(folder, [])
+        if not rows:
+            continue
+        tgt = rows[0]["target"]
+        n = len(rows)
+        pf = [r for r in rows if r["iv_pole_free"]]
+        fails = [r for r in rows if r["iv_pole_free"] is False]
+        t_all += n; t_pf += len(pf); t_fl += len(fails)
+        iv_rng = f"`{min(r['iv_bound_digits'] for r in pf):.2f} – {max(r['iv_bound_digits'] for r in pf):.2f}`" if pf else "-"
+        f64_rng = f"`{min(r['f64_digits'] for r in rows if math.isfinite(r['f64_digits'])):.2f} – {max(r['f64_digits'] for r in rows if math.isfinite(r['f64_digits'])):.2f}`"
+        fail_s = ", ".join(f"s{r['seed']}({r['ops']}op)" for r in fails) if fails else "-"
+        sec3.append(f"| `{folder}` | `{tgt}` | `{n}` | `{len(pf)}/{n}` | `{len(fails)}/{n}` | {iv_rng} | {f64_rng} | {fail_s} |")
+
+    sec3.append("")
+    sec3.append(f"**Tổng hợp Bước 3 (`60` ASTs, trong đó `50` seed mới `5..9` & `100..109`):** **`{t_pf}/{t_all}` (`{100*t_pf/t_all:.1f}%`) không cực điểm**, **`{t_fl}/{t_all}` `POLE/FAIL`**.")
+
+    # Tighten top held-out representatives (exp2 dd h10s best + exp2_wide h10s best)
+    rep_jobs = [
+        ("exp2_zk_dd_300s_h10s", "exp2_seed_102_front.json"),
+        ("exp2_zk_dd_300s_h10s", "exp2_seed_104_front.json"),
+        ("exp2_wide_zk_300s_h10s", "exp2_wide_seed_104_front.json"),
+        ("exp2_wide_zk_300s_h10s", "exp2_wide_seed_105_front.json"),
+    ]
+    sec3.extend([
+        "",
+        "### Cận chứng minh siết chặt (`max_boxes=450`) cho đại diện Held-out `100..109`",
+        "",
+        "| Run / Seed | `ops` (`|C|,|A|,k`) | Lỗi thực / `dd` (`dig`) | Lỗi `f64` (`dig`) | Max `ULP(f64)` | `IV` Bound (`dig`, ô) |",
+        "|---|---:|---:|---:|---:|---:|",
+    ])
+    for folder, fname in rep_jobs:
+        jf = RESULTS_DIR / folder / "seed_fronts" / fname
+        if not jf.exists():
+            continue
+        d = json.loads(jf.read_text(encoding="utf-8"))
+        bp = d["best_program"]
+        r = certify_program(
+            d["target"], bp["core_code"], bp.get("amp_code"), bp.get("betas"),
+            theta=bp.get("theta"), theta_lo=bp.get("theta_lo"), betas_lo=bp.get("betas_lo"),
+            dps=60, n_iv=128, max_boxes=450, n_ulp=301, rel_tol=0.02,
+        )
+        dd_d = -math.log10(bp["error"]) if bp["error"] > 0 else 0.0
+        iv_s = f"`{r['iv_bound_err']:.3e}` (**`{r['iv_bound_digits']:.2f}`**, `{r['iv_boxes']}`)" if r["iv_pole_free"] else "`POLE/FAIL`"
+        sec3.append(
+            f"| `{folder}` s`{d['seed']}` | `{bp['ops']}` (`{bp['core_ops']},{bp['amp_ops']},{bp['k']}`) "
+            f"| `{bp['error']:.2e}` (`{dd_d:.2f}`) | `{r['f64_unseen_err']:.2e}` (`{r['f64_digits']:.2f}`) "
+            f"| `{r['f64_max_ulp']:.2e}` | {iv_s} |"
+        )
+
+    txt = out_md.read_text(encoding="utf-8")
+    marker = "## 3. Kiểm tra cực điểm trên bộ Bước 3"
+    head = txt.split(marker)[0].rstrip()
+    out_md.write_text(head + "\n\n" + "\n".join(sec3) + "\n", encoding="utf-8")
+    print(f"Updated Section 3 in {out_md}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dd-only", action="store_true")
+    ap.add_argument("--step3-only", action="store_true")
     args = ap.parse_args()
     out_md = RESULTS_DIR / "AUDIT_POLES_AND_DD.md"
     if args.dd_only:
         tighten_dd_section(out_md)
+        return
+    if args.step3_only:
+        audit_step3_section(out_md)
         return
     audit_folders = [
         "exp2_abl_nolawson_300s_10s",

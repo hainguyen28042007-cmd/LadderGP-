@@ -14,11 +14,11 @@
 ## Tóm tắt định vị bài báo (Khung 4 đóng góp `(C1)–(C4)` cho GECCO 2027)
 
 - **Định vị trung tâm & phạm vi ứng dụng:** Trên miền hẹp trong `float64`, tiến hóa phẳng không amplifier (`FlatGP` / Padé-hữu tỉ) là đủ và hiệu quả hơn; **amplifier tiến hóa chỉ tạo lợi thế rõ rệt khi bài toán phục vụ thư viện độ chính xác mở rộng (`double-double`, `quad`) vượt xa ngưỡng ~16 chữ số (`exp2 dd`) hoặc cần co rút trên miền rộng (`exp2_wide`)**, nơi tìm kiếm *tự khám phá lại từ đầu* cấu trúc *Laurent bậc thấp + bình phương sâu* (không khẳng định vượt cấu trúc làm tay `exp2_refit`).
-  - **(C1) Biểu diễn lõi + bình phương lặp & cơ chế `Laurent bậc thấp + bình phương sâu`:** Ở `exp2 106-bit dd (300s, K=6)`, `LadderGP-evolved` vượt `FlatGP` ở `5/5` seeds (`128.03` vs `91.48`, `p_raw = 0.0079`, **`p_Holm (m=3) = 0.0238`**, `delta = +1.000`), tự tái tạo khai triển Bernoulli $\frac{1}{u}-\frac{1}{2}+\frac{u}{12} + y^{1024}$ trên 5 AST độc lập (`17.39` digits `dd`, chứng minh `IV <= 4.104e-18`, khi chạy bằng `float64` còn `12.68` digits / `1.49e3 ulp(f)`). Ở `1200s (K=7)`, `evolved` đạt `131.60` vs `127.73` (`p_raw = 0.0317`, **`p_Holm (m=3) = 0.0634`, chưa qua Holm ở `N=5`**), nhưng về cơ chế mô tả **`3/5` seeds tự tìm `y^2048`** (`18.55` digits `dd`, `IV <= 2.816e-19..2.850e-19`; chạy `float64` còn `12.38` dig / `3.08e3 ulp(f)`) trong khi `FlatGP (dd)` chạm trần `15.33–16.08` digits.
+  - **(C1) Biểu diễn lõi + bình phương lặp & cơ chế `Laurent bậc thấp + bình phương sâu`:** Ở `exp2 106-bit dd (300s, K=6)`, `LadderGP-evolved` vượt `FlatGP` ở `5/5` seeds (`0..4`: `128.03` vs `91.48`, `p_raw = 0.0079`, `delta = +1.000`) **và lặp lại có ý nghĩa trên 10 held-out seeds mới (`100..109`)**: `123.79 (112.38–130.03)` vs `102.97 (98.57–105.89)` (`p_raw = 0.0140`, **`p_Holm (m=3) = 0.0421`**, **`delta = +0.660 [+0.20, +1.00]`**; trên vùng `>10` ops `HV(11..16)` đạt `88.08` vs `68.89`, `p = 0.0010, delta = +0.880`), với trung vị đỉnh `17.39` digits (`2/10` seed đạt `18.55` dig, certified `IV <= 2.817e-19..2.844e-19`; khi chạy `float64` rơi về `12.38–12.68` dig / `1.49e3–3.08e3 ulp`). Khi tăng ngân sách lên **`1200s (K=7, N=10, seeds 0..9)`**, khoảng cách `HV(7..16)` thu hẹp và **không còn ý nghĩa (`131.02` vs `125.93`, `p_raw = 0.1859`, `delta = +0.360`)** vì `FlatGP` tiệm cận trần `~15.76` dig ở `<= 14 ops` và `2/10` seed `evolved` kẹt cực tiểu địa phương `~105`; tuy nhiên trần đỉnh vẫn tách biệt (`17.97` vs `15.76` dig, `p_raw = 0.0257`, `5/10` đạt `18.55` vs `FlatGP <= 16.08`). Vì vậy claim `dd` HV bám chặt vào **ngân sách `300s`** + **khả năng phá trần `>16` digits**.
   - **(C2) `LM giải tích` là nền tảng động cơ tìm kiếm (không claim mới):** Component Ablation `N=10` trên 19 cấu hình xác nhận chỉ bỏ `LM` (`Powell`) làm HV sụp đổ ở `4/4` hàm (`p_Holm (m=19) = 0.0035`, `delta = -1.000`). Tắt `Lawson` trên `exp2` làm tăng HV ở `300s` từ `92.48` lên `115.11` (`p_Holm = 0.0256`) do thông lượng (`Lawson` chỉ giúp tinh chỉnh minimax cuối). `Racing`, `Pull-back` và `Fingerprint` không tạo chênh lệch có ý nghĩa sau Holm (`p_Holm >= 0.3605`) nên **không liệt kê làm đóng góp hiệu năng**. Trước bản cài lại **`AN0-style reimplementation (CMA-ES, k=0)`** và `PyOperon` (`float32` + cây), cả `evolved` lẫn `FlatGP` đều thắng ở `5/5` seeds (`p_raw = 0.0079`, `delta = +1.000`; `p_Holm = 0.0317` mỗi bộ `m=4`, `0.0952` nếu gộp `m=12` ở `N=5`) — phản ánh sức mạnh của `LM giải tích`.
-  - **(C3) Lợi ích trên miền rộng `exp2_wide (0, 8]` & giới hạn ở `cos dd <= 16 ops`:** Trên `exp2_wide`, `LadderGP-evolved` (`55.06`) vượt `FlatGP` (`51.57`, `p_Holm = 0.0057`), *tự phát hiện lại* Scaling-and-Squaring (`≈ 56.11` của `S&S Minimax`). Ngược lại trên `cos dd 300s (K=6)`, hai nhánh hòa (`103.73` vs `103.47`, `p_Holm (m=3) = 0.8413`, `FlatGP` đạt `15.98` dig @ `16 ops`) vì tới `16 ops`, `cos` chưa vượt trần ~16 digits.
-  - **(C4) Kết quả âm đo đạc cẩn thận trên miền hẹp `float64` & kiểm tra cực điểm:** `FlatGP (no-amp)` thắng ở `4/7` hàm chuẩn (`p_Holm <= 0.0113`), hòa trên `exp2`, `cos` (`300s` & `600s`). Chiến thắng trên `erf` (`p_Holm = 0.0273`) gắn với tỷ lệ `k > 0` `48.4%–59.6%` trên `N=10` JSONs có provenance (9–10/10 đỉnh dùng `k > 0`, certified `8.53` dig). Kiểm tra cực điểm trên toàn bộ **`220` `best_program`** hiện có ([`AUDIT_POLES_AND_DD.md`](AUDIT_POLES_AND_DD.md)) cho **`215/220` (`97.7%`) không cực điểm**, **`5/220` (`2.3%`) `POLE/FAIL`** (`exp2: 0/70`, `cos: 3/60`, `erf: 1/40`, `exp2_wide: 1/50`).
-- **Hạn chế phương pháp (nêu rõ trong bài):** (i) Các seeds `0..9` dùng chung trong phát triển và đánh giá cuối chưa tách bộ held-out riêng (ví dụ `100..109`); (ii) các run `v0.1` (`*_zk_300s_10s`, `tanh`, `log1p`, `bessel`, `airy`) chưa lưu `best_program` nên kiểm chứng cực điểm đại diện đến từ `N=10` ablations, `dd`, và external runs (`log1p probe 25s` ghi nhận `POLE/FAIL`).
+  - **(C3) Lợi ích lặp lại trên miền rộng `exp2_wide (0, 8]` & giới hạn ở `cos dd <= 16 ops`:** Trên `exp2_wide`, `LadderGP-evolved` vượt `FlatGP` trên cả `0..9` (`55.06` vs `51.57`, `p_Holm = 0.0057`) **và lặp lại trên 10 held-out seeds `100..109` (`62.53` vs `53.75`, `p_raw = 0.0211`, `p_Holm (m=3) = 0.0423`, `delta = +0.620 [+0.12, +1.00]`)**, *tự phát hiện lại* Scaling-and-Squaring (`≈ 56.11` của `S&S Minimax`). Ngược lại trên `cos dd 300s (K=6)`, hai nhánh hòa (`103.73` vs `103.47`, `p = 0.8413`, `FlatGP` đạt `15.98` dig @ `16 ops`).
+  - **(C4) Kết quả âm đo đạc cẩn thận trên miền hẹp `float64` & kiểm tra cực điểm `270` AST:** `FlatGP (no-amp)` thắng ở `4/7` hàm chuẩn (`p_Holm <= 0.0113`), hòa trên `exp2`, `cos` (`300s` & `600s`). Chiến thắng trên `erf` (`p_Holm = 0.0273`) gắn với tỷ lệ `k > 0` `48.4%–59.6%` trên `N=10` JSONs có provenance (9–10/10 đỉnh dùng `k > 0`, certified `8.53` dig). Kiểm tra cực điểm trên toàn bộ **`270` `best_program` riêng biệt** ([`AUDIT_POLES_AND_DD.md`](AUDIT_POLES_AND_DD.md)) cho **`264/270` (`97.8%`) không cực điểm**, **`6/270` (`2.2%`) `POLE/FAIL`** (`exp2: 0/100`, `exp2_wide: 2/70`, `erf: 1/40`, `cos: 3/60`).
+- **Hạn chế phương pháp (nêu rõ trong bài):** (i) Hai kết quả dương chính (`exp2 dd 300s` và `exp2_wide`) **đã được kiểm chứng lặp lại trên bộ held-out `100..109` (`N=10`)**, còn bộ 7 hàm chuẩn & ablations dùng `seeds 0..9`; (ii) chưa chạy quét nhiều độ rộng `(0,2], (0,4], (0,16]` cho `exp2_wide`; (iii) các run `v0.1` (`tanh`, `log1p`, `bessel`, `airy`, `cos_wide`) chưa lưu `best_program`/`front_structures`.
 
 ---
 
@@ -52,7 +52,7 @@ $$f_k(x; \theta, \beta) = A(\cdots A(C(x; \theta); \beta_1)\cdots; \beta_k), \qq
 |---|---|---:|---:|---:|---:|---|
 | **`exp2`** `(0.00025, 1]` (`7..16`) | `600s` (`N=5`) | `102.32` (99.04–107.53) | `104.03` (103.08–119.68) | `0.3095` / `-` | `-0.440 [-1.00, +0.28]` | `12op`: `13.36` vs `16op`: `15.18` (không giao nhau ở f64) |
 | **`cos`** `[0, π/2]` (`7..16`) | `600s` (`N=3`) | `101.31` (96.93–107.01) | `106.71` (95.12–112.61) | `-` | `-` | `13op`: `3.22e-14 (13.49)` vs `16op`: `14.60` |
-| **`exp2_wide`** `(0, 8]` (`7..16`) | `300s` (`N=10`) | **`55.06`** (53.91–59.89) | `51.57` (48.99–53.07) | `0.0036` / **`0.0057`** | `+0.780 [+0.42, +1.00]` | **`evolved (**)`**: `13–14op` đạt `3.37e-11` (`10.47` vs `7.25` dig) |
+| **`exp2_wide` (`0..9` / `100..109` held-out)** | `300s` (`N=10` / `10`) | **`55.06`** / **`62.53`** | `51.57` / `53.75` | `0.0036` / `0.0211` (**`p_Holm=0.0057 / 0.0423`**) | `+0.780` / `+0.620 [+0.12,+1.00]` | Held-out lặp lại: `15op` `12.29` (POLE) / `16op` **`11.67` (`IV`)** vs `8.37` |
 | **`cos_wide`** `[-π, π]` (`7..16`) | `300s` (`N=10`) | `52.64` (50.62–54.46) | **`59.56`** (57.41–63.86) | `0.0028` / **`0.0057`** | `-0.800 [-1.00, -0.46]` | `FlatGP (**)`: `15op` đạt `1.57e-11` (`10.80` vs `8.67` dig) |
 
 ---
@@ -91,12 +91,13 @@ $$f_k(x; \theta, \beta) = A(\cdots A(C(x; \theta); \beta_1)\cdots; \beta_k), \qq
 
 *Cấu hình: `5 seeds`, `workers=8`, `LA=3`, `cmax=16`, `--no-lawson --precision dd`. Chi tiết từng seed & 5 AST: [`AUDIT_POLES_AND_DD.md`](AUDIT_POLES_AND_DD.md), [`exp2_dd_comparison.png`](exp2_dd_comparison.png).*
 
-| Thí nghiệm `dd` (`N=5`, `--no-lawson`) | `LadderGP-evolved (dd)` | `FlatGP (no-amp, dd)` | `p_raw` | `p_Holm (m=3)` | Cliff's $\delta$ [95% CI] | Chênh | Tỷ lệ `ops >= 11` dùng `k > 0` |
+| Thí nghiệm `dd` (`--no-lawson`) | `LadderGP-evolved (dd)` | `FlatGP (no-amp, dd)` | `p_raw` | `p_Holm` | Cliff's $\delta$ [95% CI] | Chênh | Tỷ lệ `ops >= 11` dùng `k > 0` |
 |---|---:|---:|---:|---:|---|---:|:---:|
-| **`exp2 300s (K=6)`** `HV(7..16)` | **`128.03`** (128.03–128.03) | `91.48` (88.43–93.08) | `0.0079` | **`0.0238`** | **`+1.000 [+1.00, +1.00]`** | `+36.55` | `22/22` (`100%`) vs `0/23` |
-| **`exp2 300s (K=6)`** `HV(11..16)` | **`89.88`** (89.88–89.88) | `60.37` (58.89–61.15) | `0.0079` | — *(vùng >10 ops)* | **`+1.000 [+1.00, +1.00]`** | `+29.52` | — |
-| **`exp2 1200s (K=7)`** `HV(7..16)` | `131.60` (130.44–131.60) | `127.73` (126.71–127.85) | `0.0317` | **`0.0634` (`ns`)** | `+0.840 [+0.36, +1.00]` | `+3.86` | `29/29` (`100%`) vs `0/25` |
-| **`cos 300s (K=6)`** `HV(7..16)` | `103.73` (100.36–106.80) | `103.47` (101.00–108.04) | `0.8413` | `0.8413` (`ns`) | `-0.120 [-0.76, +0.68]` | `+0.25` | `9/21` (`42.9%`) vs `0/28` |
+| **`exp2 300s (K=6, N=5, 0..4)`** `HV(7..16)` | **`128.03`** (128.03–128.03) | `91.48` (88.43–93.08) | `0.0079` | — *(tập phát triển)* | `+1.000 [+1.00, +1.00]` | `+36.55` | `22/22` (`100%`) vs `0/23` |
+| **`exp2 300s (K=6, N=10, 100..109)`** `HV(7..16)` | **`123.79`** (112.38–130.03) | `102.97` (98.57–105.89) | `0.0140` | **`0.0421`** *(m=3)* | **`+0.660 [+0.20, +1.00]`** | **`+20.82`** | Đỉnh từng seed: **`17.39`** vs `12.77` (`p=0.0022`) |
+| **`exp2 300s (K=6, N=10, 100..109)`** `HV(11..16)` | **`88.08`** | `68.89` | `0.0010` | — *(vùng >10 ops)* | **`+0.880 [+0.62, +1.00]`** | **`+19.19`** | — |
+| **`exp2 1200s (K=7, N=10, 0..9)`** `HV(7..16)` | `131.02` (122.27–131.60) | `125.93` (123.29–127.82) | `0.1859` | **`0.1859` (`ns`)** | `+0.360 [-0.24, +0.88]` | `+5.08` | Đỉnh: **`17.97`** vs `15.76` (`p=0.0257`) |
+| **`cos 300s (K=6, N=5, 0..4)`** `HV(7..16)` | `103.73` (100.36–106.80) | `103.47` (101.00–108.04) | `0.8413` | `0.8413` (`ns`) | `-0.120 [-0.76, +0.68]` | `+0.25` | `9/21` (`42.9%`) vs `0/28` |
 
 | Ops | `evolved dd` (`300s`/`1200s`, Real/dd) | Cùng AST chạy `float64` (`max ULP`) | `FlatGP dd` (`300s`/`1200s`) | `exp2_refit` (`mp60`, 7-op core) |
 |---:|---:|---:|---:|---:|
@@ -125,11 +126,11 @@ $$f_k(x; \theta, \beta) = A(\cdots A(C(x; \theta); \beta_1)\cdots; \beta_k), \qq
 
 *Nguồn chi tiết: [`SUMMARY_EXP2_DD_CURVE.md`](SUMMARY_EXP2_DD_CURVE.md) ([`exp2_dd_time_curve.png`](exp2_dd_time_curve.png)) và [`SUMMARY_COS_DD.md`](SUMMARY_COS_DD.md) ([`cos_dd_comparison.png`](cos_dd_comparison.png)).*
 
-| Mốc thời gian (`exp2 K=7`, `N=5`) | `LadderGP-evolved (dd)` Med (IQR) | `FlatGP (dd)` Med (IQR) | `p_raw` | `p_Holm` / Ghi chú diễn giải | Đỉnh Combined (`evolved` vs `FlatGP`) |
+| Mốc thời gian (`exp2 K=7`, `N=10`, `0..9`) | `LadderGP-evolved (dd)` Med (IQR) | `FlatGP (dd)` Med (IQR) | `p_raw` | `Cliff's δ` / Ghi chú diễn giải | Đỉnh Combined (`evolved` vs `FlatGP`) |
 |---|---:|---:|---:|---|---|
-| `60s` / `150s` / `300s` | `80.24` / `106.21` / `119.55` | `76.44` / `92.66` / `113.94` | `0.55` / `0.15` / `0.31` | Không ý nghĩa; dải IQR giao nhau một phần | Snapshot bất biến trên `100_001` điểm `dd` |
-| `600s` / `900s` | `119.55` / `130.44` | `126.25` / `126.46` | `1.00` / `0.22` | IQR chồng nhau ở `600–900s` (`FlatGP` chạm ~16 dig) | `FlatGP` dừng ở `16.03–16.08` digits |
-| **`1200s`** (`K=7`) | `131.60` (130.44–131.60) | `127.73` (126.71–127.85) | `0.0317` | **`p_Holm (m=3) = 0.0634` (`ns`)** — kết quả mô tả | `3/5` seeds `y^2048` **`18.55`** (`2.80e-19`) vs `16.08` |
+| `60s` / `150s` / `300s` | `76.13` / `97.34` / `118.95` | `78.86` / `94.75` / `112.21` | `0.43` / `0.68` / `0.38` | `-0.22` / `-0.12` / `+0.24` (`ns`) | Snapshot bất biến trên `100_001` điểm `dd` |
+| `600s` / `900s` | `119.55` / `130.44` | `121.56` / `125.63` | `0.85` / `0.31` | `+0.06` / `+0.28` (`ns`, IQR chồng nhau) | `FlatGP` tiệm cận trần `~15.7–16.0` digits |
+| **`1200s`** (`K=7, N=10`) | `131.02` (122.27–131.60) | `125.93` (123.29–127.82) | `0.1859` | `+0.360` (`ns`); 2/10 seed `~105` | `5/10` seeds `18.55` vs `FlatGP <= 16.08` (`Peak p=0.0257`) |
 
 ---
 
@@ -169,9 +170,9 @@ $$f_k(x; \theta, \beta) = A(\cdots A(C(x; \theta); \beta_1)\cdots; \beta_k), \qq
 
 ---
 
-## 8. Kiểm tra cực điểm (`220` AST), Chẩn đoán `k > 0` (`N=10`) & Chứng minh Interval (`DEG=10`, `dps=60`)
+## 8. Kiểm tra cực điểm (`270` AST), Chẩn đoán `k > 0` (`N=10`) & Chứng minh Interval (`DEG=10`, `dps=60`)
 
-1. **Kiểm tra cực điểm trên toàn bộ `220` `best_program` có lưu AST ([`AUDIT_POLES_AND_DD.md`](AUDIT_POLES_AND_DD.md)):** Dùng `TaylorModel(DEG=10, dps=60)` (`n_iv=48, max_boxes=160`) trên `150` runs `N=10` ablation (`exp2`, `cos`, `erf`, `exp2_wide`), `30` runs `106-bit dd`, và `40` runs external baselines cho **`215/220` (`97.7%`) không cực điểm**, **`5/220` (`2.3%`) `POLE/FAIL`**: `exp2` **`0/70` (`0%`)**, `exp2_wide` **`1/50` (`2.0%`, chỉ gặp ở `PyOperon s3`)**, `erf` **`1/40` (`2.5%`, `nofp s0`)**, `cos` **`3/60` (`5.0%`, `norace s2/s9`, `nopb s2`)**. *(Lưu ý: `tanh`, `log1p`, `cos_wide` ở `v0.1` chưa lưu `best_program`; trên `probe 25s`, `log1p` gặp `POLE/FAIL` mà lấy mẫu bỏ sót. `bessel` có `sqrt` và `airy` dùng `Ai` nằm ngoài Taylor Model sơ cấp.)*
+1. **Kiểm tra cực điểm trên toàn bộ `270` `best_program` riêng biệt có lưu AST ([`AUDIT_POLES_AND_DD.md`](AUDIT_POLES_AND_DD.md)):** Dùng `TaylorModel(DEG=10, dps=60)` trên `150` runs `N=10` ablation, `40` runs `dd` (`300s`/`1200s` + held-out), `20` held-out `exp2_wide`, và `40` external baselines (cộng `20` `cos dd`/extra, tổng **`270` AST riêng biệt**) cho **`264/270` (`97.8%`) không cực điểm**, **`6/270` (`2.2%`) `POLE/FAIL`**: `exp2` **`0/100` (`0%`)**, `exp2_wide` **`2/70` (`2.9%`: `PyOperon s3` và held-out `evolved s104` `12.29` dig mà lấy mẫu bỏ sót)**, `erf` **`1/40` (`2.5%`, `nofp s0`)**, `cos` **`3/60` (`5.0%`, `norace s2/s9`, `nopb s2`)**. *(Lưu ý: `tanh`, `log1p`, `cos_wide` ở `v0.1` chưa lưu `best_program`; trên `probe 25s`, `log1p` gặp `POLE/FAIL`. `bessel` có `sqrt` và `airy` dùng `Ai` nằm ngoài Taylor Model sơ cấp.)*
 2. **Tỷ lệ sử dụng `k > 0` trên `N=10` JSON có provenance ([`DIAGNOSTICS_KPOS_CERTIFY.md`](DIAGNOSTICS_KPOS_CERTIFY.md)):** Trên `nolawson`, `nofp`, `norace`, `nopb` (`K=4, LA=3`), tỷ lệ điểm Pareto ở `c >= cmin` dùng `k > 0` là: `exp2` **`91.3%–100.0%`**, `exp2_wide` **`96.3%–100.0%`**, `cos` **`62.3%–86.2%`**, và `erf` **`48.4%–59.6%`** (`9–10/10` đỉnh dùng `k > 0`). Ở `dd`: `exp2 (1200s)` đạt **`29/29` (`100%`)**, `cos (300s)` đạt **`9/21` (`42.9%`)**.
 3. **Bảng cận chứng minh chặt ([`../scripts/certify_programs.py`](../scripts/certify_programs.py), `n_iv=128, max_boxes=450`):**
 
@@ -185,13 +186,12 @@ $$f_k(x; \theta, \beta) = A(\cdots A(C(x; \theta); \beta_1)\cdots; \beta_k), \qq
 | **`exp2 / cos` main peaks (`nolawson`, `16 / 14 ops`)** | `1.475e-14` / `6.942e-15` | `3.17e-14` / `8.22e-15` | `201 ulp(f)` / `35.5 ulp(1)` | Có | **`1.501e-14` (`13.82`) / `7.066e-15` (`14.15`)** |
 | **`erf` main peaks (`nolawson s5 / nofp s6`, `16 ops`)** | `2.922e-09` / `5.682e-09` | `2.92e-09` / `5.68e-09` | `1.32e7 / 2.56e7 ulp(1)` | Có | **`2.966e-09` (`8.53`) / `5.722e-09` (`8.24`)** |
 | **`exp2_wide` (`nolawson s9` / `nopb s4` / `nofp s2`)** | `1.090e-13` / `1.530e-13` / `1.517e-13` | `3.35e-13`..`3.15e-13` | `1.88e3..2.06e3 ulp(f)` | Có | **`1.092e-13` (`12.96`) / `1.517e-13` (`12.82`)** |
+| **`exp2_wide` (`h10s s104` / `s105`, `15 / 16 ops`)** | `5.17e-13` / `2.22e-12` | `5.17e-13` / `2.22e-12` | `3.92e3` / `1.90e4 ulp` | **s104 `POLE`** / **s105 Có** | **`2.137e-12` (`11.67`, `s105`, `191`)** |
 | `LadderGP-evolved log1p` (`16 ops`, `probe 25s`) | — | `1.63e-05` (`4.79`) | `1.39e11 ulp(f)` | **Không (`POLE/FAIL`)** | `-` *(ví dụ điển hình lưới mẫu bỏ sót cực điểm)* |
 
 ---
 
 ## 9. Bước tiếp theo trước hạn GECCO 2027 (`18/01` abstract, `25/01` full paper)
 
-1. **Thực nghiệm củng cố (khuyến nghị trước khi chốt số bài báo, tùy thời gian chạy ~3–4h/mục):**
-   - Tăng `exp2 dd 1200s` từ `N=5` lên `N=10` (chạy nối `seeds 5..9`) để đưa kiểm định `1200s` qua ngưỡng `Holm (m=3) < 0.05`.
-   - Chạy bộ held-out seeds mới (ví dụ `100..109`) cho hai claim dương chính (`exp2 dd` và `exp2_wide`) để tách hẳn seed phát triển khỏi seed đánh giá cuối.
-2. **Soạn bản thảo 8 trang theo đúng khung `(C1)–(C4)`:** Trình bày trung thực vai trò nền tảng của `LM`, báo song song `dd` + `float64/ULP`, rõ cấu hình `Lawson` từng bảng, và giữ phần không qua Holm (`1200s N=5`) ở mức mô tả cơ chế.
+1. **Tình trạng theo bộ 6 tiêu chí bài đầy đủ:** Đã khóa vững **#1** (`exp2 dd 300s` lặp lại trên `N=10` held-out `p_Holm=0.0421`, `δ=+0.66`), **#3** (`264/270` sạch, cận `<= 1.02×`), **#5** (baseline đầy đủ), và lặp lại `exp2_wide` của **#4** (`p_Holm=0.0423`, `δ=+0.62`). Phần **#2** (`1200s N=10` `HV(7..16)` `p=0.1859`) được định vị đúng theo kịch bản *"lợi thế HV ở `300s` + phá trần đỉnh `>16` digits (`17.97` vs `15.76`)"*.
+2. **Tùy chọn bổ sung cuối (nếu còn `~4.5h` rảnh trước khi viết):** (i) quét 3 độ rộng `(0,2], (0,4], (0,16]` cho **#4**, và (ii) chạy lại `1` nhánh `evolved` `5 seeds × 300s` cho `tanh, log1p, bessel, airy, cos_wide` để lấy đủ tỷ lệ `k > 0` (`#6`) + tỷ lệ cực điểm (`#3`). Hoặc tiến thẳng sang **soạn bản thảo 8 trang `(C1)–(C4)`**!

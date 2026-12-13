@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.4
+
+- Validate both central positive claims on independent `N=10` held-out seeds (`100..109`): `exp2 dd 300s` (`HV(7..16)` `123.79` vs `102.97`, `p_raw=0.0140`, `p_Holm(m=3)=0.0421`, `delta=+0.660 [+0.20, +1.00]`; `HV(11..16)` `88.08` vs `68.89`, `p=0.0010`) and `exp2_wide 300s` (`62.53` vs `53.75`, `p_raw=0.0211`, `p_Holm(m=3)=0.0423`, `delta=+0.620 [+0.12, +1.00]`).
+- Extend `exp2 dd 1200s (K=7)` to `N=10` (`seeds 0..9`): `HV(7..16)` narrows (`131.02` vs `125.93`, `p=0.1859`, `delta=+0.360`) as `FlatGP` saturates `<=14 ops`, while peak accuracy remains separated (`17.97` vs `15.76` digits, `p=0.0257`, `5/10` hitting `18.55` vs `FlatGP <= 16.08`).
+- Expand pole/interval audit to 270 distinct ASTs (`results/AUDIT_POLES_AND_DD.md`): `264/270` (`97.8%`) pole-free (`exp2` `0/100`), `6/270` (`2.2%`) `POLE/FAIL` (catching a hidden pole in held-out `exp2_wide s104` `12.29` dig while `s105` `11.67` dig certifies clean), syncing `results/MASTER_SUMMARY.md` and PDF.
+
 ## 0.3.3
 
 - Add parallel `TaylorModel(DEG=10, dps=60)` pole-free & interval audit across all 220 saved `best_program` ASTs (`scripts/audit_poles_and_dd.py`, `results/AUDIT_POLES_AND_DD.md`): `215/220` (`97.7%`) certified pole-free (`exp2` `0/70`, `exp2_wide` `1/50`, `erf` `1/40`, `cos` `3/60`).
