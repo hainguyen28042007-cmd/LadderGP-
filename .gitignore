@@ -8,3 +8,17 @@ dist/
 .pytest_cache/
 .ruff_cache/
 *.log
+figs/
+fig_*.png
+!figures/
+!figures/*.png
+laddergp_results.json
+
+# Generated search runs and recovery copies
+/results/*/
+!/results/baselines/
+!/results/baselines/**
+/backups/
+
+# Third-party baseline repositories (shallow clones; see baseline/repos/REPOS.md)
+/baseline/repos/*/

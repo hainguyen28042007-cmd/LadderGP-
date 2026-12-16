@@ -1,0 +1,4682 @@
+{
+  "exp2": {
+    "window": [
+      7,
+      16
+    ],
+    "families": {
+      "poly_minimax": [
+        {
+          "family": "poly_minimax",
+          "cost": 0,
+          "error": 0.33333359719782607,
+          "digits": 0.477120910935119,
+          "uses_sqrt": false,
+          "note": "deg=0"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 2,
+          "error": 0.029821311838255076,
+          "digits": 1.525473255866791,
+          "uses_sqrt": false,
+          "note": "horner_x deg=1"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 4,
+          "error": 0.0017248121105887984,
+          "digits": 2.763258207129126,
+          "uses_sqrt": false,
+          "note": "horner_x deg=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 6,
+          "error": 7.47831050932346e-05,
+          "digits": 4.12619650632728,
+          "uses_sqrt": false,
+          "note": "horner_x deg=3"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 8,
+          "error": 2.598528160153495e-06,
+          "digits": 5.585272572382394,
+          "uses_sqrt": false,
+          "note": "horner_x deg=4"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 10,
+          "error": 9.876973210889993e-08,
+          "digits": 7.005376124157732,
+          "uses_sqrt": false,
+          "note": "horner_x deg=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 12,
+          "error": 7.206722812365169e-09,
+          "digits": 8.142262181614111,
+          "uses_sqrt": false,
+          "note": "horner_x deg=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 14,
+          "error": 7.206722715605496e-09,
+          "digits": 8.142262187445082,
+          "uses_sqrt": false,
+          "note": "horner_cheb_u deg=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 16,
+          "error": 4.311011954832775e-09,
+          "digits": 8.365420772805887,
+          "uses_sqrt": false,
+          "note": "horner_x deg=8"
+        }
+      ],
+      "pade": [
+        {
+          "family": "pade",
+          "cost": 2,
+          "error": 0.07595798295724607,
+          "digits": 1.1194265763490345,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 3,
+          "error": 0.07595798295724629,
+          "digits": 1.1194265763490332,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=0.5"
+        },
+        {
+          "family": "pade",
+          "cost": 4,
+          "error": 0.009024747717996513,
+          "digits": 2.0445649297229576,
+          "uses_sqrt": false,
+          "note": "[2/0]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 5,
+          "error": 0.0035364373987836206,
+          "digits": 2.451434025296355,
+          "uses_sqrt": false,
+          "note": "[1/1]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 6,
+          "error": 0.0007952967067955712,
+          "digits": 3.099470815891859,
+          "uses_sqrt": false,
+          "note": "[3/0]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 7,
+          "error": 0.00022139765646644882,
+          "digits": 3.6548269805172606,
+          "uses_sqrt": false,
+          "note": "[1/2]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 8,
+          "error": 5.5758016958412136e-05,
+          "digits": 4.253692680378727,
+          "uses_sqrt": false,
+          "note": "[4/0]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 9,
+          "error": 7.0030056782360894e-06,
+          "digits": 5.154715521513554,
+          "uses_sqrt": false,
+          "note": "[2/2]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 10,
+          "error": 3.24734892353804e-06,
+          "digits": 5.488471044473557,
+          "uses_sqrt": false,
+          "note": "[5/0]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 11,
+          "error": 2.5640008161076366e-07,
+          "digits": 6.591081840919606,
+          "uses_sqrt": false,
+          "note": "[2/3]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 12,
+          "error": 2.5640008183280827e-07,
+          "digits": 6.591081840543503,
+          "uses_sqrt": false,
+          "note": "[2/3]@x0=0.5"
+        },
+        {
+          "family": "pade",
+          "cost": 13,
+          "error": 5.9964730958435165e-09,
+          "digits": 8.222104110512056,
+          "uses_sqrt": false,
+          "note": "[3/3]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 14,
+          "error": 5.996473317886728e-09,
+          "digits": 8.222104094430579,
+          "uses_sqrt": false,
+          "note": "[3/3]@x0=0.5"
+        },
+        {
+          "family": "pade",
+          "cost": 15,
+          "error": 1.5442347400806966e-10,
+          "digits": 9.811286681608525,
+          "uses_sqrt": false,
+          "note": "[3/4]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 16,
+          "error": 1.5442358503037212e-10,
+          "digits": 9.811286369373898,
+          "uses_sqrt": false,
+          "note": "[3/4]@x0=0.5"
+        }
+      ],
+      "rational_minimax": [
+        {
+          "family": "rational_minimax",
+          "cost": 3,
+          "error": 0.030327418644679895,
+          "digits": 1.5181645536220947,
+          "uses_sqrt": false,
+          "note": "[0/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 5,
+          "error": 0.0008778228921953916,
+          "digits": 3.056593097648597,
+          "uses_sqrt": false,
+          "note": "[1/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 7,
+          "error": 2.530586064031226e-05,
+          "digits": 4.596778887954777,
+          "uses_sqrt": false,
+          "note": "[2/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 9,
+          "error": 4.379794064227809e-07,
+          "digits": 6.358546309329712,
+          "uses_sqrt": false,
+          "note": "[2/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 11,
+          "error": 7.582729777411146e-09,
+          "digits": 8.120174420509585,
+          "uses_sqrt": false,
+          "note": "[3/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 13,
+          "error": 9.402482981046887e-11,
+          "digits": 10.026757443999061,
+          "uses_sqrt": false,
+          "note": "[3/3]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 15,
+          "error": 1.6531163448006741e-12,
+          "digits": 11.781696580108628,
+          "uses_sqrt": false,
+          "note": "[4/3]_x"
+        }
+      ],
+      "continued_fraction": [
+        {
+          "family": "continued_fraction",
+          "cost": 3,
+          "error": 0.038216181417776315,
+          "digits": 1.4177527100606833,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 5,
+          "error": 0.030394219034502346,
+          "digits": 1.5172090111334156,
+          "uses_sqrt": false,
+          "note": "Euler exp2 CF N=0"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 6,
+          "error": 0.0008780451818895549,
+          "digits": 3.0564831358701476,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=3"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 8,
+          "error": 0.0002285484512494218,
+          "digits": 3.6410217173460304,
+          "uses_sqrt": false,
+          "note": "Euler exp2 CF N=1"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 9,
+          "error": 2.7805648078674045e-05,
+          "digits": 4.555866978173417,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=4"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 10,
+          "error": 7.769810013158462e-07,
+          "digits": 6.109589600407023,
+          "uses_sqrt": false,
+          "note": "Euler exp2 CF N=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 12,
+          "error": 1.474544486512741e-09,
+          "digits": 8.83134212039563,
+          "uses_sqrt": false,
+          "note": "Euler exp2 CF N=3"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 14,
+          "error": 1.7841284005726266e-12,
+          "digits": 11.74857389342766,
+          "uses_sqrt": false,
+          "note": "Euler exp2 CF N=4"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 15,
+          "error": 8.137145846010565e-09,
+          "digits": 8.089527899864045,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=6"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 16,
+          "error": 1.6679334624850468e-15,
+          "digits": 14.777821278309764,
+          "uses_sqrt": false,
+          "note": "Euler exp2 CF N=5"
+        }
+      ],
+      "ss_pade": [
+        {
+          "family": "ss_pade",
+          "cost": 3,
+          "error": 0.09336978298025211,
+          "digits": 1.029793650624317,
+          "uses_sqrt": false,
+          "note": "k=1 Pade[1/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 4,
+          "error": 0.05248359943379044,
+          "digits": 1.2799763877972645,
+          "uses_sqrt": false,
+          "note": "k=2 Pade[1/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 5,
+          "error": 0.010695716283488643,
+          "digits": 1.9707901257675309,
+          "uses_sqrt": false,
+          "note": "k=1 Pade[2/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 6,
+          "error": 0.0030444754739689106,
+          "digits": 2.516487520234149,
+          "uses_sqrt": false,
+          "note": "k=2 Pade[2/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 7,
+          "error": 0.0008125135077169388,
+          "digits": 3.0901694103144215,
+          "uses_sqrt": false,
+          "note": "k=3 Pade[2/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 8,
+          "error": 0.00013087567219494112,
+          "digits": 3.8831410747128796,
+          "uses_sqrt": false,
+          "note": "k=2 Pade[3/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 9,
+          "error": 1.75290345688639e-05,
+          "digits": 4.756242002500675,
+          "uses_sqrt": false,
+          "note": "k=3 Pade[3/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 10,
+          "error": 2.2682430442788615e-06,
+          "digits": 5.644310412242126,
+          "uses_sqrt": false,
+          "note": "k=4 Pade[3/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 11,
+          "error": 2.8848124133951103e-07,
+          "digits": 6.5398824218413765,
+          "uses_sqrt": false,
+          "note": "k=5 Pade[3/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 12,
+          "error": 1.9624363356562924e-08,
+          "digits": 7.707204423510939,
+          "uses_sqrt": false,
+          "note": "k=4 Pade[4/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 13,
+          "error": 1.2488466927251807e-09,
+          "digits": 8.903490871946124,
+          "uses_sqrt": false,
+          "note": "k=5 Pade[4/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 14,
+          "error": 1.4154555305623262e-10,
+          "digits": 9.849103770336157,
+          "uses_sqrt": false,
+          "note": "k=4 Pade[5/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 15,
+          "error": 4.508868996691087e-12,
+          "digits": 11.345932382755235,
+          "uses_sqrt": false,
+          "note": "k=5 Pade[5/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 16,
+          "error": 4.652110447081187e-13,
+          "digits": 12.33234998311201,
+          "uses_sqrt": false,
+          "note": "k=5 Pade[2/3]"
+        }
+      ],
+      "ss_minimax": [
+        {
+          "family": "ss_minimax",
+          "cost": 3,
+          "error": 0.015045063421776654,
+          "digits": 1.8226059771715193,
+          "uses_sqrt": false,
+          "note": "k=1 poly(1)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 4,
+          "error": 0.007525043472403797,
+          "digits": 2.1234909867945113,
+          "uses_sqrt": false,
+          "note": "k=2 poly(1)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 5,
+          "error": 0.0004330653215834892,
+          "digits": 3.3634465917213667,
+          "uses_sqrt": false,
+          "note": "k=1 poly(2)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 6,
+          "error": 0.00010839022956633904,
+          "digits": 3.9650098638923255,
+          "uses_sqrt": false,
+          "note": "k=2 poly(2)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 7,
+          "error": 9.437537202559845e-06,
+          "digits": 5.02514132338028,
+          "uses_sqrt": false,
+          "note": "k=1 poly(3)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 8,
+          "error": 1.1748640110533404e-06,
+          "digits": 5.930012399491834,
+          "uses_sqrt": false,
+          "note": "k=2 poly(3)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 9,
+          "error": 2.2269194152664958e-07,
+          "digits": 6.652295498340142,
+          "uses_sqrt": false,
+          "note": "k=1 poly(4)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 10,
+          "error": 1.509982974789347e-08,
+          "digits": 7.821027949393402,
+          "uses_sqrt": false,
+          "note": "k=2 poly(4)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 11,
+          "error": 9.317347055990566e-10,
+          "digits": 9.030707727448231,
+          "uses_sqrt": false,
+          "note": "k=3 poly(4)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 12,
+          "error": 5.812102492281481e-11,
+          "digits": 10.235666735833098,
+          "uses_sqrt": false,
+          "note": "k=4 poly(4)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 13,
+          "error": 3.651328662094207e-12,
+          "digits": 11.437549073730695,
+          "uses_sqrt": false,
+          "note": "k=5 poly(4)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 14,
+          "error": 2.4028746459773425e-13,
+          "digits": 12.619268885034776,
+          "uses_sqrt": false,
+          "note": "k=3 rat[3/2]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 15,
+          "error": 2.7977617457944876e-14,
+          "digits": 13.553189272293233,
+          "uses_sqrt": false,
+          "note": "k=3 poly(6)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 16,
+          "error": 1.108002175085626e-13,
+          "digits": 12.955459387056363,
+          "uses_sqrt": false,
+          "note": "k=4 poly(6)"
+        }
+      ]
+    },
+    "family_hv_high": {
+      "poly_minimax": 70.2419634103318,
+      "pade": 67.80065149296347,
+      "rational_minimax": 81.76790728380352,
+      "continued_fraction": 79.41020433815999,
+      "ss_pade": 74.05182675327194,
+      "ss_minimax": 95.85804813723894
+    },
+    "laddergp_evolved_hv_high": 92.47770533719292,
+    "flatgp_noamp_hv_high": 92.96085000023372
+  },
+  "cos": {
+    "window": [
+      7,
+      16
+    ],
+    "families": {
+      "poly_minimax": [
+        {
+          "family": "poly_minimax",
+          "cost": 0,
+          "error": 0.5000013457559567,
+          "digits": 0.30102882675678233,
+          "uses_sqrt": false,
+          "note": "deg=0"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 2,
+          "error": 0.1052576136684491,
+          "digits": 0.9777464802466571,
+          "uses_sqrt": false,
+          "note": "horner_x deg=1"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 3,
+          "error": 0.028005340554826126,
+          "digits": 1.552759141788938,
+          "uses_sqrt": false,
+          "note": "even_x2 m=1"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 4,
+          "error": 0.013865115869878097,
+          "digits": 1.85807649670001,
+          "uses_sqrt": false,
+          "note": "horner_x deg=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 5,
+          "error": 0.0005967860144955595,
+          "digits": 3.2241813629793787,
+          "uses_sqrt": false,
+          "note": "even_x2 m=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 6,
+          "error": 0.0013671336373834997,
+          "digits": 2.8641890310492006,
+          "uses_sqrt": false,
+          "note": "horner_x deg=3"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 7,
+          "error": 6.70511484774389e-06,
+          "digits": 5.17359377898848,
+          "uses_sqrt": false,
+          "note": "even_x2 m=3"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 8,
+          "error": 0.0001077296511504065,
+          "digits": 3.9676647464821095,
+          "uses_sqrt": false,
+          "note": "horner_x deg=4"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 9,
+          "error": 7.253838280041336e-08,
+          "digits": 7.139432130981745,
+          "uses_sqrt": false,
+          "note": "even_x2 m=4"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 10,
+          "error": 7.074350517902173e-06,
+          "digits": 5.15031342568901,
+          "uses_sqrt": false,
+          "note": "horner_x deg=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 11,
+          "error": 7.39507937108641e-08,
+          "digits": 7.131057160377046,
+          "uses_sqrt": false,
+          "note": "even_x2 m=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 12,
+          "error": 4.3008083328022195e-07,
+          "digits": 6.36644991151732,
+          "uses_sqrt": false,
+          "note": "horner_x deg=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 13,
+          "error": 2.8281821329301238e-12,
+          "digits": 11.548492625716898,
+          "uses_sqrt": false,
+          "note": "even_x2 m=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 14,
+          "error": 7.047880130079197e-08,
+          "digits": 7.151941490987588,
+          "uses_sqrt": false,
+          "note": "horner_x deg=7"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 15,
+          "error": 5.441653239124378e-10,
+          "digits": 9.264269136413846,
+          "uses_sqrt": false,
+          "note": "even_x2 m=7"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 16,
+          "error": 3.5714528001662416e-09,
+          "digits": 8.447155085078233,
+          "uses_sqrt": false,
+          "note": "horner_x deg=8"
+        }
+      ],
+      "pade": [
+        {
+          "family": "pade",
+          "cost": 2,
+          "error": 0.2624671484563432,
+          "digits": 0.5809250470655307,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=0.785_x"
+        },
+        {
+          "family": "pade",
+          "cost": 3,
+          "error": 0.2337005501361698,
+          "digits": 0.6313402652679287,
+          "uses_sqrt": false,
+          "note": "even_x2 [1/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 4,
+          "error": 0.06634309232196328,
+          "digits": 1.178204289417899,
+          "uses_sqrt": false,
+          "note": "[2/0]@x0=0.785_x"
+        },
+        {
+          "family": "pade",
+          "cost": 5,
+          "error": 0.019968957764878108,
+          "digits": 1.6996446015676683,
+          "uses_sqrt": false,
+          "note": "even_x2 [2/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 6,
+          "error": 0.01271805700108608,
+          "digits": 1.8955792328827032,
+          "uses_sqrt": false,
+          "note": "[3/0]@x0=0.785_x"
+        },
+        {
+          "family": "pade",
+          "cost": 7,
+          "error": 0.0008945229984747618,
+          "digits": 3.0484084891018832,
+          "uses_sqrt": false,
+          "note": "even_x2 [3/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 8,
+          "error": 0.0006910235388665331,
+          "digits": 3.160507158666713,
+          "uses_sqrt": false,
+          "note": "even_x2 [2/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 9,
+          "error": 2.473727636458905e-05,
+          "digits": 4.606648118973075,
+          "uses_sqrt": false,
+          "note": "even_x2 [4/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 10,
+          "error": 1.4056714318976676e-05,
+          "digits": 4.852116181442512,
+          "uses_sqrt": false,
+          "note": "even_x2 [3/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 11,
+          "error": 4.6476600840689517e-07,
+          "digits": 6.332765642453227,
+          "uses_sqrt": false,
+          "note": "even_x2 [5/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 12,
+          "error": 2.0772555443956628e-07,
+          "digits": 6.682510073183653,
+          "uses_sqrt": false,
+          "note": "even_x2 [4/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 13,
+          "error": 6.321469397770686e-09,
+          "digits": 8.199181960140075,
+          "uses_sqrt": false,
+          "note": "even_x2 [6/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 14,
+          "error": 2.3227204962948167e-09,
+          "digits": 8.63400304772024,
+          "uses_sqrt": false,
+          "note": "even_x2 [5/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 15,
+          "error": 6.513373746262894e-11,
+          "digits": 10.186194000701619,
+          "uses_sqrt": false,
+          "note": "even_x2 [7/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 16,
+          "error": 1.7107440640329648e-11,
+          "digits": 10.766814958250956,
+          "uses_sqrt": false,
+          "note": "even_x2 [5/2]"
+        }
+      ],
+      "rational_minimax": [
+        {
+          "family": "rational_minimax",
+          "cost": 3,
+          "error": 0.28836033157364477,
+          "digits": 0.5400644837708863,
+          "uses_sqrt": false,
+          "note": "[0/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 4,
+          "error": 0.1962859279979385,
+          "digits": 0.707110834439252,
+          "uses_sqrt": false,
+          "note": "even_x2 [0/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 5,
+          "error": 0.033889975494348246,
+          "digits": 1.4699287451984193,
+          "uses_sqrt": false,
+          "note": "[1/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 6,
+          "error": 0.000989525333246742,
+          "digits": 3.004573082762857,
+          "uses_sqrt": false,
+          "note": "even_x2 [1/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 7,
+          "error": 0.0031631732689002276,
+          "digits": 2.499877018117081,
+          "uses_sqrt": false,
+          "note": "[2/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 8,
+          "error": 6.116807733895026e-06,
+          "digits": 5.213475170216721,
+          "uses_sqrt": false,
+          "note": "even_x2 [2/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 9,
+          "error": 0.000204965471572217,
+          "digits": 3.688319293913287,
+          "uses_sqrt": false,
+          "note": "[2/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 10,
+          "error": 2.924267963397304e-08,
+          "digits": 7.533982833597671,
+          "uses_sqrt": false,
+          "note": "even_x2 [3/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 11,
+          "error": 9.200159091116156e-06,
+          "digits": 5.036204662676566,
+          "uses_sqrt": false,
+          "note": "[3/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 12,
+          "error": 1.0509198828753345e-10,
+          "digits": 9.978430391251868,
+          "uses_sqrt": false,
+          "note": "even_x2 [4/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 13,
+          "error": 3.919990237740064e-07,
+          "digits": 6.406715014535895,
+          "uses_sqrt": false,
+          "note": "[4/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 14,
+          "error": 2.898729145666166e-13,
+          "digits": 12.537792362788519,
+          "uses_sqrt": false,
+          "note": "even_x2 [5/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 15,
+          "error": 1.5500025707382292e-08,
+          "digits": 7.809667581535192,
+          "uses_sqrt": false,
+          "note": "[5/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 16,
+          "error": 9.348077867343818e-14,
+          "digits": 13.029277678691354,
+          "uses_sqrt": false,
+          "note": "even_x2 [2/5]"
+        }
+      ],
+      "continued_fraction": [
+        {
+          "family": "continued_fraction",
+          "cost": 3,
+          "error": 0.12808559319931323,
+          "digits": 0.8924997160469026,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 4,
+          "error": 0.058225876935858685,
+          "digits": 1.2348839618652194,
+          "uses_sqrt": false,
+          "note": "Thiele_x2 N=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 6,
+          "error": 0.052457238885081935,
+          "digits": 1.280194572467184,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=3"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 7,
+          "error": 0.002466949847275793,
+          "digits": 2.607839679562869,
+          "uses_sqrt": false,
+          "note": "Thiele_x2 N=3"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 9,
+          "error": 0.00408305963086697,
+          "digits": 2.389014277395796,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=4"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 10,
+          "error": 2.4942587850880322e-05,
+          "digits": 4.603058489468052,
+          "uses_sqrt": false,
+          "note": "Thiele_x2 N=4"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 12,
+          "error": 0.00021495615998134987,
+          "digits": 3.6676501048266843,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=5"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 13,
+          "error": 4.04873208224684e-07,
+          "digits": 6.392680960957326,
+          "uses_sqrt": false,
+          "note": "Thiele_x2 N=5"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 15,
+          "error": 9.568389595648874e-06,
+          "digits": 5.019161149848579,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=6"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 16,
+          "error": 1.4135038370646099e-09,
+          "digits": 8.849703008247172,
+          "uses_sqrt": false,
+          "note": "Thiele_x2 N=6"
+        }
+      ],
+      "ss_pade": [
+        {
+          "family": "ss_pade",
+          "cost": 6,
+          "error": 0.043448419210383844,
+          "digits": 1.362026019921787,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[1/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 7,
+          "error": 0.16824044389520582,
+          "digits": 0.7740695944528331,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[0/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 8,
+          "error": 0.0009121650120375522,
+          "digits": 3.0399265900324184,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[2/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 9,
+          "error": 0.0012800446106489617,
+          "digits": 2.8927748945544196,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[1/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 10,
+          "error": 1.0087174393275281e-05,
+          "digits": 4.996230470756721,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[3/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 11,
+          "error": 8.489623840085389e-06,
+          "digits": 5.071111552134653,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[2/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 12,
+          "error": 6.928726430915556e-08,
+          "digits": 7.159346585713677,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[4/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 13,
+          "error": 4.1369402298433656e-08,
+          "digits": 7.383320753708483,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[3/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 14,
+          "error": 2.5092743976752466e-10,
+          "digits": 9.60045184451234,
+          "uses_sqrt": false,
+          "note": "k=2 evenPade[4/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 15,
+          "error": 1.4965911271015576e-10,
+          "digits": 9.82489683392406,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[4/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 16,
+          "error": 2.936829246588321e-13,
+          "digits": 12.532121303535165,
+          "uses_sqrt": false,
+          "note": "k=2 evenPade[5/0]"
+        }
+      ],
+      "ss_minimax": [
+        {
+          "family": "ss_minimax",
+          "cost": 6,
+          "error": 0.007678528646961391,
+          "digits": 2.114721991130474,
+          "uses_sqrt": false,
+          "note": "k=1 evenPoly(1)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 8,
+          "error": 3.984367526399524e-05,
+          "digits": 4.399640608168659,
+          "uses_sqrt": false,
+          "note": "k=1 evenPoly(2)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 9,
+          "error": 5.7186994234292854e-05,
+          "digits": 4.242702729502737,
+          "uses_sqrt": false,
+          "note": "k=1 evenRat[1/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 10,
+          "error": 1.4404948134316697e-07,
+          "digits": 6.841488301078161,
+          "uses_sqrt": false,
+          "note": "k=1 evenPoly(3)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 11,
+          "error": 9.27423742247413e-08,
+          "digits": 7.032721790265689,
+          "uses_sqrt": false,
+          "note": "k=1 evenRat[2/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 12,
+          "error": 3.666473791241742e-10,
+          "digits": 9.435751415089419,
+          "uses_sqrt": false,
+          "note": "k=1 evenPoly(4)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 13,
+          "error": 1.1245349096355994e-10,
+          "digits": 9.949027057945756,
+          "uses_sqrt": false,
+          "note": "k=1 evenRat[3/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 14,
+          "error": 1.4203083154029628e-12,
+          "digits": 11.847617370304329,
+          "uses_sqrt": false,
+          "note": "k=2 evenPoly(4)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 15,
+          "error": 1.042499420123022e-13,
+          "digits": 12.981924177924892,
+          "uses_sqrt": false,
+          "note": "k=1 evenRat[4/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 16,
+          "error": 7.993605777301127e-14,
+          "digits": 13.097257273759736,
+          "uses_sqrt": false,
+          "note": "k=3 evenPoly(4)"
+        }
+      ]
+    },
+    "family_hv_high": {
+      "poly_minimax": 85.09888658477153,
+      "pade": 66.46914963063396,
+      "rational_minimax": 86.56121227716378,
+      "continued_fraction": 49.66044039821192,
+      "ss_pade": 64.00935854427172,
+      "ss_minimax": 82.09979059383578
+    },
+    "laddergp_evolved_hv_high": 97.23324082910857,
+    "flatgp_noamp_hv_high": 100.34054604420925
+  },
+  "erf": {
+    "window": [
+      5,
+      16
+    ],
+    "families": {
+      "poly_minimax": [
+        {
+          "family": "poly_minimax",
+          "cost": 0,
+          "error": 0.4976611679126025,
+          "digits": 0.30306624557147666,
+          "uses_sqrt": false,
+          "note": "deg=0"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 1,
+          "error": 0.2459412181609485,
+          "digits": 0.609168680209069,
+          "uses_sqrt": false,
+          "note": "odd_x*P(x^2) m=0"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 2,
+          "error": 0.174512668359594,
+          "digits": 0.7581730409170295,
+          "uses_sqrt": false,
+          "note": "horner_x deg=1"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 4,
+          "error": 0.02068705427429207,
+          "digits": 1.6843013461394587,
+          "uses_sqrt": false,
+          "note": "horner_x deg=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 6,
+          "error": 0.009597075785251818,
+          "digits": 2.0178610756883923,
+          "uses_sqrt": false,
+          "note": "horner_x deg=3"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 8,
+          "error": 0.0021048606847834384,
+          "digits": 2.676776643691519,
+          "uses_sqrt": false,
+          "note": "odd_x*P(x^2) m=3"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 10,
+          "error": 0.00022008245205396015,
+          "digits": 3.657414583888948,
+          "uses_sqrt": false,
+          "note": "horner_x deg=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 12,
+          "error": 4.3499264964386164e-05,
+          "digits": 4.361518081542101,
+          "uses_sqrt": false,
+          "note": "odd_x*P(x^2) m=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 14,
+          "error": 5.205556473653061e-06,
+          "digits": 5.2835328376195445,
+          "uses_sqrt": false,
+          "note": "odd_x*P(x^2) m=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 16,
+          "error": 6.110107456658298e-07,
+          "digits": 6.21395115188128,
+          "uses_sqrt": false,
+          "note": "odd_x*P(x^2) m=7"
+        }
+      ],
+      "pade": [
+        {
+          "family": "pade",
+          "cost": 2,
+          "error": 0.42780084926846945,
+          "digits": 0.368758357604033,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=1_x"
+        },
+        {
+          "family": "pade",
+          "cost": 3,
+          "error": 0.4278008492684695,
+          "digits": 0.36875835760403297,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=1"
+        },
+        {
+          "family": "pade",
+          "cost": 4,
+          "error": 0.1525176952121735,
+          "digits": 0.8166797662373259,
+          "uses_sqrt": false,
+          "note": "[2/0]@x0=1_x"
+        },
+        {
+          "family": "pade",
+          "cost": 5,
+          "error": 0.028140121794227535,
+          "digits": 1.5506740272123436,
+          "uses_sqrt": false,
+          "note": "odd_erf(x)/x [0/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 6,
+          "error": 0.12595253496870917,
+          "digits": 0.8997930873016894,
+          "uses_sqrt": false,
+          "note": "[3/0]@x0=1_x"
+        },
+        {
+          "family": "pade",
+          "cost": 7,
+          "error": 0.028140121794227535,
+          "digits": 1.5506740272123436,
+          "uses_sqrt": false,
+          "note": "[1/2]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 8,
+          "error": 0.056785304439243796,
+          "digits": 1.2457640415196802,
+          "uses_sqrt": false,
+          "note": "[4/0]@x0=1_x"
+        },
+        {
+          "family": "pade",
+          "cost": 9,
+          "error": 0.028140121794227535,
+          "digits": 1.5506740272123436,
+          "uses_sqrt": false,
+          "note": "[1/3]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 10,
+          "error": 0.014245372256856625,
+          "digits": 1.8463261973907161,
+          "uses_sqrt": false,
+          "note": "[5/0]@x0=1_x"
+        },
+        {
+          "family": "pade",
+          "cost": 11,
+          "error": 0.0028842726428482566,
+          "digits": 2.539963689275776,
+          "uses_sqrt": false,
+          "note": "[3/2]@x0=1_x"
+        },
+        {
+          "family": "pade",
+          "cost": 12,
+          "error": 0.0028842726428483212,
+          "digits": 2.5399636892757664,
+          "uses_sqrt": false,
+          "note": "[3/2]@x0=1"
+        },
+        {
+          "family": "pade",
+          "cost": 13,
+          "error": 4.938443490576372e-05,
+          "digits": 4.30640991139447,
+          "uses_sqrt": false,
+          "note": "odd_erf(x)/x [2/3]"
+        },
+        {
+          "family": "pade",
+          "cost": 14,
+          "error": 0.00564327334125425,
+          "digits": 2.2484689134507847,
+          "uses_sqrt": false,
+          "note": "[4/2]@x0=1"
+        },
+        {
+          "family": "pade",
+          "cost": 15,
+          "error": 0.0005332476089681126,
+          "digits": 3.2730710832095844,
+          "uses_sqrt": false,
+          "note": "odd_erf(x)/x [0/6]"
+        },
+        {
+          "family": "pade",
+          "cost": 16,
+          "error": 0.00054856482278276,
+          "digits": 3.2607720453664877,
+          "uses_sqrt": false,
+          "note": "[5/2]@x0=1"
+        }
+      ],
+      "rational_minimax": [
+        {
+          "family": "rational_minimax",
+          "cost": 3,
+          "error": 0.32856113739396686,
+          "digits": 0.4833838067362503,
+          "uses_sqrt": false,
+          "note": "[0/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 5,
+          "error": 0.009299630390937286,
+          "digits": 2.0315343119155522,
+          "uses_sqrt": false,
+          "note": "odd_x*R(x^2) [0/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 7,
+          "error": 0.001546333758216667,
+          "digits": 2.810696762870576,
+          "uses_sqrt": false,
+          "note": "odd_x*R(x^2) [0/2]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 9,
+          "error": 0.0003679317520576264,
+          "digits": 3.4342327314719983,
+          "uses_sqrt": false,
+          "note": "odd_x*R(x^2) [2/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 11,
+          "error": 3.4908842237113547e-05,
+          "digits": 4.457064554461982,
+          "uses_sqrt": false,
+          "note": "odd_x*R(x^2) [2/2]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 13,
+          "error": 9.808536920452582e-07,
+          "digits": 6.0083957688444745,
+          "uses_sqrt": false,
+          "note": "odd_x*R(x^2) [2/3]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 15,
+          "error": 6.357263604428454e-08,
+          "digits": 7.196729780141802,
+          "uses_sqrt": false,
+          "note": "odd_x*R(x^2) [2/4]"
+        }
+      ],
+      "continued_fraction": [
+        {
+          "family": "continued_fraction",
+          "cost": 3,
+          "error": 0.19152625992670536,
+          "digits": 0.7177716720379361,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 5,
+          "error": 0.2416532633187397,
+          "digits": 0.6168073357133813,
+          "uses_sqrt": false,
+          "note": "Thiele_x2 N=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 6,
+          "error": 0.2725795269073327,
+          "digits": 0.5645067665683791,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=3"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 8,
+          "error": 0.004532857280673652,
+          "digits": 2.3436279547096013,
+          "uses_sqrt": false,
+          "note": "Thiele_x2 N=3"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 9,
+          "error": 0.0172798896178355,
+          "digits": 1.7624590360769203,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=4"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 11,
+          "error": 0.0016173366284784052,
+          "digits": 2.7911995776970993,
+          "uses_sqrt": false,
+          "note": "Thiele_x2 N=4"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 12,
+          "error": 0.003955483093608321,
+          "digits": 2.402800467393662,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=5"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 14,
+          "error": 0.00010469109347210903,
+          "digits": 3.980090264075193,
+          "uses_sqrt": false,
+          "note": "Thiele_x2 N=5"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 15,
+          "error": 8.665699065032984e-05,
+          "digits": 4.062196396846172,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=6"
+        }
+      ],
+      "ss_pade": [],
+      "ss_minimax": []
+    },
+    "family_hv_high": {
+      "poly_minimax": 43.89245894288175,
+      "pade": 31.90526335758186,
+      "rational_minimax": 51.87730781941277,
+      "continued_fraction": 29.66228067110145,
+      "ss_pade": null,
+      "ss_minimax": null
+    },
+    "laddergp_evolved_hv_high": 59.565349994955625,
+    "flatgp_noamp_hv_high": 54.94138401343028
+  },
+  "tanh": {
+    "window": [
+      7,
+      16
+    ],
+    "families": {
+      "poly_minimax": [
+        {
+          "family": "poly_minimax",
+          "cost": 0,
+          "error": 0.9999999999986869,
+          "digits": 5.702550473466608e-13,
+          "uses_sqrt": false,
+          "note": "deg=0"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 1,
+          "error": 0.13534107066993858,
+          "digits": 0.8685703921779006,
+          "uses_sqrt": false,
+          "note": "odd_x*P(x^2) m=0"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 2,
+          "error": 0.13534106738800597,
+          "digits": 0.8685704027092583,
+          "uses_sqrt": false,
+          "note": "horner_x deg=1"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 4,
+          "error": 0.011339072617209405,
+          "digits": 1.9454224634059134,
+          "uses_sqrt": false,
+          "note": "odd_x*P(x^2) m=1"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 6,
+          "error": 0.0009630146675573899,
+          "digits": 3.0163670981395083,
+          "uses_sqrt": false,
+          "note": "odd_x*P(x^2) m=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 8,
+          "error": 8.229696385603702e-05,
+          "digits": 4.084616186718374,
+          "uses_sqrt": false,
+          "note": "odd_x*P(x^2) m=3"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 10,
+          "error": 7.701432077926172e-06,
+          "digits": 5.113428510449292,
+          "uses_sqrt": false,
+          "note": "odd_x*P(x^2) m=4"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 12,
+          "error": 8.742774073223e-07,
+          "digits": 6.058350744306372,
+          "uses_sqrt": false,
+          "note": "odd_x*P(x^2) m=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 14,
+          "error": 1.341182189067789e-07,
+          "digits": 6.872512222646243,
+          "uses_sqrt": false,
+          "note": "odd_x*P(x^2) m=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 16,
+          "error": 2.5966273197253535e-08,
+          "digits": 7.585590377902924,
+          "uses_sqrt": false,
+          "note": "odd_x*P(x^2) m=7"
+        }
+      ],
+      "pade": [
+        {
+          "family": "pade",
+          "cost": 2,
+          "error": 0.31303528549933135,
+          "digits": 0.5044067057956059,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 4,
+          "error": 0.12464314300044566,
+          "digits": 0.9043316083674329,
+          "uses_sqrt": false,
+          "note": "odd_tanh(x)/x [1/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 5,
+          "error": 0.015223535875501475,
+          "digits": 1.817484464985172,
+          "uses_sqrt": false,
+          "note": "odd_tanh(x)/x [0/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 6,
+          "error": 0.050428228399465154,
+          "digits": 1.2973262888278019,
+          "uses_sqrt": false,
+          "note": "odd_tanh(x)/x [2/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 7,
+          "error": 0.00040783657091922744,
+          "digits": 3.3895138333977535,
+          "uses_sqrt": false,
+          "note": "odd_tanh(x)/x [1/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 8,
+          "error": 0.02043399335764166,
+          "digits": 1.6896467521285417,
+          "uses_sqrt": false,
+          "note": "odd_tanh(x)/x [3/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 9,
+          "error": 6.239520376622431e-06,
+          "digits": 5.204848792656013,
+          "uses_sqrt": false,
+          "note": "odd_tanh(x)/x [1/2]"
+        },
+        {
+          "family": "pade",
+          "cost": 10,
+          "error": 0.008281416766153269,
+          "digits": 2.0818953587358955,
+          "uses_sqrt": false,
+          "note": "odd_tanh(x)/x [4/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 11,
+          "error": 6.163753426098331e-08,
+          "digits": 7.210154743059843,
+          "uses_sqrt": false,
+          "note": "odd_tanh(x)/x [2/2]"
+        },
+        {
+          "family": "pade",
+          "cost": 12,
+          "error": 0.003356324228299687,
+          "digits": 2.474136092014998,
+          "uses_sqrt": false,
+          "note": "odd_tanh(x)/x [5/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 13,
+          "error": 4.2461735446733915e-10,
+          "digits": 9.37200225982763,
+          "uses_sqrt": false,
+          "note": "odd_tanh(x)/x [2/3]"
+        },
+        {
+          "family": "pade",
+          "cost": 14,
+          "error": 0.0013602666337514317,
+          "digits": 2.866375954705431,
+          "uses_sqrt": false,
+          "note": "odd_tanh(x)/x [6/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 15,
+          "error": 2.1542806926243685e-12,
+          "digits": 11.666697710826423,
+          "uses_sqrt": false,
+          "note": "odd_tanh(x)/x [3/3]"
+        },
+        {
+          "family": "pade",
+          "cost": 16,
+          "error": 0.0005512952862902485,
+          "digits": 3.258615720829068,
+          "uses_sqrt": false,
+          "note": "odd_tanh(x)/x [7/0]"
+        }
+      ],
+      "rational_minimax": [
+        {
+          "family": "rational_minimax",
+          "cost": 3,
+          "error": 0.9999999999999483,
+          "digits": 2.246882997069217e-14,
+          "uses_sqrt": false,
+          "note": "[0/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 5,
+          "error": 0.002162493271520455,
+          "digits": 2.665045235144574,
+          "uses_sqrt": false,
+          "note": "odd_x*R(x^2) [0/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 7,
+          "error": 1.5132672862337813e-05,
+          "digits": 4.820084356389099,
+          "uses_sqrt": false,
+          "note": "odd_x*R(x^2) [1/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 9,
+          "error": 5.9554639299140776e-08,
+          "digits": 7.225084401376208,
+          "uses_sqrt": false,
+          "note": "odd_x*R(x^2) [1/2]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 11,
+          "error": 1.497034114551136e-10,
+          "digits": 9.824768302801571,
+          "uses_sqrt": false,
+          "note": "odd_x*R(x^2) [2/2]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 13,
+          "error": 2.611263722012862e-13,
+          "digits": 12.58314926481774,
+          "uses_sqrt": false,
+          "note": "odd_x*R(x^2) [2/3]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 15,
+          "error": 1.1470374689197409e-14,
+          "digits": 13.940422395281553,
+          "uses_sqrt": false,
+          "note": "odd_x*R(x^2) [1/5]"
+        }
+      ],
+      "continued_fraction": [
+        {
+          "family": "continued_fraction",
+          "cost": 4,
+          "error": 0.015223535875501475,
+          "digits": 1.817484464985172,
+          "uses_sqrt": false,
+          "note": "Lambert depth=1"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 5,
+          "error": 0.02534515095297418,
+          "digits": 1.5961051178219767,
+          "uses_sqrt": false,
+          "note": "Thiele_x2 N=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 6,
+          "error": 0.00040783657091908167,
+          "digits": 3.389513833397909,
+          "uses_sqrt": false,
+          "note": "Lambert depth=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 8,
+          "error": 6.239520376768207e-06,
+          "digits": 5.204848792645866,
+          "uses_sqrt": false,
+          "note": "Lambert depth=3"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 10,
+          "error": 6.163753426098331e-08,
+          "digits": 7.210154743059843,
+          "uses_sqrt": false,
+          "note": "Lambert depth=4"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 11,
+          "error": 5.302256873043533e-07,
+          "digits": 6.275539236270403,
+          "uses_sqrt": false,
+          "note": "Thiele_x2 N=4"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 12,
+          "error": 4.2461720869113853e-10,
+          "digits": 9.372002408926129,
+          "uses_sqrt": false,
+          "note": "Lambert depth=5"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 14,
+          "error": 2.1541349164237577e-12,
+          "digits": 11.666727099727256,
+          "uses_sqrt": false,
+          "note": "Lambert depth=6"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 15,
+          "error": 841785.5792198498,
+          "digits": -5.9252014814988545,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=6"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 16,
+          "error": 8.45823923679656e-15,
+          "digits": 14.072720035227043,
+          "uses_sqrt": false,
+          "note": "Lambert depth=7"
+        }
+      ],
+      "ss_pade": [
+        {
+          "family": "ss_pade",
+          "cost": 8,
+          "error": 0.005333384872816367,
+          "digits": 2.2729970752128135,
+          "uses_sqrt": false,
+          "note": "k=1 oddPade[1/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 9,
+          "error": 0.0008121729858746538,
+          "digits": 3.090351459909615,
+          "uses_sqrt": false,
+          "note": "k=1 oddPade[0/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 10,
+          "error": 0.0005366057608497677,
+          "digits": 3.2703446691746363,
+          "uses_sqrt": false,
+          "note": "k=1 oddPade[2/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 11,
+          "error": 5.686341037143907e-06,
+          "digits": 5.2451670971415,
+          "uses_sqrt": false,
+          "note": "k=1 oddPade[1/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 12,
+          "error": 5.439228990151245e-05,
+          "digits": 4.264462657113184,
+          "uses_sqrt": false,
+          "note": "k=1 oddPade[3/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 13,
+          "error": 2.235099849167263e-08,
+          "digits": 7.650703070754082,
+          "uses_sqrt": false,
+          "note": "k=1 oddPade[1/2]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 14,
+          "error": 5.510682648983584e-06,
+          "digits": 5.258794598548781,
+          "uses_sqrt": false,
+          "note": "k=1 oddPade[4/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 15,
+          "error": 5.612252524929951e-11,
+          "digits": 10.250862795997872,
+          "uses_sqrt": false,
+          "note": "k=1 oddPade[2/2]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 16,
+          "error": 1.9092360161424863e-07,
+          "digits": 6.719140381625924,
+          "uses_sqrt": false,
+          "note": "k=2 oddPade[3/0]"
+        }
+      ],
+      "ss_minimax": [
+        {
+          "family": "ss_minimax",
+          "cost": 5,
+          "error": 0.050428228399465154,
+          "digits": 1.2973262888278019,
+          "uses_sqrt": false,
+          "note": "k=1 oddPoly(0)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 8,
+          "error": 0.0010849773685256171,
+          "digits": 2.9645793206421334,
+          "uses_sqrt": false,
+          "note": "k=1 oddPoly(1)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 9,
+          "error": 0.00014855917123541074,
+          "digits": 3.8281005320529546,
+          "uses_sqrt": false,
+          "note": "k=1 oddRat[0/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 10,
+          "error": 2.442992289221823e-05,
+          "digits": 4.612077903781249,
+          "uses_sqrt": false,
+          "note": "k=1 oddPoly(2)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 11,
+          "error": 2.600118405368141e-07,
+          "digits": 6.585006874480284,
+          "uses_sqrt": false,
+          "note": "k=1 oddRat[1/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 12,
+          "error": 1.7051655059165465e-06,
+          "digits": 5.768233461353092,
+          "uses_sqrt": false,
+          "note": "k=1 oddPoly(3)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 13,
+          "error": 2.6777902649432885e-10,
+          "digits": 9.57222344164247,
+          "uses_sqrt": false,
+          "note": "k=1 oddRat[1/2]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 14,
+          "error": 4.515573145843645e-08,
+          "digits": 7.345287118378237,
+          "uses_sqrt": false,
+          "note": "k=1 oddPoly(4)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 15,
+          "error": 1.7337941490277566e-13,
+          "digits": 12.761002466979933,
+          "uses_sqrt": false,
+          "note": "k=1 oddRat[2/2]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 16,
+          "error": 8.817600491458647e-09,
+          "digits": 8.054649582112724,
+          "uses_sqrt": false,
+          "note": "k=2 oddPoly(3)"
+        }
+      ]
+    },
+    "family_hv_high": {
+      "poly_minimax": 54.859772804283,
+      "pade": 73.68643467953532,
+      "rational_minimax": 96.78701744133235,
+      "continued_fraction": 84.36969995734313,
+      "ss_pade": 54.92715913208397,
+      "ss_minimax": 70.53854961150952
+    },
+    "laddergp_evolved_hv_high": 76.66698222373422,
+    "flatgp_noamp_hv_high": 87.5010912054648
+  },
+  "log1p": {
+    "window": [
+      7,
+      16
+    ],
+    "families": {
+      "poly_minimax": [
+        {
+          "family": "poly_minimax",
+          "cost": 0,
+          "error": 0.9999999999985574,
+          "digits": 6.265235550201226e-13,
+          "uses_sqrt": false,
+          "note": "deg=0"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 1,
+          "error": 0.18127388239283845,
+          "digits": 0.7416647637464745,
+          "uses_sqrt": false,
+          "note": "x*P(x) deg=0"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 2,
+          "error": 0.18127333791976816,
+          "digits": 0.7416660681925534,
+          "uses_sqrt": false,
+          "note": "horner_x deg=1"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 3,
+          "error": 0.02156445525230849,
+          "digits": 1.6662615082532304,
+          "uses_sqrt": false,
+          "note": "x*P(x) deg=1"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 4,
+          "error": 498.9748892771325,
+          "digits": -2.698078690467519,
+          "uses_sqrt": false,
+          "note": "horner_x deg=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 5,
+          "error": 0.002834265133204817,
+          "digits": 2.5475595258239307,
+          "uses_sqrt": false,
+          "note": "x*P(x) deg=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 6,
+          "error": 66.03800887660769,
+          "digits": -1.8197939703003516,
+          "uses_sqrt": false,
+          "note": "horner_x deg=3"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 7,
+          "error": 0.0003955958650906836,
+          "digits": 3.40274825645222,
+          "uses_sqrt": false,
+          "note": "x*P(x) deg=3"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 8,
+          "error": 9.289382348013287,
+          "digits": -0.9679868386688715,
+          "uses_sqrt": false,
+          "note": "horner_x deg=4"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 9,
+          "error": 8.60401056409721e-05,
+          "digits": 4.065299065052787,
+          "uses_sqrt": false,
+          "note": "x*P(x) deg=4"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 10,
+          "error": 1.603367062652427,
+          "digits": -0.20503295780993844,
+          "uses_sqrt": false,
+          "note": "horner_x deg=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 11,
+          "error": 8.52275967841254e-06,
+          "digits": 5.069419757458,
+          "uses_sqrt": false,
+          "note": "x*P(x) deg=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 12,
+          "error": 0.3584740849416613,
+          "digits": 0.44554223518068214,
+          "uses_sqrt": false,
+          "note": "horner_x deg=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 13,
+          "error": 2.098506305003829e-06,
+          "digits": 5.6780897216041435,
+          "uses_sqrt": false,
+          "note": "x*P(x) deg=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 14,
+          "error": 0.0399689260903065,
+          "digits": 1.398277520474435,
+          "uses_sqrt": false,
+          "note": "horner_x deg=7"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 15,
+          "error": 1.0523395435194555e-06,
+          "digits": 5.97784410991176,
+          "uses_sqrt": false,
+          "note": "x*P(x) deg=7"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 16,
+          "error": 0.03183894610107869,
+          "digits": 1.4970413162503584,
+          "uses_sqrt": false,
+          "note": "horner_x deg=8"
+        }
+      ],
+      "pade": [
+        {
+          "family": "pade",
+          "cost": 2,
+          "error": 0.44269504088896344,
+          "digits": 0.3538953430010964,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 4,
+          "error": 0.27865247955551825,
+          "digits": 0.554937088073462,
+          "uses_sqrt": false,
+          "note": "[2/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 5,
+          "error": 0.03820330607402442,
+          "digits": 1.4178990520731853,
+          "uses_sqrt": false,
+          "note": "[1/1]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 6,
+          "error": 0.20224586740746944,
+          "digits": 0.6941203437847556,
+          "uses_sqrt": false,
+          "note": "[3/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 7,
+          "error": 0.009886528622274515,
+          "digits": 2.004956171985794,
+          "uses_sqrt": false,
+          "note": "[2/1]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 8,
+          "error": 0.15842789281477143,
+          "digits": 0.8001683541284144,
+          "uses_sqrt": false,
+          "note": "[4/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 9,
+          "error": 0.0012111255384101,
+          "digits": 2.9168108380187765,
+          "uses_sqrt": false,
+          "note": "[2/2]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 10,
+          "error": 0.13011111536302136,
+          "digits": 0.8856856001746217,
+          "uses_sqrt": false,
+          "note": "[5/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 11,
+          "error": 0.00026856168301469673,
+          "digits": 3.5709559501272414,
+          "uses_sqrt": false,
+          "note": "[3/2]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 12,
+          "error": 0.1103380581184725,
+          "digits": 0.9572746636250894,
+          "uses_sqrt": false,
+          "note": "[6/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 13,
+          "error": 3.67706007711767e-05,
+          "digits": 4.434499274415187,
+          "uses_sqrt": false,
+          "note": "[3/3]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 14,
+          "error": 0.09576123343709363,
+          "digits": 1.0188102687057217,
+          "uses_sqrt": false,
+          "note": "[7/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 15,
+          "error": 7.609091639305566e-06,
+          "digits": 5.118667185487427,
+          "uses_sqrt": false,
+          "note": "[4/3]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 16,
+          "error": 0.08457564667402681,
+          "digits": 1.0727546728673512,
+          "uses_sqrt": false,
+          "note": "[8/0]@x0=0"
+        }
+      ],
+      "rational_minimax": [
+        {
+          "family": "rational_minimax",
+          "cost": 3,
+          "error": 0.9999999999999432,
+          "digits": 2.4686783143764853e-14,
+          "uses_sqrt": false,
+          "note": "[0/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 4,
+          "error": 0.005041766828852148,
+          "digits": 2.297417243404607,
+          "uses_sqrt": false,
+          "note": "x*R(x) [0/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 5,
+          "error": 0.792193923721954,
+          "digits": 0.10116849304021655,
+          "uses_sqrt": false,
+          "note": "[1/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 6,
+          "error": 0.0002943552092984292,
+          "digits": 3.5311282739352388,
+          "uses_sqrt": false,
+          "note": "x*R(x) [1/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 7,
+          "error": 0.0003072126271795323,
+          "digits": 3.512560937723565,
+          "uses_sqrt": false,
+          "note": "[2/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 8,
+          "error": 1.0052372094912751e-05,
+          "digits": 4.997731444096924,
+          "uses_sqrt": false,
+          "note": "x*R(x) [1/2]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 9,
+          "error": 1.2944794563444853e-05,
+          "digits": 4.8879048375172705,
+          "uses_sqrt": false,
+          "note": "[2/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 10,
+          "error": 5.235548131848837e-07,
+          "digits": 6.281037843464489,
+          "uses_sqrt": false,
+          "note": "x*R(x) [2/2]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 11,
+          "error": 4.604616387594507e-06,
+          "digits": 5.336806545204481,
+          "uses_sqrt": false,
+          "note": "[4/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 12,
+          "error": 1.928150896385673e-08,
+          "digits": 7.714858981375482,
+          "uses_sqrt": false,
+          "note": "x*R(x) [2/3]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 13,
+          "error": 5.58825800851297e-07,
+          "digits": 6.252723550824368,
+          "uses_sqrt": false,
+          "note": "[5/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 14,
+          "error": 9.531399853494965e-10,
+          "digits": 9.020843310903942,
+          "uses_sqrt": false,
+          "note": "x*R(x) [3/3]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 15,
+          "error": 5.366271236842913e-06,
+          "digits": 5.270327379802896,
+          "uses_sqrt": false,
+          "note": "[4/3]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 16,
+          "error": 3.678338238925451e-11,
+          "digits": 10.434348338027561,
+          "uses_sqrt": false,
+          "note": "x*R(x) [3/4]"
+        }
+      ],
+      "continued_fraction": [
+        {
+          "family": "continued_fraction",
+          "cost": 4,
+          "error": 0.03820330607402442,
+          "digits": 1.4178990520731853,
+          "uses_sqrt": false,
+          "note": "Gauss log1p depth=1"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 7,
+          "error": 0.009886528622274356,
+          "digits": 2.004956171985801,
+          "uses_sqrt": false,
+          "note": "Gauss log1p depth=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 10,
+          "error": 0.00121112553840994,
+          "digits": 2.916810838018834,
+          "uses_sqrt": false,
+          "note": "Gauss log1p depth=3"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 13,
+          "error": 0.00026856168301469673,
+          "digits": 3.5709559501272414,
+          "uses_sqrt": false,
+          "note": "Gauss log1p depth=4"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 15,
+          "error": 240337.54550976426,
+          "digits": -5.3808216215487965,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=6"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 16,
+          "error": 3.677060077133687e-05,
+          "digits": 4.434499274413296,
+          "uses_sqrt": false,
+          "note": "Gauss log1p depth=5"
+        }
+      ],
+      "ss_pade": [
+        {
+          "family": "ss_pade",
+          "cost": 5,
+          "error": 0.19516770460923144,
+          "digits": 0.7095920456364909,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve Pade[1/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 7,
+          "error": 0.052359631670500915,
+          "digits": 1.2810034172020994,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve Pade[2/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 8,
+          "error": 0.00989065488107046,
+          "digits": 2.004774951899356,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve Pade[1/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 9,
+          "error": 0.015993154826266384,
+          "digits": 1.796065858424249,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve Pade[3/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 10,
+          "error": 0.001202406422073924,
+          "digits": 2.91994871284046,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve Pade[2/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 11,
+          "error": 0.0024948680472594827,
+          "digits": 2.602952419123761,
+          "uses_sqrt": true,
+          "note": "k=2 sqrt-halve Pade[1/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 12,
+          "error": 0.0002867539695565118,
+          "digits": 3.542490561414293,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve Pade[2/2]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 13,
+          "error": 0.0007176636737047017,
+          "digits": 3.1440790360846234,
+          "uses_sqrt": true,
+          "note": "k=2 sqrt-halve Pade[1/2]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 14,
+          "error": 0.00028675396955633615,
+          "digits": 3.542490561414559,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve Pade[1/4]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 15,
+          "error": 0.0007176636737047017,
+          "digits": 3.1440790360846234,
+          "uses_sqrt": true,
+          "note": "k=2 sqrt-halve Pade[1/3]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 16,
+          "error": 0.0015813476289787947,
+          "digits": 2.800972648251393,
+          "uses_sqrt": true,
+          "note": "k=3 sqrt-halve Pade[1/2]"
+        }
+      ],
+      "ss_minimax": [
+        {
+          "family": "ss_minimax",
+          "cost": 4,
+          "error": 1.0000007077329125,
+          "digits": -3.073643897928946e-07,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve u*poly(0)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 6,
+          "error": 1.0000079401484796,
+          "digits": -3.4483489800001142e-06,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve u*poly(1)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 7,
+          "error": 0.0014843065220510722,
+          "digits": 2.828476404253004,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve u*rat[0/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 8,
+          "error": 1.0000198144820338,
+          "digits": -8.605234955199051e-06,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve u*poly(2)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 9,
+          "error": 0.0003115674061855027,
+          "digits": 3.5064479812118132,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve u*rat[1/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 10,
+          "error": 0.0009960279039797132,
+          "digits": 3.001728494533471,
+          "uses_sqrt": true,
+          "note": "k=2 sqrt-halve u*rat[0/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 11,
+          "error": 0.000308266740740349,
+          "digits": 3.5110733292861984,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve u*rat[2/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 12,
+          "error": 0.0007007520267455406,
+          "digits": 3.154435637480439,
+          "uses_sqrt": true,
+          "note": "k=2 sqrt-halve u*rat[0/2]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 13,
+          "error": 0.0003104791192457498,
+          "digits": 3.5079676022548147,
+          "uses_sqrt": true,
+          "note": "k=1 sqrt-halve u*rat[3/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 14,
+          "error": 0.0007045379788825867,
+          "digits": 3.152095590809324,
+          "uses_sqrt": true,
+          "note": "k=2 sqrt-halve u*rat[2/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 15,
+          "error": 0.0014289651967155273,
+          "digits": 2.8449783485767437,
+          "uses_sqrt": true,
+          "note": "k=3 sqrt-halve u*rat[0/2]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 16,
+          "error": 0.0007045649296022602,
+          "digits": 3.152078978042764,
+          "uses_sqrt": true,
+          "note": "k=2 sqrt-halve u*rat[0/4]"
+        }
+      ]
+    },
+    "family_hv_high": {
+      "poly_minimax": 48.386801820957814,
+      "pade": 36.091778840068855,
+      "rational_minimax": 69.99441977164447,
+      "continued_fraction": 29.912668154808927,
+      "ss_pade": 28.842903553754,
+      "ss_minimax": 33.73628874664683
+    },
+    "laddergp_evolved_hv_high": 69.06941971480991,
+    "flatgp_noamp_hv_high": 80.37450577105898
+  },
+  "bessel": {
+    "window": [
+      6,
+      16
+    ],
+    "families": {
+      "poly_minimax": [
+        {
+          "family": "poly_minimax",
+          "cost": 0,
+          "error": 0.4688376981605105,
+          "digits": 0.32897747496597174,
+          "uses_sqrt": false,
+          "note": "deg=0"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 2,
+          "error": 0.04593984790832928,
+          "digits": 1.3378104469442726,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*P(x^2) m=0"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 4,
+          "error": 0.055454414573837596,
+          "digits": 1.256063875146145,
+          "uses_sqrt": false,
+          "note": "horner_x deg=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 5,
+          "error": 0.0005843816055881579,
+          "digits": 3.233303462685186,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*P(x^2) m=1"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 6,
+          "error": 0.036704536074300104,
+          "digits": 1.435280260807753,
+          "uses_sqrt": false,
+          "note": "horner_x deg=3"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 7,
+          "error": 3.5013222313695636e-06,
+          "digits": 5.455767918693432,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*P(x^2) m=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 8,
+          "error": 0.02770197803978791,
+          "digits": 1.5574892193437047,
+          "uses_sqrt": false,
+          "note": "horner_x deg=4"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 9,
+          "error": 4.2083863727171433e-08,
+          "digits": 7.375884394368594,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*P(x^2) m=3"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 10,
+          "error": 0.022224532215551762,
+          "digits": 1.653167371340543,
+          "uses_sqrt": false,
+          "note": "horner_x deg=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 11,
+          "error": 4.208386350512683e-08,
+          "digits": 7.3758843966600365,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*P(x^2) m=4"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 12,
+          "error": 0.018558383011732904,
+          "digits": 1.7314598664616732,
+          "uses_sqrt": false,
+          "note": "horner_x deg=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 13,
+          "error": 4.330991121292982e-11,
+          "digits": 10.363412706590504,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*P(x^2) m=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 14,
+          "error": 0.015919108589809508,
+          "digits": 1.798081254774586,
+          "uses_sqrt": false,
+          "note": "horner_x deg=7"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 15,
+          "error": 1.127986593019159e-13,
+          "digits": 12.947696062243104,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*P(x^2) m=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 16,
+          "error": 0.013941100878277837,
+          "digits": 1.8557029302205281,
+          "uses_sqrt": false,
+          "note": "horner_x deg=8"
+        }
+      ],
+      "pade": [
+        {
+          "family": "pade",
+          "cost": 2,
+          "error": 0.24580605217539392,
+          "digits": 0.6094074282273573,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 3,
+          "error": 0.24580605217539392,
+          "digits": 0.6094074282273573,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=0.5"
+        },
+        {
+          "family": "pade",
+          "cost": 4,
+          "error": 0.22172657800044648,
+          "digits": 0.6541822455995159,
+          "uses_sqrt": false,
+          "note": "[2/0]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 5,
+          "error": 0.006809567308811437,
+          "digits": 2.166880483001409,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [1/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 6,
+          "error": 0.019786584717950695,
+          "digits": 1.7036291611320904,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [0/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 7,
+          "error": 0.00016052930212095973,
+          "digits": 3.794445682337448,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [2/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 8,
+          "error": 0.00018942006665245703,
+          "digits": 3.7225740149061197,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [1/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 9,
+          "error": 2.2188733901362667e-06,
+          "digits": 5.653867478089715,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [3/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 10,
+          "error": 1.6423565789569494e-06,
+          "digits": 5.784532545474211,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [2/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 11,
+          "error": 2.011743560625945e-08,
+          "digits": 7.696427380128556,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [4/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 12,
+          "error": 1.0850958021002555e-08,
+          "digits": 7.964531916666374,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [3/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 13,
+          "error": 1.2874501464921195e-10,
+          "digits": 9.890269579003327,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [5/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 14,
+          "error": 5.463740571087783e-11,
+          "digits": 10.262509929974371,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [4/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 15,
+          "error": 6.125100426856989e-13,
+          "digits": 12.212886786233263,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [6/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 16,
+          "error": 2.1038726316646716e-13,
+          "digits": 12.676980555886912,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [4/2]"
+        }
+      ],
+      "rational_minimax": [
+        {
+          "family": "rational_minimax",
+          "cost": 3,
+          "error": 0.22765432096919197,
+          "digits": 0.6427241021962598,
+          "uses_sqrt": false,
+          "note": "[0/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 5,
+          "error": 0.04640372966649017,
+          "digits": 1.3334471119347697,
+          "uses_sqrt": false,
+          "note": "[1/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 6,
+          "error": 0.0013099944987705614,
+          "digits": 2.882730528129431,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [0/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 7,
+          "error": 0.011154089704077538,
+          "digits": 1.9525658671217374,
+          "uses_sqrt": false,
+          "note": "[2/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 8,
+          "error": 3.817867318067769e-06,
+          "digits": 5.41817916866951,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [1/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 9,
+          "error": 0.009828258091789471,
+          "digits": 2.007523447392582,
+          "uses_sqrt": false,
+          "note": "[3/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 10,
+          "error": 8.692337960525265e-09,
+          "digits": 8.060863396532614,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [2/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 11,
+          "error": 0.004538863849202343,
+          "digits": 2.3430528444496965,
+          "uses_sqrt": false,
+          "note": "[2/3]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 12,
+          "error": 1.4664491843063843e-11,
+          "digits": 10.83373298168288,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [3/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 13,
+          "error": 0.0031339416670870847,
+          "digits": 2.5039090914341045,
+          "uses_sqrt": false,
+          "note": "[2/4]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 14,
+          "error": 1.9872992140790302e-14,
+          "digits": 13.70173673921111,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [4/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 15,
+          "error": 0.0028414508876854483,
+          "digits": 2.546459846003742,
+          "uses_sqrt": false,
+          "note": "[4/3]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 16,
+          "error": 8.43769498715119e-15,
+          "digits": 14.073776177910212,
+          "uses_sqrt": true,
+          "note": "sqrt(x)*R(x^2) [1/5]"
+        }
+      ],
+      "continued_fraction": [
+        {
+          "family": "continued_fraction",
+          "cost": 3,
+          "error": 0.19808184151338798,
+          "digits": 0.7031553351226922,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 6,
+          "error": 0.0018405600716659976,
+          "digits": 2.735050003608612,
+          "uses_sqrt": true,
+          "note": "Thiele_x2 N=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 9,
+          "error": 1.7930698745338702e-05,
+          "digits": 4.746402785990971,
+          "uses_sqrt": true,
+          "note": "Thiele_x2 N=3"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 12,
+          "error": 5.7507987150096085e-08,
+          "digits": 7.240271832974427,
+          "uses_sqrt": true,
+          "note": "Thiele_x2 N=4"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 15,
+          "error": 2.5627677757711353e-10,
+          "digits": 9.591290745462432,
+          "uses_sqrt": true,
+          "note": "Thiele_x2 N=5"
+        }
+      ],
+      "ss_pade": [],
+      "ss_minimax": []
+    },
+    "family_hv_high": {
+      "poly_minimax": 90.27059441979651,
+      "pade": 81.89777801913304,
+      "rational_minimax": 95.86826180636132,
+      "continued_fraction": 63.34775535864689,
+      "ss_pade": null,
+      "ss_minimax": null
+    },
+    "laddergp_evolved_hv_high": 65.67922426117192,
+    "flatgp_noamp_hv_high": 94.29973194966021
+  },
+  "airy": {
+    "window": [
+      10,
+      20
+    ],
+    "families": {
+      "poly_minimax": [
+        {
+          "family": "poly_minimax",
+          "cost": 0,
+          "error": 0.47734628229625475,
+          "digits": 0.32116645549042494,
+          "uses_sqrt": false,
+          "note": "deg=0"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 2,
+          "error": 0.4325903452973452,
+          "digits": 0.36392317752493775,
+          "uses_sqrt": false,
+          "note": "horner_x deg=1"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 4,
+          "error": 0.40270827331071474,
+          "digits": 0.39500944807749006,
+          "uses_sqrt": false,
+          "note": "horner_x deg=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 6,
+          "error": 0.365500651410677,
+          "digits": 0.4371118446874877,
+          "uses_sqrt": false,
+          "note": "horner_x deg=3"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 8,
+          "error": 0.36012543951506704,
+          "digits": 0.44354619867653766,
+          "uses_sqrt": false,
+          "note": "horner_x deg=4"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 10,
+          "error": 0.22847105409397833,
+          "digits": 0.6411688146031604,
+          "uses_sqrt": false,
+          "note": "horner_x deg=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 12,
+          "error": 0.15093424230922356,
+          "digits": 0.8212122210666696,
+          "uses_sqrt": false,
+          "note": "horner_x deg=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 14,
+          "error": 0.1016814216571511,
+          "digits": 0.9927583903303302,
+          "uses_sqrt": false,
+          "note": "horner_x deg=7"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 16,
+          "error": 0.024220760909002714,
+          "digits": 1.6158122173700813,
+          "uses_sqrt": false,
+          "note": "horner_x deg=8"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 18,
+          "error": 0.023787540385323047,
+          "digits": 1.6236504613803593,
+          "uses_sqrt": false,
+          "note": "horner_x deg=9"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 20,
+          "error": 0.00811256394961457,
+          "digits": 2.090841866727135,
+          "uses_sqrt": false,
+          "note": "horner_x deg=10"
+        }
+      ],
+      "pade": [
+        {
+          "family": "pade",
+          "cost": 2,
+          "error": 1.936638540783805,
+          "digits": -0.2870485704394683,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 3,
+          "error": 1.9366385407838052,
+          "digits": -0.28704857043946835,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=0.5"
+        },
+        {
+          "family": "pade",
+          "cost": 4,
+          "error": 2.3233159630693825,
+          "digits": -0.3661082763892579,
+          "uses_sqrt": false,
+          "note": "[2/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 5,
+          "error": 2.3233159630693825,
+          "digits": -0.3661082763892579,
+          "uses_sqrt": false,
+          "note": "[1/1]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 6,
+          "error": 12.05712757640972,
+          "digits": -1.0812438562038627,
+          "uses_sqrt": false,
+          "note": "[3/0]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 7,
+          "error": 0.7022489583187259,
+          "digits": 0.15350889633680048,
+          "uses_sqrt": false,
+          "note": "[1/2]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 8,
+          "error": 0.702248958318726,
+          "digits": 0.15350889633680043,
+          "uses_sqrt": false,
+          "note": "[1/2]@x0=0.5"
+        },
+        {
+          "family": "pade",
+          "cost": 9,
+          "error": 0.7105832293599634,
+          "digits": 0.14838504661079693,
+          "uses_sqrt": false,
+          "note": "[2/2]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 10,
+          "error": 1.6071948392978692,
+          "digits": -0.20606852922298488,
+          "uses_sqrt": false,
+          "note": "[2/2]@x0=0.5"
+        },
+        {
+          "family": "pade",
+          "cost": 11,
+          "error": 0.5680870018106838,
+          "digits": 0.24558514754103977,
+          "uses_sqrt": false,
+          "note": "[1/4]@x0=0.5_x"
+        },
+        {
+          "family": "pade",
+          "cost": 12,
+          "error": 0.5680870018106838,
+          "digits": 0.24558514754103977,
+          "uses_sqrt": false,
+          "note": "[1/4]@x0=0.5"
+        },
+        {
+          "family": "pade",
+          "cost": 13,
+          "error": 0.49674238178810615,
+          "digits": 0.3038687846565123,
+          "uses_sqrt": false,
+          "note": "[2/4]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 14,
+          "error": 0.8194155911241024,
+          "digits": 0.08649577692821907,
+          "uses_sqrt": false,
+          "note": "[2/4]@x0=0.5"
+        },
+        {
+          "family": "pade",
+          "cost": 15,
+          "error": 0.48837700938229645,
+          "digits": 0.3112447888987729,
+          "uses_sqrt": false,
+          "note": "[1/6]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 16,
+          "error": 0.5424561969454321,
+          "digits": 0.26563532511617843,
+          "uses_sqrt": false,
+          "note": "[1/6]@x0=0.5"
+        },
+        {
+          "family": "pade",
+          "cost": 17,
+          "error": 0.40184777962697654,
+          "digits": 0.39593842698377923,
+          "uses_sqrt": false,
+          "note": "[2/6]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 18,
+          "error": 0.569064075755473,
+          "digits": 0.24483882994889059,
+          "uses_sqrt": false,
+          "note": "[2/6]@x0=0.5"
+        },
+        {
+          "family": "pade",
+          "cost": 19,
+          "error": 0.4503706444990677,
+          "digits": 0.3464299248786283,
+          "uses_sqrt": false,
+          "note": "[1/8]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 20,
+          "error": 0.5371212470399022,
+          "digits": 0.26992766778894417,
+          "uses_sqrt": false,
+          "note": "[1/8]@x0=0.5"
+        }
+      ],
+      "rational_minimax": [
+        {
+          "family": "rational_minimax",
+          "cost": 3,
+          "error": 0.46772383132830314,
+          "digits": 0.3300105014819093,
+          "uses_sqrt": false,
+          "note": "[0/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 5,
+          "error": 0.42999828781306926,
+          "digits": 0.3665332737106843,
+          "uses_sqrt": false,
+          "note": "[0/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 7,
+          "error": 0.4083996139672289,
+          "digits": 0.3889146770943868,
+          "uses_sqrt": false,
+          "note": "[2/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 9,
+          "error": 0.4059042443767041,
+          "digits": 0.3915764074170228,
+          "uses_sqrt": false,
+          "note": "[3/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 11,
+          "error": 0.3643845629571593,
+          "digits": 0.43844003006493343,
+          "uses_sqrt": false,
+          "note": "[3/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 13,
+          "error": 0.18670567110688047,
+          "digits": 0.7288424903368411,
+          "uses_sqrt": false,
+          "note": "[5/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 15,
+          "error": 0.052587087350947304,
+          "digits": 1.2791208828553309,
+          "uses_sqrt": false,
+          "note": "[5/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 17,
+          "error": 0.04267959819389436,
+          "digits": 1.3697796778838351,
+          "uses_sqrt": false,
+          "note": "[5/3]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 19,
+          "error": 0.01003060602133124,
+          "digits": 1.99867282732163,
+          "uses_sqrt": false,
+          "note": "[5/4]_x"
+        }
+      ],
+      "continued_fraction": [
+        {
+          "family": "continued_fraction",
+          "cost": 3,
+          "error": 0.681414047197452,
+          "digits": 0.1665889177927118,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 6,
+          "error": 39526.930047421425,
+          "digits": -4.596893085143912,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=3"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 9,
+          "error": 16507.343592447807,
+          "digits": -4.2176771910119175,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=4"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 12,
+          "error": 0.49159178213720084,
+          "digits": 0.3083953857577103,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=5"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 15,
+          "error": 26141.327369594732,
+          "digits": -4.417327635832689,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=6"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 18,
+          "error": 9001.094610339085,
+          "digits": -3.95429532658639,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=7"
+        }
+      ],
+      "ss_pade": [],
+      "ss_minimax": []
+    },
+    "family_hv_high": {
+      "poly_minimax": 13.480046076228337,
+      "pade": 3.458660046464567,
+      "rational_minimax": 12.021288224342166,
+      "continued_fraction": 3.1087363074048158,
+      "ss_pade": null,
+      "ss_minimax": null
+    },
+    "laddergp_evolved_hv_high": 15.984860170186462,
+    "flatgp_noamp_hv_high": 20.374072752993886
+  },
+  "exp2_wide": {
+    "window": [
+      7,
+      16
+    ],
+    "families": {
+      "poly_minimax": [
+        {
+          "family": "poly_minimax",
+          "cost": 0,
+          "error": 0.9922178991203826,
+          "digits": 0.003392942771413842,
+          "uses_sqrt": false,
+          "note": "deg=0"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 2,
+          "error": 0.8906457493303206,
+          "digits": 0.050295000456302474,
+          "uses_sqrt": false,
+          "note": "horner_x deg=1"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 4,
+          "error": 0.5598683226180783,
+          "digits": 0.25191410421667393,
+          "uses_sqrt": false,
+          "note": "horner_x deg=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 6,
+          "error": 0.222620372757899,
+          "digits": 0.6524350943971816,
+          "uses_sqrt": false,
+          "note": "horner_x deg=3"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 8,
+          "error": 0.06512768701907484,
+          "digits": 1.1862343453279869,
+          "uses_sqrt": false,
+          "note": "horner_x deg=4"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 10,
+          "error": 0.015553865290840935,
+          "digits": 1.8081616667090277,
+          "uses_sqrt": false,
+          "note": "horner_x deg=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 12,
+          "error": 0.003160098465223851,
+          "digits": 2.500299385028068,
+          "uses_sqrt": false,
+          "note": "horner_x deg=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 14,
+          "error": 0.000559138696194671,
+          "digits": 3.252480450573962,
+          "uses_sqrt": false,
+          "note": "horner_x deg=7"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 16,
+          "error": 8.759984141176462e-05,
+          "digits": 4.057496680065457,
+          "uses_sqrt": false,
+          "note": "horner_x deg=8"
+        }
+      ],
+      "pade": [
+        {
+          "family": "pade",
+          "cost": 2,
+          "error": 0.9744329006075018,
+          "digits": 0.011248061009364593,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 3,
+          "error": 29.365263406494318,
+          "digits": -1.4678339008191568,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=4"
+        },
+        {
+          "family": "pade",
+          "cost": 4,
+          "error": 0.9143762738677266,
+          "digits": 0.03887505149073539,
+          "uses_sqrt": false,
+          "note": "[2/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 5,
+          "error": 32.1418950174479,
+          "digits": -1.5070714782567975,
+          "uses_sqrt": false,
+          "note": "[2/0]@x0=4"
+        },
+        {
+          "family": "pade",
+          "cost": 6,
+          "error": 0.8033680565380834,
+          "digits": 0.09508544064647537,
+          "uses_sqrt": false,
+          "note": "[3/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 7,
+          "error": 0.7221054580433433,
+          "digits": 0.1413993723725038,
+          "uses_sqrt": false,
+          "note": "[1/2]@x0=4_x"
+        },
+        {
+          "family": "pade",
+          "cost": 8,
+          "error": 0.6494779908160278,
+          "digits": 0.18743556149488677,
+          "uses_sqrt": false,
+          "note": "[4/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 9,
+          "error": 0.3443274173655839,
+          "digits": 0.4630283948483096,
+          "uses_sqrt": false,
+          "note": "[2/2]@x0=4_x"
+        },
+        {
+          "family": "pade",
+          "cost": 10,
+          "error": 0.34432741736558437,
+          "digits": 0.46302839484830904,
+          "uses_sqrt": false,
+          "note": "[2/2]@x0=4"
+        },
+        {
+          "family": "pade",
+          "cost": 11,
+          "error": 0.13818514312669009,
+          "digits": 0.8595386473014679,
+          "uses_sqrt": false,
+          "note": "[3/2]@x0=4_x"
+        },
+        {
+          "family": "pade",
+          "cost": 12,
+          "error": 0.13818514312668864,
+          "digits": 0.8595386473014723,
+          "uses_sqrt": false,
+          "note": "[3/2]@x0=4"
+        },
+        {
+          "family": "pade",
+          "cost": 13,
+          "error": 0.01694863213581521,
+          "digits": 1.7708653464189448,
+          "uses_sqrt": false,
+          "note": "[3/3]@x0=4_x"
+        },
+        {
+          "family": "pade",
+          "cost": 14,
+          "error": 0.01694863213581299,
+          "digits": 1.7708653464190018,
+          "uses_sqrt": false,
+          "note": "[3/3]@x0=4"
+        },
+        {
+          "family": "pade",
+          "cost": 15,
+          "error": 0.004440356048367011,
+          "digits": 2.35258220474091,
+          "uses_sqrt": false,
+          "note": "[3/4]@x0=4_x"
+        },
+        {
+          "family": "pade",
+          "cost": 16,
+          "error": 0.004440356048359018,
+          "digits": 2.3525822047416916,
+          "uses_sqrt": false,
+          "note": "[3/4]@x0=4"
+        }
+      ],
+      "rational_minimax": [
+        {
+          "family": "rational_minimax",
+          "cost": 3,
+          "error": 0.8963394382508412,
+          "digits": 0.04752749453099407,
+          "uses_sqrt": false,
+          "note": "[0/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 5,
+          "error": 0.40422349259620016,
+          "digits": 0.3933784498300914,
+          "uses_sqrt": false,
+          "note": "[1/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 7,
+          "error": 0.09948474649341227,
+          "digits": 1.0022435023855993,
+          "uses_sqrt": false,
+          "note": "[2/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 9,
+          "error": 0.014311866817732211,
+          "digits": 1.8443037138460152,
+          "uses_sqrt": false,
+          "note": "[2/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 11,
+          "error": 0.0019687878235865983,
+          "digits": 2.705801085289357,
+          "uses_sqrt": false,
+          "note": "[3/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 13,
+          "error": 0.00019663748696630617,
+          "digits": 3.7063336847202333,
+          "uses_sqrt": false,
+          "note": "[3/3]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 15,
+          "error": 1.9391337527519878e-05,
+          "digits": 4.712392234201978,
+          "uses_sqrt": false,
+          "note": "[4/3]_x"
+        }
+      ],
+      "continued_fraction": [
+        {
+          "family": "continued_fraction",
+          "cost": 3,
+          "error": 21.823273384420663,
+          "digits": -1.3389198931894553,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 5,
+          "error": 25890.63303663094,
+          "digits": -4.413142669243471,
+          "uses_sqrt": false,
+          "note": "Euler exp2 CF N=0"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 6,
+          "error": 2.2986805906064767,
+          "digits": -0.3614786287837302,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=3"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 8,
+          "error": 0.9686689598380668,
+          "digits": 0.013824616632567186,
+          "uses_sqrt": false,
+          "note": "Euler exp2 CF N=1"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 9,
+          "error": 0.2966944746206472,
+          "digits": 0.5276905415298303,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=4"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 10,
+          "error": 81673.72365836093,
+          "digits": -4.912082356340472,
+          "uses_sqrt": false,
+          "note": "Euler exp2 CF N=2"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 12,
+          "error": 0.01784229460419951,
+          "digits": 1.7485492940260536,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=5"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 14,
+          "error": 0.03132586708602636,
+          "digits": 1.5040968990899215,
+          "uses_sqrt": false,
+          "note": "Euler exp2 CF N=4"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 15,
+          "error": 0.0038398535104540083,
+          "digits": 2.4156853435530428,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=6"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 16,
+          "error": 0.001467155849060986,
+          "digits": 2.8335237506473976,
+          "uses_sqrt": false,
+          "note": "Euler exp2 CF N=5"
+        }
+      ],
+      "ss_pade": [
+        {
+          "family": "ss_pade",
+          "cost": 3,
+          "error": 0.9444045872376141,
+          "digits": 0.024841912098240077,
+          "uses_sqrt": false,
+          "note": "k=1 Pade[1/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 4,
+          "error": 0.8733351553926114,
+          "digits": 0.05881905732037724,
+          "uses_sqrt": false,
+          "note": "k=2 Pade[1/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 5,
+          "error": 0.7361739175085613,
+          "digits": 0.13301957358151312,
+          "uses_sqrt": false,
+          "note": "k=3 Pade[1/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 6,
+          "error": 0.5096717812203042,
+          "digits": 0.29270941114263893,
+          "uses_sqrt": false,
+          "note": "k=2 Pade[2/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 7,
+          "error": 0.23741815023749857,
+          "digits": 0.6244860829944052,
+          "uses_sqrt": false,
+          "note": "k=3 Pade[2/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 8,
+          "error": 0.08243018831170945,
+          "digits": 1.0839137080097139,
+          "uses_sqrt": false,
+          "note": "k=4 Pade[2/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 9,
+          "error": 0.024097850775854912,
+          "digits": 1.6180216892844232,
+          "uses_sqrt": false,
+          "note": "k=5 Pade[2/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 10,
+          "error": 0.007276161479100152,
+          "digits": 2.1380976712490236,
+          "uses_sqrt": false,
+          "note": "k=4 Pade[3/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 11,
+          "error": 0.0010465259067099497,
+          "digits": 2.9802500162484544,
+          "uses_sqrt": false,
+          "note": "k=5 Pade[3/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 12,
+          "error": 0.00038362484150500364,
+          "digits": 3.4160932779892943,
+          "uses_sqrt": false,
+          "note": "k=5 Pade[2/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 13,
+          "error": 3.607485042045333e-05,
+          "digits": 4.442795460974771,
+          "uses_sqrt": false,
+          "note": "k=5 Pade[4/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 14,
+          "error": 6.956949988756733e-06,
+          "digits": 5.157581118632439,
+          "uses_sqrt": false,
+          "note": "k=5 Pade[2/2]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 15,
+          "error": 1.0375388810324182e-06,
+          "digits": 5.983995619433765,
+          "uses_sqrt": false,
+          "note": "k=5 Pade[5/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 16,
+          "error": 1.1697769075613706e-07,
+          "digits": 6.931896956248179,
+          "uses_sqrt": false,
+          "note": "k=5 Pade[3/2]"
+        }
+      ],
+      "ss_minimax": [
+        {
+          "family": "ss_minimax",
+          "cost": 3,
+          "error": 0.9903207977423177,
+          "digits": 0.004224100229153801,
+          "uses_sqrt": false,
+          "note": "k=1 poly(1)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 4,
+          "error": 0.5539757426298276,
+          "digits": 0.25650925164820687,
+          "uses_sqrt": false,
+          "note": "k=2 poly(1)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 5,
+          "error": 0.21251705304552757,
+          "digits": 0.6726062150422718,
+          "uses_sqrt": false,
+          "note": "k=1 poly(2)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 6,
+          "error": 0.05537828295218114,
+          "digits": 1.2566605140283886,
+          "uses_sqrt": false,
+          "note": "k=2 poly(2)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 7,
+          "error": 0.013881591649904592,
+          "digits": 1.8575607352399217,
+          "uses_sqrt": false,
+          "note": "k=3 poly(2)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 8,
+          "error": 0.0034697766665564155,
+          "digits": 2.459698477832638,
+          "uses_sqrt": false,
+          "note": "k=4 poly(2)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 9,
+          "error": 0.0005984576417305747,
+          "digits": 3.222966583125045,
+          "uses_sqrt": false,
+          "note": "k=3 poly(3)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 10,
+          "error": 7.549196408289214e-05,
+          "digits": 4.122099275393309,
+          "uses_sqrt": false,
+          "note": "k=4 poly(3)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 11,
+          "error": 9.398063069692015e-06,
+          "digits": 5.0269616447857945,
+          "uses_sqrt": false,
+          "note": "k=5 poly(3)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 12,
+          "error": 2.0288215081075186e-06,
+          "digits": 5.692756159695986,
+          "uses_sqrt": false,
+          "note": "k=4 poly(4)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 13,
+          "error": 1.209315323452667e-07,
+          "digits": 6.917460444068679,
+          "uses_sqrt": false,
+          "note": "k=5 poly(4)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 14,
+          "error": 1.3692420336756192e-08,
+          "digits": 7.863519777140667,
+          "uses_sqrt": false,
+          "note": "k=5 rat[2/2]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 15,
+          "error": 1.8959883156471868e-09,
+          "digits": 8.722164343403852,
+          "uses_sqrt": false,
+          "note": "k=4 rat[3/2]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 16,
+          "error": 5.961823351886018e-11,
+          "digits": 10.224620896206389,
+          "uses_sqrt": false,
+          "note": "k=5 rat[3/2]"
+        }
+      ]
+    },
+    "family_hv_high": {
+      "poly_minimax": 22.20428346974073,
+      "pade": 11.220864120487498,
+      "rational_minimax": 27.942148440886363,
+      "continued_fraction": 12.09175321750066,
+      "ss_pade": 34.37713160106447,
+      "ss_minimax": 56.10980833689228
+    },
+    "laddergp_evolved_hv_high": 55.06183083232402,
+    "flatgp_noamp_hv_high": 51.56903886351623
+  },
+  "cos_wide": {
+    "window": [
+      7,
+      16
+    ],
+    "families": {
+      "poly_minimax": [
+        {
+          "family": "poly_minimax",
+          "cost": 0,
+          "error": 1.0000169111375836,
+          "digits": -7.344351634777195e-06,
+          "uses_sqrt": false,
+          "note": "deg=0"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 2,
+          "error": 1.0000169111375836,
+          "digits": -7.344351634777195e-06,
+          "uses_sqrt": false,
+          "note": "horner_x deg=1"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 3,
+          "error": 0.30564254397462653,
+          "digits": 0.5147861941819795,
+          "uses_sqrt": false,
+          "note": "even_x2 m=1"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 4,
+          "error": 0.3056425439746264,
+          "digits": 0.5147861941819796,
+          "uses_sqrt": false,
+          "note": "horner_x deg=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 5,
+          "error": 0.02916100217684192,
+          "digits": 1.5351975546889978,
+          "uses_sqrt": false,
+          "note": "even_x2 m=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 6,
+          "error": 0.3056425439746264,
+          "digits": 0.5147861941819796,
+          "uses_sqrt": false,
+          "note": "horner_cheb_u deg=2"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 7,
+          "error": 0.001393500258223157,
+          "digits": 2.855892946473546,
+          "uses_sqrt": false,
+          "note": "even_x2 m=3"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 8,
+          "error": 0.029206207235440505,
+          "digits": 1.5345248375374811,
+          "uses_sqrt": false,
+          "note": "horner_x deg=4"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 9,
+          "error": 4.021524693564871e-05,
+          "digits": 4.395609260233592,
+          "uses_sqrt": false,
+          "note": "even_x2 m=4"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 10,
+          "error": 0.0292013452030564,
+          "digits": 1.5345971416745994,
+          "uses_sqrt": false,
+          "note": "horner_x deg=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 11,
+          "error": 8.336546815090884e-07,
+          "digits": 6.079013806641958,
+          "uses_sqrt": false,
+          "note": "even_x2 m=5"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 12,
+          "error": 0.0013956461741648218,
+          "digits": 2.855224670598776,
+          "uses_sqrt": false,
+          "note": "horner_x deg=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 13,
+          "error": 4.215091620185518e-08,
+          "digits": 7.375192981013485,
+          "uses_sqrt": false,
+          "note": "even_x2 m=6"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 14,
+          "error": 0.001393500258222491,
+          "digits": 2.855892946473754,
+          "uses_sqrt": false,
+          "note": "horner_x deg=7"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 15,
+          "error": 4.768826167289575e-10,
+          "digits": 9.321588508130791,
+          "uses_sqrt": false,
+          "note": "even_x2 m=7"
+        },
+        {
+          "family": "poly_minimax",
+          "cost": 16,
+          "error": 4.0263399317785886e-05,
+          "digits": 4.395089561721709,
+          "uses_sqrt": false,
+          "note": "horner_x deg=8"
+        }
+      ],
+      "pade": [
+        {
+          "family": "pade",
+          "cost": 2,
+          "error": 2.0,
+          "digits": -0.3010299956639812,
+          "uses_sqrt": false,
+          "note": "[1/0]@x0=0"
+        },
+        {
+          "family": "pade",
+          "cost": 3,
+          "error": 2.934802200544679,
+          "digits": -0.4675788360412988,
+          "uses_sqrt": false,
+          "note": "even_x2 [1/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 4,
+          "error": 1.1727691468902288,
+          "digits": -0.06921253206549072,
+          "uses_sqrt": false,
+          "note": "even_x2 [0/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 5,
+          "error": 1.1239099258720884,
+          "digits": -0.05073150672750141,
+          "uses_sqrt": false,
+          "note": "even_x2 [2/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 6,
+          "error": 0.7077593778324784,
+          "digits": 0.15011436751013524,
+          "uses_sqrt": false,
+          "note": "even_x2 [1/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 7,
+          "error": 0.21135284298250046,
+          "digits": 0.6749919059456417,
+          "uses_sqrt": false,
+          "note": "even_x2 [3/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 8,
+          "error": 0.11918756488113846,
+          "digits": 0.9237690531965977,
+          "uses_sqrt": false,
+          "note": "even_x2 [2/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 9,
+          "error": 0.023977787376392445,
+          "digits": 1.6201908952387678,
+          "uses_sqrt": false,
+          "note": "even_x2 [4/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 10,
+          "error": 0.01128309275518502,
+          "digits": 1.9475718416284389,
+          "uses_sqrt": false,
+          "note": "even_x2 [3/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 11,
+          "error": 0.0018291040136220182,
+          "digits": 2.7377615972804596,
+          "uses_sqrt": false,
+          "note": "even_x2 [5/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 12,
+          "error": 0.0007212596367478508,
+          "digits": 3.1419083711901727,
+          "uses_sqrt": false,
+          "note": "even_x2 [4/1]"
+        },
+        {
+          "family": "pade",
+          "cost": 13,
+          "error": 0.00010047029578252875,
+          "digits": 3.9979623191843743,
+          "uses_sqrt": false,
+          "note": "even_x2 [6/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 14,
+          "error": 3.196531590965446e-05,
+          "digits": 4.495320999124947,
+          "uses_sqrt": false,
+          "note": "even_x2 [4/2]"
+        },
+        {
+          "family": "pade",
+          "cost": 15,
+          "error": 4.167809142696655e-06,
+          "digits": 5.380092176985764,
+          "uses_sqrt": false,
+          "note": "even_x2 [7/0]"
+        },
+        {
+          "family": "pade",
+          "cost": 16,
+          "error": 9.45463641599531e-07,
+          "digits": 6.024355167565957,
+          "uses_sqrt": false,
+          "note": "even_x2 [5/2]"
+        }
+      ],
+      "rational_minimax": [
+        {
+          "family": "rational_minimax",
+          "cost": 3,
+          "error": 1.018977271623843,
+          "digits": -0.008164497138485858,
+          "uses_sqrt": false,
+          "note": "[0/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 4,
+          "error": 1.0216580319148487,
+          "digits": -0.009305553621641736,
+          "uses_sqrt": false,
+          "note": "even_x2 [0/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 5,
+          "error": 1.018977271623843,
+          "digits": -0.008164497138485858,
+          "uses_sqrt": false,
+          "note": "[0/1]_u"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 6,
+          "error": 0.06131436387560929,
+          "digits": 1.2124377730971625,
+          "uses_sqrt": false,
+          "note": "even_x2 [1/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 7,
+          "error": 0.30819572344735513,
+          "digits": 0.5111733918865842,
+          "uses_sqrt": false,
+          "note": "[2/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 8,
+          "error": 0.001399015408990123,
+          "digits": 2.8541775020896387,
+          "uses_sqrt": false,
+          "note": "even_x2 [2/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 9,
+          "error": 0.061314363955218276,
+          "digits": 1.2124377725332858,
+          "uses_sqrt": false,
+          "note": "[2/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 10,
+          "error": 2.6436377625227436e-05,
+          "digits": 4.577798053163343,
+          "uses_sqrt": false,
+          "note": "even_x2 [3/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 11,
+          "error": 0.029290158625666196,
+          "digits": 1.5332782763189143,
+          "uses_sqrt": false,
+          "note": "[4/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 12,
+          "error": 3.8197151130958673e-07,
+          "digits": 6.417969026989919,
+          "uses_sqrt": false,
+          "note": "even_x2 [4/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 13,
+          "error": 0.0013990154310650205,
+          "digits": 2.854177495236958,
+          "uses_sqrt": false,
+          "note": "[4/2]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 14,
+          "error": 4.24664348130932e-09,
+          "digits": 8.371954197827138,
+          "uses_sqrt": false,
+          "note": "even_x2 [5/1]"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 15,
+          "error": 0.0013972987060983932,
+          "digits": 2.8547107431032916,
+          "uses_sqrt": false,
+          "note": "[6/1]_x"
+        },
+        {
+          "family": "rational_minimax",
+          "cost": 16,
+          "error": 3.324851505226434e-11,
+          "digits": 10.478227746421288,
+          "uses_sqrt": false,
+          "note": "even_x2 [5/2]"
+        }
+      ],
+      "continued_fraction": [
+        {
+          "family": "continued_fraction",
+          "cost": 5,
+          "error": 1.912724198102178,
+          "digits": -0.28165235221360746,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=3"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 11,
+          "error": 0.07148350501240225,
+          "digits": 1.1457941611156675,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=5"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 15,
+          "error": 0.21504583339908256,
+          "digits": 0.6674689676614672,
+          "uses_sqrt": false,
+          "note": "Thiele_x N=6"
+        },
+        {
+          "family": "continued_fraction",
+          "cost": 16,
+          "error": 0.00629245154787883,
+          "digits": 2.2011801198510934,
+          "uses_sqrt": false,
+          "note": "Thiele_x2 N=6"
+        }
+      ],
+      "ss_pade": [
+        {
+          "family": "ss_pade",
+          "cost": 6,
+          "error": 0.10923189426789681,
+          "digits": 0.9616505348718764,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[1/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 7,
+          "error": 0.4528591987231586,
+          "digits": 0.3440368062051247,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[0/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 8,
+          "error": 0.0072645318738381315,
+          "digits": 2.1387923663844406,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[2/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 9,
+          "error": 0.008698717324620908,
+          "digits": 2.060544781853559,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[1/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 10,
+          "error": 0.0002432993162579944,
+          "digits": 3.613859111561567,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[3/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 11,
+          "error": 0.0001928174993123255,
+          "digits": 3.7148535538880423,
+          "uses_sqrt": false,
+          "note": "k=1 evenPade[2/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 12,
+          "error": 2.9680964487299732e-06,
+          "digits": 5.527521990700746,
+          "uses_sqrt": false,
+          "note": "k=2 evenPade[3/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 13,
+          "error": 2.514298129363546e-06,
+          "digits": 5.599583227739574,
+          "uses_sqrt": false,
+          "note": "k=2 evenPade[2/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 14,
+          "error": 1.6289448123707473e-08,
+          "digits": 7.788093629067092,
+          "uses_sqrt": false,
+          "note": "k=2 evenPade[4/0]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 15,
+          "error": 9.755589336357673e-09,
+          "digits": 8.010746489693643,
+          "uses_sqrt": false,
+          "note": "k=2 evenPade[3/1]"
+        },
+        {
+          "family": "ss_pade",
+          "cost": 16,
+          "error": 5.983646911289497e-11,
+          "digits": 10.223034041648082,
+          "uses_sqrt": false,
+          "note": "k=3 evenPade[4/0]"
+        }
+      ],
+      "ss_minimax": [
+        {
+          "family": "ss_minimax",
+          "cost": 6,
+          "error": 0.11045540964841938,
+          "digits": 0.9568130093269495,
+          "uses_sqrt": false,
+          "note": "k=1 evenPoly(1)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 8,
+          "error": 0.0023866832625913936,
+          "digits": 2.6222052125123074,
+          "uses_sqrt": false,
+          "note": "k=1 evenPoly(2)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 9,
+          "error": 0.003869739152327245,
+          "digits": 2.4123183085012183,
+          "uses_sqrt": false,
+          "note": "k=1 evenRat[1/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 10,
+          "error": 2.681856241837366e-05,
+          "digits": 4.57156450577229,
+          "uses_sqrt": false,
+          "note": "k=1 evenPoly(3)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 11,
+          "error": 2.4042371616239677e-05,
+          "digits": 4.619022694362968,
+          "uses_sqrt": false,
+          "note": "k=1 evenRat[2/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 12,
+          "error": 1.7809569863302954e-07,
+          "digits": 6.749346569489583,
+          "uses_sqrt": false,
+          "note": "k=1 evenPoly(4)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 13,
+          "error": 1.1517935050164851e-07,
+          "digits": 6.938625374793309,
+          "uses_sqrt": false,
+          "note": "k=1 evenRat[3/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 14,
+          "error": 6.553785292240377e-10,
+          "digits": 9.183507790589076,
+          "uses_sqrt": false,
+          "note": "k=1 evenPoly(5)"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 15,
+          "error": 4.141579301730758e-10,
+          "digits": 9.382834018483651,
+          "uses_sqrt": false,
+          "note": "k=1 evenRat[4/1]"
+        },
+        {
+          "family": "ss_minimax",
+          "cost": 16,
+          "error": 5.319289453353804e-11,
+          "digits": 10.274146376557779,
+          "uses_sqrt": false,
+          "note": "k=4 evenPoly(3)"
+        }
+      ]
+    },
+    "family_hv_high": {
+      "poly_minimax": 60.05459500498674,
+      "pade": 30.943924327341122,
+      "rational_minimax": 56.134463079658524,
+      "continued_fraction": 7.93015092542943,
+      "ss_pade": 49.71692731193951,
+      "ss_minimax": 57.92027076440022
+    },
+    "laddergp_evolved_hv_high": 52.64357036145181,
+    "flatgp_noamp_hv_high": 59.55804423265741
+  }
+}
