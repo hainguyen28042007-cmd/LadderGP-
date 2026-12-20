@@ -222,4 +222,49 @@ def run_tests():
     unseen_b, unseen_f = arch_n.evaluate_unseen(TARGETS["exp2"], n_test=501)
     assert 2 in unseen_b and len(unseen_f) == 1
     print("[ok] DAG peephole simplifier, pole-free sampler, dual-niche Archive, and unseen 100k evaluator verified")
+    # 13. PULSE & PULSE-Ray deterministic max_evals, flat bit-equivalence, and vectorized 106-bit dd Stage 2
+    from .dag import square_amp
+    from .pulse import pulse_search
+    from .screen import cf_core, enumerate_amplifiers, horner_core, predicted_front, predicted_front_dd
+    mini_amps = [square_amp()] + enumerate_amplifiers(2)[:5]
+    a_flat1, st_flat1 = pulse_search(TARGETS["erf"], max_evals=18, workers=1, seed=11,
+                                     cmax=12, cmin=5, use_ray=False, verbose=False, amps=mini_amps)
+    a_flat2, st_flat2 = pulse_search(TARGETS["erf"], max_evals=18, workers=1, seed=11,
+                                     cmax=12, cmin=5, use_ray=True, verbose=False, amps=mini_amps)
+    assert st_flat1["full"] == 18 and st_flat2["full"] == 18
+    assert st_flat1["portfolio_size"] == 1 and st_flat2["portfolio_size"] == 1
+    assert a_flat1.front() == a_flat2.front(), (a_flat1.front(), a_flat2.front())
+    for c_k in a_flat1.best:
+        r1 = a_flat1.best[c_k][1].ray[0]
+        r2 = a_flat2.best[c_k][1].ray[0]
+        assert np.array_equal(r1.theta, r2.theta) and r1.err == r2.err
+    a_ray1, st_ray1 = pulse_search(TARGETS["exp2_wide"], max_evals=20, workers=1, seed=5,
+                                   cmax=14, cmin=7, use_ray=True, verbose=False, amps=mini_amps)
+    a_ray2, st_ray2 = pulse_search(TARGETS["exp2_wide"], max_evals=20, workers=1, seed=5,
+                                   cmax=14, cmin=7, use_ray=True, verbose=False, amps=mini_amps)
+    assert st_ray1["full"] == 20 and st_ray1["portfolio_size"] >= 2 and st_ray1["ray_sweep_evals"] > 0
+    assert a_ray1.front() == a_ray2.front()
+    fr_dd4, rfl_dd4 = predicted_front_dd(TARGETS["exp2"], square_amp(), np.zeros(0), 4, cmax=16, return_meta=True)
+    max_dd_dig = max(-math.log10(v[0]) for v in fr_dd4.values())
+    assert max_dd_dig > 16.8 and rfl_dd4 < 1e-28, (max_dd_dig, rfl_dd4)
+    # 14. Step 2.2 controls: Euclidean CF seeds save ops vs Horner, post-ray, and oracle-ray
+    fr_cf = predicted_front(TARGETS["exp2"], identity(), np.zeros(0), 0, cmax=16, seed_style="cf")
+    saved_cf = 0
+    x_cf = np.linspace(0.05, 0.95, 25)
+    for e_cf in fr_cf.values():
+        if e_cf[2] >= 2:  # denominator degree m >= 2
+            hc, cc = horner_core(e_cf), cf_core(e_cf)
+            assert np.allclose(hc.eval(x_cf), cc.eval(x_cf), rtol=1e-7, atol=1e-8)
+            if cc.cost() < hc.cost():
+                saved_cf = max(saved_cf, hc.cost() - cc.cost())
+    assert saved_cf >= 2, saved_cf
+    a_post, st_post = pulse_search(TARGETS["exp2_wide"], max_evals=24, workers=1, seed=3,
+                                   cmax=14, cmin=7, use_ray=True, use_post_ray=True,
+                                   verbose=False, amps=mini_amps)
+    assert st_post["full"] == 24 and st_post["post_ray_evals"] > 0
+    a_ora, st_ora = pulse_search(TARGETS["exp2_wide"], max_evals=18, workers=1, seed=3,
+                                 cmax=14, cmin=7, use_ray=True, oracle_amp="y2",
+                                 seed_style="cf", verbose=False)
+    assert st_ora["full"] == 18 and st_ora["portfolio_size"] == 2
+    print(f"[ok] PULSE-Ray deterministic max_evals, flat bit-equivalence, CF seeds (-{saved_cf} ops), post-ray/oracle controls, and dd Stage 2 ({max_dd_dig:.2f} dig)")
     print("all tests passed")

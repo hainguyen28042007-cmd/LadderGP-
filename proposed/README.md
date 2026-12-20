@@ -1,16 +1,19 @@
-# Proposed algorithm
+# Proposed Algorithm (`laddergp`)
 
-`laddergp/` contains the LadderGP implementation: program representation,
-structural search, constant fitting, precision support, metrics, and CLI.
-The Python import name remains `laddergp`.
+`laddergp/` contains the Python implementation of **PULSE** (`screen.py`, `pulse.py`) and **LadderGP** (`search.py`, `dag.py`, `fitting.py`, `dd.py`, `targets.py`, `cli.py`).
 
 Install from the [workspace root](../README.md), then run:
 
 ```powershell
+# Run built-in smoke tests
 python -m laddergp tests
-python -m laddergp search --target exp2 --mode zero-knowledge --budget 300 --outdir results/exp2_zk_300s
+
+# Run PULSE (proposed algorithm)
+python -m laddergp search --target exp2_wide --mode pulse --K 6 --LA 3 --cmax 16 --workers 8 --budget 300 --seed 100 --outdir results/exp2_wide_pulse_300s
+
+# Run baseline modes (Legacy LadderGP or FlatGP)
+python -m laddergp search --target exp2 --mode zero-knowledge --workers 8 --budget 300 --outdir results/exp2_legacy_300s
+python -m laddergp search --target exp2 --no-amp --workers 8 --budget 300 --outdir results/exp2_flat_300s
 ```
 
-Comparison methods live in [baseline/](../baseline/README.md), experiment
-orchestration in [experiments/](../experiments/README.md), and shared evaluation
-conventions in [docs/DATA_AND_METRICS.md](../docs/DATA_AND_METRICS.md).
+See [docs/PULSE.md](../docs/PULSE.md) for the PULSE method, [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) for module flow, [experiments/](../experiments/README.md) for multi-seed study runners, [baseline/](../baseline/README.md) for comparison methods, and [docs/DATA_AND_METRICS.md](../docs/DATA_AND_METRICS.md) for evaluation conventions.

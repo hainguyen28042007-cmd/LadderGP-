@@ -50,6 +50,12 @@ def main():
     ap.add_argument("--no-screen", action="store_true", help="pulse ablation: flat ladder only (no pull-back screening)")
     ap.add_argument("--no-halving", action="store_true", help="pulse ablation: equal budget split instead of successive halving")
     ap.add_argument("--no-seeds", action="store_true", help="pulse ablation: start every ladder from the empty program")
+    ap.add_argument("--ray", action="store_true", help="pulse-ray: keep screened amplifier A fixed and evaluate/evolve across free rung rays k=1..K_max")
+    ap.add_argument("--post-ray", action="store_true", help="control: run flat GP then apply screened amplifier ray post-hoc")
+    ap.add_argument("--oracle-amp", choices=["y2"], default=None, help="control: bypass screening and provide oracle amplifier y^2")
+    ap.add_argument("--seed-style", choices=["horner", "cf", "both"], default="horner",
+                    help="pulse surrogate seed core realization: horner (default), cf (Euclidean continued fraction), or both")
+    ap.add_argument("--max-evals", type=int, default=None, help="pulse: deterministic evaluation-count budget")
     ap.add_argument("--snapshots", default=None,
                     help="comma-separated elapsed-second checkpoints to snapshot archive HV on unseen test (e.g. 60,150,300,600,900,1200)")
     a = ap.parse_args()
@@ -119,13 +125,14 @@ def main():
                 continue
             if a.mode == "pulse":
                 from .pulse import pulse_search
-                if a.precision != "f64":
-                    ap.error("--mode pulse currently supports --precision f64 only")
                 arch, st = pulse_search(tg, budget_s=a.budget, seed=run_seed, workers=n_workers,
                                         cmax=cmax_hi, cmin=cmin_hi, K=a.K, LA=a.LA,
                                         portfolio_size=a.portfolio, use_screen=not a.no_screen,
                                         use_halving=not a.no_halving, use_seeds=not a.no_seeds,
-                                        lazy_lawson=not a.no_lawson, snapshot_times=snap_times)
+                                        lazy_lawson=not a.no_lawson, precision=a.precision,
+                                        use_ray=a.ray, use_post_ray=a.post_ray,
+                                        oracle_amp=a.oracle_amp, seed_style=a.seed_style,
+                                        max_evals=a.max_evals, snapshot_times=snap_times)
             else:
                 arch, st = search(tg, K=a.K, LA=a.LA, budget_s=a.budget, seed=run_seed,
                                   use_racing=not a.no_race, use_fingerprint=not a.no_fp,
@@ -141,6 +148,11 @@ def main():
             unseen_archive = [(c, entry[0]) for c, entry in unseen_best.items()]
             hv_full = discrete_hv_from_points(unseen_archive, a.cmax, cmin=1)
             hv_high = discrete_hv_from_points(unseen_archive, cmax_hi, cmin=cmin_hi)
+            front_f64, hv_high_f64 = None, None
+            if a.precision == "dd":
+                ub64, front_f64 = arch.evaluate_unseen(tg, n_test=100_001, precision="f64")
+                hv_high_f64 = discrete_hv_from_points([(c, v[0]) for c, v in ub64.items()],
+                                                      cmax_hi, cmin=cmin_hi)
             hvs_full.append(hv_full)
             hvs_high.append(hv_high)
             seed_runs.append({
@@ -165,12 +177,21 @@ def main():
             front_structures = []
             for c, e in unseen_front:
                 _, ind, k = unseen_best[c]
+                rp_c = next((r for r in ind.ray if r.k == k), None)
+                c_copy = ind.core.copy()
+                a_copy = ind.amp.copy()
+                if rp_c is not None and len(rp_c.theta) == c_copy.n_consts():
+                    c_copy.set_consts(rp_c.theta)
+                if rp_c is not None and k > 0 and len(rp_c.betas) and a_copy.n_consts():
+                    a_copy.set_consts(rp_c.betas[-1])
                 front_structures.append({
                     "ops": int(c),
                     "error": float(e),
                     "core_ops": int(ind.core.cost()),
                     "amp_ops": int(ind.amp.cost()),
                     "k": int(k),
+                    "core_code": c_copy.to_code("core"),
+                    "amp_code": a_copy.to_code("amp", "y"),
                 })
                 dig = -math.log10(e) if e > 0 and math.isfinite(e) else 0.0
                 p_err = ref_by_cost.get(c)
@@ -185,6 +206,8 @@ def main():
             hi_note = f" (Paper HV={ref_hv_high:.2f})" if ref_hv_high is not None else ""
             full_note = f" (Paper HV={ref_hv_full:.2f}*)" if ref_hv_full is not None else ""
             print(f"High-accuracy window HV({cmin_hi}..{cmax_hi}): {hv_high:.2f}{hi_note}")
+            if hv_high_f64 is not None:
+                print(f"Float64 evaluation   HV({cmin_hi}..{cmax_hi}): {hv_high_f64:.2f}")
             print(f"Full-range discrete  HV(1..{a.cmax}): {hv_full:.2f}{full_note}")
             if ref_pts and min(c for c, _ in ref_pts) > 1:
                 print(f"  *Note: Paper only prints {a.target} programs from {min(c for c, _ in ref_pts)} ops upward; "
@@ -244,7 +267,9 @@ def main():
                     milestone_seconds=st.get("milestone_seconds"),
                     stats=stats_summary,
                     best_program=best_prog,
-                    hv_snapshots=hv_snapshots)
+                    hv_snapshots=hv_snapshots,
+                    front_f64=front_f64,
+                    hv_high_f64=hv_high_f64)
                 print("saved seed front:", pareto_path, search_path)
             if not best_prog:
                 continue

@@ -81,32 +81,32 @@ lazy (vì Lawson thường trực làm giảm HV).
 | sàng lọc thuần | (front dự đoán, không GP) | GP thêm được gì so với lõi cổ điển + ladder? |
 
 Runner: `experiments/run_search_techniques.py --phase pulse_main` (PULSE, LadderGP, FlatGP × 9
-hàm × seed 100..109) và `--phase pulse_ablation`. Phải chạy **một search tại một thời điểm**
-(`--jobs 1`).
+hàm × seed 100..109; `airy` dùng `cmax=20`, 8 hàm kia `cmax=16`), `--phase pulse_ablation`,
+và `--phase screen_only`. Phải chạy **một search tại một thời điểm** (`--jobs 1`).
 
-## 6. Kết quả pilot (seed 0, 1 seed, không dùng để kết luận)
+## 6. Kết quả chính thức (N=10, held-out seeds 100..109, 300 s × 8 workers)
 
-Cùng ngân sách **120 s × 8 worker**, seed 0, HV trên tập unseen U (100,001 điểm). `airy` dùng
-cửa sổ `10..16` (cmax mặc định 16) ở mọi nhánh, nên không so trực tiếp được với số `10..20` đã công bố.
+Toàn bộ bảng đầy đủ (kèm IQR, `p_Holm`, Cliff's δ, chẩn đoán screening và chứng minh cực điểm `TaylorModel`) nằm trong [`results/SUMMARY_SEARCH_TECHNIQUES_300s.md`](../results/SUMMARY_SEARCH_TECHNIQUES_300s.md) và [`results/AUDIT_POLES_PULSE.md`](../results/AUDIT_POLES_PULSE.md).
 
-| Hàm | PULSE | FlatGP | LadderGP (zk) | Ladder sống sót cuối | Ghi chú |
-|---|---:|---:|---:|---|---|
-| exp2 | **108.77** | 78.58 | 82.43 | y², k=2 | |
-| exp2_wide | **65.22** | 39.09 | 44.66 | y², k=5 | `--no-screen`: 52.82 → riêng ladder đóng góp ≈ +12..16 |
-| tanh | **112.84** | 90.07 | 60.86 | phẳng | |
-| bessel | **94.59** | 81.65 | 50.63 | phẳng | |
-| cos | **110.45** | 89.95 | – | phẳng | |
-| erf | **66.49** | 52.21 | – | phẳng | |
-| cos_wide | **81.42** | 65.18 | – | phẳng | |
-| airy (10..16) | **14.39** | 10.59 | – | phẳng | |
-| log1p | 77.03 | 77.45 | – | phẳng | hoà, đúng tính chất 3 |
+| Hàm (cửa sổ) | PULSE Med | FlatGP Med | `LadderGP-AOS` (`full`) | Legacy Med | `screen_only` | `p_Holm` (`vs Flat` / `vs full`) | `final k>0` |
+|---|---:|---:|---:|---:|---:|---|---:|
+| `exp2` (`7..16`) | **115.81** | 98.03 | 102.44 | 101.71 | 103.49 | **0.0016** / **0.0108** | **9/10** |
+| `cos` (`7..16`) | **111.15** | 98.90 | 95.73 | 92.00 | 100.31 | **0.0016** / **0.0016** | 0/10 |
+| `erf` (`5..16`) | **68.12** | 58.17 | 66.20 | 57.72 | 57.51 | **0.0068** / 0.3718 | 0/10 |
+| `tanh` (`7..16`) | **115.76** | 86.05 | 74.94 | 69.26 | 109.28 | **0.0016** / **0.0016** | 0/10 |
+| `log1p` (`7..16`) | **74.78** | 72.28 | 64.13 | 67.93 | 48.78 | 0.3075 / **0.0016** | 0/10 |
+| `bessel` (`6..16`) | **116.11** | 102.66 | 79.82 | 78.85 | 26.90 | 0.1779 / **0.0023** | 0/10 |
+| `airy` (`10..20`) | **27.08** | 22.17 | 16.68 | 16.52 | 15.38 | **0.0108** / **0.0016** | 0/10 |
+| `exp2_wide` (`7..16`) | 74.55 | 52.26 | **84.59** *(IQR 58.3–84.6)* | 59.03 | 63.12 | **0.0016** / 0.4727 | **10/10** |
+| `cos_wide` (`7..16`) | **81.77** | 73.71 | 68.38 | 65.63 | 65.40 | **0.0016** / **0.0016** | 0/10 |
 
-Nhận xét:
-- Trên 6/9 hàm, ladder sống sót cuối là ladder phẳng. Trên các hàm này, lợi ích đến từ lõi gieo
-  hạt (các họ R(x), R(x²), x·R(x²)) chứ không từ khuếch đại. Bài phải nói thẳng điều này và dùng
-  `--no-screen` / `--no-seeds` để tách hai đóng góp.
-- Khuếch đại chỉ thắng ở họ 2^x, đúng với tiên đoán của sàng lọc (lợi ích biên dự đoán chỉ vượt
-  τ ở exp2 và exp2_wide).
+Kết quả đối chiếu `LadderGP-AOS` (`full`), ablation (`N=10`, Holm `m=4`) và kiểm chứng cực điểm:
+- **Đối đầu `PULSE` vs `LadderGP-AOS` (`full`, Holm `m=9`):** PULSE thắng có ý nghĩa trên **`7/9` hàm** (`p_Holm ≤ 0.0108`, `δ = +0.780..+1.000`), hòa trên `erf` (`+1.91`, `p_Holm = 0.3718`) và `exp2_wide` (`-10.04`, `p_Holm = 0.4727`, nơi `full` có IQR rất rộng `58.29–84.62` còn PULSE ổn định `71.72–81.32`). Bản thân `full` đạt `0/9` thắng có ý nghĩa trước `legacy` và vẫn thua `flat` trên `6/9` hàm (`bessel` `-22.84`, `p_Holm = 0.0061`) do bandit AOS đóng băng sớm (`restarts = 0`).
+- **Đóng góp độc lập của khuếch đại (`pulse` vs `pulse_noscreen`):** trên `exp2_wide`, PULSE thắng **`+14.63` HV (`p_Holm = 0.0040`, Cliff's `δ = +0.880`)** ngay cả khi `flat` cũng được gieo cùng các lõi Horner; trên `exp2` dương `+5.86` (`p_Holm = 0.1779`); trên `tanh`/`erf` hòa đúng như lý thuyết.
+- **Khởi tạo từ lõi rỗng (`pulse_noseeds`, target-agnostic không hạt giống):** vẫn đạt trung vị cao hơn cả `legacy` và `flat` trên **4/4 hàm** (`exp2`: `118.35`, `exp2_wide`: `68.97`, `erf`: `61.01`, `tanh`: `104.71`); gieo lõi Horner cộng thêm có ý nghĩa ở `erf` (`+7.11`, `p_Holm = 0.0007`) và `tanh` (`+11.05`, `p_Holm = 0.0108`).
+- **Đóng góp của GP (`pulse` vs `screen_only`):** **`90/90` runs** (`10/10` trên cả 9 hàm) vượt `screen_only` từ `+6.48` đến `+89.21` HV.
+- **Successive halving (`pulse` vs `pulse_nohalving`):** nhỉnh hơn nhẹ khi `portfolio > 1` (`exp2` `+2.78`, `exp2_wide` `+1.83`, `ns` sau Holm).
+- **Chứng minh cực điểm liên tục (`TaylorModel DEG=10, dps=60`):** **`195/197` (`99.0%`) sạch cực điểm**, trong đó **PULSE chính đạt `70/70` (`100.0%`)** sạch tuyệt đối (`2` ca `POLE/FAIL` đều nằm ở `pulse_noseeds`).
 
 ### Các phương án đã thử và bị loại (nên nêu ngắn trong bài)
 - **Chỉ một elite cho mỗi mức chi phí:** trên tanh, GP bị kẹt trong lưu vực của lõi Horner

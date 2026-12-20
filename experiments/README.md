@@ -7,22 +7,22 @@ workspace path from their own location.
 
 | Purpose | Modules |
 |---|---|
-| Standard targets | `run_batch_10seeds_300s`, `run_batch_10seeds_600s`, `run_remaining_and_tg` |
-| Wide domains | `run_wide_stress_test`, `run_optional_batch` |
-| Component ablations | `run_component_ablation` |
-| Search techniques (AOS, lazy Lawson, immigrants) | `run_search_techniques` |
-| Extended precision | `run_exp2_dd`, `run_cluster_b_overnight` |
-| Statistical analysis | `analyze_10seeds` |
-| Certification and audit | `certify_programs`, `audit_poles_and_dd` |
+| PULSE, ablations, `screen_only`, `LadderGP-AOS (full)`, `legacy`, `flat` | `run_search_techniques` |
+| Statistical analysis (Holm-Bonferroni, Cliff's delta) | `analyze_10seeds` |
+| Continuous pole-free Taylor Model audit & certification | `audit_poles_and_dd`, `certify_programs` |
 
 ```powershell
-python -m experiments.run_component_ablation --help
+python -m experiments.run_search_techniques --phase pulse_main --jobs 1 --workers 8
+python -m experiments.run_search_techniques --phase pulse_ablation --jobs 1 --workers 8
+python -m experiments.run_search_techniques --phase screen_only --workers 8
+python -m experiments.run_search_techniques --phase main --jobs 1 --workers 8
+python -m experiments.run_search_techniques --report-only
+python -m experiments.audit_poles_and_dd --pulse --workers 8
 python -m experiments.analyze_10seeds --help
 python -m baseline.run_baselines --help
 python -m baseline.run_external --help
 ```
 
 Search artifacts and reports go to `results/`; classical baseline reports go to
-`results/baselines/`. Runners that maintain recovery copies use `backups/` inside
-the workspace. Batch commands launch substantial experiments; `--help` only
-prints options where supported.
+`results/baselines/`. Batch commands launch substantial experiments; `--help`
+only prints options where supported.

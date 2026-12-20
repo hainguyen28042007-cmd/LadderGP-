@@ -185,12 +185,100 @@ def audit_step3_section(out_md: Path):
     print(f"Updated Section 3 in {out_md}", flush=True)
 
 
+def audit_pulse_section(out_md: Path, budget: int = 300, workers: int = 8, seeds_filter=None):
+    """Audit continuous Taylor Model pole-freeness across all PULSE & screen_only runs."""
+    cert_targets = {"exp2", "cos", "erf", "tanh", "log1p", "exp2_wide", "cos_wide"}
+    prefixes = (f"st_pulse_*_{budget}s", f"st_pulse_noscreen_*_{budget}s",
+                f"st_pulse_nohalving_*_{budget}s", f"st_pulse_noseeds_*_{budget}s",
+                f"st_flat_clean_*_{budget}s", f"st_screen_only_*_{budget}s",
+                "exp2_dd_pulse_*", "exp2_dd_flatclean_*", "check_pulse_*")
+    folders = []
+    for pat in prefixes:
+        for p in sorted(RESULTS_DIR.glob(pat)):
+            if p.is_dir() and (p / "seed_fronts").exists() and p.name not in folders:
+                folders.append(p.name)
+
+    jobs = []
+    for folder in folders:
+        is_screen = folder.startswith("st_screen_only_")
+        for jf in sorted((RESULTS_DIR / folder / "seed_fronts").glob("*_front.json")):
+            d = json.loads(jf.read_text(encoding="utf-8"))
+            if seeds_filter is not None and not is_screen and int(d.get("seed", -1)) not in seeds_filter:
+                continue
+            if d.get("target") in cert_targets and d.get("best_program") is not None:
+                jobs.append((folder, jf.name, len(jobs)))
+
+    if not jobs:
+        print("No certifiable PULSE/screen_only best_program ASTs found.", flush=True)
+        return
+
+    workers = max(1, int(workers))
+    print(f"Auditing {len(jobs)} PULSE ASTs across {len(folders)} folders with {workers} workers...", flush=True)
+    res_list = [None] * len(jobs)
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        for idx, res in ex.map(_cert_worker, jobs):
+            res_list[idx] = res
+
+    by_folder = {}
+    for r in res_list:
+        by_folder.setdefault(r["folder"], []).append(r)
+
+    lines = [
+        f"# Kiểm tra cực điểm & Taylor Model (DEG=10, dps=60) cho PULSE ({budget}s)",
+        "",
+        "> Phạm vi: 7 hàm sơ cấp hỗ trợ Taylor Model (`exp2`, `cos`, `erf`, `tanh`, `log1p`, `exp2_wide`, `cos_wide`). `bessel` (`sqrt`) và `airy` không nằm trong bộ chứng minh interval này.",
+        "",
+        "| Bộ thí nghiệm (`folder`) | Target | Số mẫu | Không cực điểm (`IV`) | `POLE/FAIL` | Cận `IV digits` (Min – Max) | Cận `f64 digits` (Min – Max) | Ghi chú seed có cực điểm |",
+        "|---|---|---:|---:|---:|---:|---:|---|",
+    ]
+    tot_all = tot_pf = tot_fl = 0
+    by_target = {}
+    for folder in folders:
+        rows = by_folder.get(folder, [])
+        if not rows:
+            continue
+        tgt = rows[0]["target"]
+        n = len(rows)
+        pf = [r for r in rows if r["iv_pole_free"]]
+        fails = [r for r in rows if r["iv_pole_free"] is False]
+        tot_all += n; tot_pf += len(pf); tot_fl += len(fails)
+        bt = by_target.setdefault(tgt, [0, 0, 0])
+        bt[0] += n; bt[1] += len(pf); bt[2] += len(fails)
+        iv_rng = f"`{min(r['iv_bound_digits'] for r in pf):.2f} – {max(r['iv_bound_digits'] for r in pf):.2f}`" if pf else "-"
+        f64_rng = f"`{min(r['f64_digits'] for r in rows if math.isfinite(r['f64_digits'])):.2f} – {max(r['f64_digits'] for r in rows if math.isfinite(r['f64_digits'])):.2f}`"
+        fail_s = ", ".join(f"s{r['seed']}({r['ops']}op)" for r in fails) if fails else "-"
+        lines.append(f"| `{folder}` | `{tgt}` | `{n}` | `{len(pf)}/{n}` | `{len(fails)}/{n}` | {iv_rng} | {f64_rng} | {fail_s} |")
+
+    lines.extend([
+        "",
+        f"**Tổng hợp PULSE (`{tot_all}` ASTs):** **`{tot_pf}/{tot_all}` (`{100*tot_pf/tot_all:.1f}%`) không cực điểm**, **`{tot_fl}/{tot_all}` (`{100*tot_fl/tot_all:.1f}%`) `POLE/FAIL`**.",
+        "",
+        "| Target | Tổng mẫu | Không cực điểm (`IV`) | Tỷ lệ `POLE/FAIL` |",
+        "|---|---:|---:|---:|",
+    ])
+    for tgt, (n, pf_c, fl_c) in by_target.items():
+        lines.append(f"| **`{tgt}`** | `{n}` | `{pf_c}/{n}` (`{100*pf_c/n:.1f}%`) | `{fl_c}/{n}` (`{100*fl_c/n:.1f}%`) |")
+
+    out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Saved PULSE pole/interval audit to {out_md}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dd-only", action="store_true")
     ap.add_argument("--step3-only", action="store_true")
+    ap.add_argument("--pulse", action="store_true", help="audit PULSE & screen_only runs into results/AUDIT_POLES_PULSE.md")
+    ap.add_argument("--budget", type=int, default=300)
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--seed0", type=int, default=None, help="optional start seed filter for --pulse")
+    ap.add_argument("--seeds", type=int, default=10, help="seed count when --seed0 is set")
     args = ap.parse_args()
     out_md = RESULTS_DIR / "AUDIT_POLES_AND_DD.md"
+    if args.pulse:
+        s_flt = set(range(args.seed0, args.seed0 + args.seeds)) if args.seed0 is not None else None
+        audit_pulse_section(RESULTS_DIR / "AUDIT_POLES_PULSE.md", budget=args.budget,
+                            workers=args.workers, seeds_filter=s_flt)
+        return
     if args.dd_only:
         tighten_dd_section(out_md)
         return

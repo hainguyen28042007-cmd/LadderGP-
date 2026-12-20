@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: PULSE
+## Unreleased: PULSE (validated N=10 held-out 100..109)
 
 - Add PULSE (`--mode pulse`; `proposed/laddergp/screen.py`, `proposed/laddergp/pulse.py`):
   target-agnostic amplifier library (531 programs, <= 3 ops, cached), pull-back screening of every
@@ -8,7 +8,18 @@
   `R(x)`, `R(x^2)`, `x R(x^2)`, greedy submodular portfolio with marginal-gain threshold,
   Horner-seeded flat core GP per ladder, and successive halving across ladders.
 - Ablation flags `--no-screen`, `--no-halving`, `--no-seeds`, `--portfolio N`; study phases
-  `pulse_main` / `pulse_ablation` in `experiments/run_search_techniques.py`; design notes in `docs/PULSE.md`.
+  `pulse_main`, `pulse_ablation`, `screen_only`, and `main` (`LadderGP-AOS`) in `experiments/run_search_techniques.py`
+  (`airy` aligned to `cmax=20`, Windows BLAS thread pinning, clean `Ctrl+C` handling, and atomic JSON saves).
+- Complete full held-out `N=10` (`100..109`, `300s × 8`) validation (`results/SUMMARY_SEARCH_TECHNIQUES_300s.md`,
+  `results/AUDIT_POLES_PULSE.md`): PULSE achieves higher median than `FlatGP`, `Legacy`, `screen_only`
+  (`90/90` runs), and all 5 human-crafted baseline families across `9/9` targets, and higher median than
+  every equal-budget baseline on `8/9` targets (statistical tie with `LadderGP-AOS (full)` on `exp2_wide`,
+  `p_Holm=0.4727`, bimodal IQR `58.29–84.62`); statistically significant wins (`p_Holm <= 0.0108`) on `7/9`
+  vs `FlatGP`, `8/9` vs `Legacy`, and `7/9` vs `LadderGP-AOS`; proves independent amplifier gain on `exp2_wide`
+  (`+14.63`, `p_Holm=0.0040`), and certifies `195/197` (`99.0%`) ASTs pole-free (`70/70 = 100%` on main PULSE;
+  7 elementary targets excluding `bessel`/`airy`).
+- Remove legacy `v0.3.5` reports, batch runners, and local backup utilities to keep the repository clean for
+  artifact evaluation (legacy `v0.3.5` artifacts remain preserved in Git tag `v0.3.5`).
 
 ## Unreleased: search techniques
 

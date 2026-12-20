@@ -14,11 +14,10 @@ fig_*.png
 !figures/*.png
 laddergp_results.json
 
-# Generated search runs and recovery copies
+# Generated per-run search outputs
 /results/*/
 !/results/baselines/
 !/results/baselines/**
-/backups/
 
 # Third-party baseline repositories (shallow clones; see baseline/repos/REPOS.md)
 /baseline/repos/*/
