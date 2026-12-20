@@ -176,6 +176,9 @@ def pulse_search(tg, budget_s=300, seed=0, workers=8, cmax=16, cmin=7, K=6, LA=3
     def elapsed():
         return time.perf_counter() - t_start
 
+    for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"):
+        os.environ.setdefault(var, "1")
     with ProcessPoolExecutor(max_workers=workers, initializer=_init_worker_env) as ex:
         mapper = lambda f, it: ex.map(f, it, chunksize=4)  # noqa: E731
         # ---- 1-2. screen and select -------------------------------------------------

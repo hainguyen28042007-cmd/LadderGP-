@@ -1,12 +1,14 @@
 # Kỹ thuật tìm kiếm bổ sung cho LadderGP (hướng GECCO 2027)
 
 Cả ba kỹ thuật đều là cờ CLI, **mặc định tắt**: khi không bật, luồng số ngẫu nhiên và
-hành vi trùng với các lần chạy đã công bố trong `results/MASTER_SUMMARY.md`.
+hành vi trùng với cấu hình `legacy` (`v0.3.5`, lưu tại Git tag `v0.3.5`).
 Mã nằm trong `proposed/laddergp/search.py`, có self-test trong `python -m laddergp tests`.
 
-## 1. Động cơ, lấy từ kết quả hiện có
+> **Kết quả thực nghiệm (9 hàm × 10 seeds, held-out `100..109`):** `LadderGP-AOS` (`full = --aos --lazy-lawson --stagnation 60`) không giải quyết được bài toán miền hẹp (`0/9` thắng có ý nghĩa trước `legacy`, thua `flat` `6/9` do bandit đóng băng sớm với `restarts=0`), và thua **PULSE** có ý nghĩa trên **7/9** hàm (`p_Holm ≤ 0.0108`). Xem chi tiết tại [`results/SUMMARY_SEARCH_TECHNIQUES_300s.md`](../results/SUMMARY_SEARCH_TECHNIQUES_300s.md) và [`docs/PULSE.md`](PULSE.md).
 
-| Quan sát (MASTER_SUMMARY) | Nguyên nhân | Kỹ thuật |
+## 1. Động cơ, lấy từ kết quả nền `v0.3.5`
+
+| Quan sát (`v0.3.5`) | Nguyên nhân | Kỹ thuật |
 |---|---|---|
 | FlatGP thắng có ý nghĩa ở 4/7 hàm miền hẹp (`tanh`, `log1p`, `bessel`, `airy`) | Tỉ lệ đề xuất cố định 60/40 dành ngân sách cho luồng `k>0` ngay cả khi khuếch đại không có lợi | **AOS** |
 | LadderGP thắng trên `exp2_w2..w16`, `exp2_wide`, `dd` | Ở đây luồng khuếch đại mới là nơi tạo ra cải thiện | **AOS** (dồn ngân sách vào luồng khuếch đại) |

@@ -15,7 +15,7 @@ def _load_recorded_front(front_file):
 def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=None,
                     *, mode=None, budget_s=None, hv_high=None, cmin_high=None, cmax=15,
                     front_structures=None, milestone_seconds=None, stats=None,
-                    best_program=None, hv_snapshots=None):
+                    best_program=None, hv_snapshots=None, front_f64=None, hv_high_f64=None):
     """Save one seed's archive/front as JSON plus Paper-style accuracy & error PNGs."""
     import os
     import matplotlib
@@ -54,9 +54,15 @@ def save_seed_front(outdir, target_name, seed, front, hypervolume=None, archive=
         payload["best_program"] = best_program
     if hv_snapshots is not None:
         payload["hv_snapshots"] = hv_snapshots
-    with open(json_path, "w", encoding="utf-8") as fh:
+    if front_f64 is not None:
+        payload["front_f64"] = [[int(c), float(e)] for c, e in front_f64]
+    if hv_high_f64 is not None:
+        payload["hypervolume_high_f64"] = float(hv_high_f64)
+    tmp_path = json_path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=2)
         fh.write("\n")
+    os.replace(tmp_path, json_path)
 
     kind_str = "rel." if TARGETS[target_name].kind == "rel" else "abs."
     ref_front = paper_front(target_name, n_test=100_001, unseen=True)
@@ -127,9 +133,11 @@ def save_combined_fronts(outdir, target_name, seed_runs, *, mode=None, budget_s=
         "paper_reference_front": [[int(c), float(e)] for c, e in ref_front],
     }
     json_path = os.path.join(combined_dir, f"{target_name}_{len(seed_runs)}seeds_front.json")
-    with open(json_path, "w", encoding="utf-8") as fh:
+    tmp_path = json_path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=2)
         fh.write("\n")
+    os.replace(tmp_path, json_path)
 
     kind_str = "rel." if TARGETS[target_name].kind == "rel" else "abs."
     costs, errors = zip(*front) if front else ([], [])
