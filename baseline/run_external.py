@@ -13,6 +13,7 @@ import argparse
 import ast
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -23,9 +24,11 @@ from scipy.stats import mannwhitneyu
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE_ROOT = REPO_ROOT
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+for _p in (REPO_ROOT, REPO_ROOT / "proposed"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
+from experiments.eval_harness import prog_n_consts, prog_tree_ops
 from laddergp.benchmarks import discrete_hv_from_points
 from laddergp.dag import Prog, identity
 from laddergp.fitting import fit_minimax, max_err
@@ -34,10 +37,10 @@ from laddergp.targets import HIGH_ACC_CMIN, TARGETS
 from experiments.analyze_10seeds import _cliffs_delta, _cliffs_delta_ci, _fmt_p, holm_bonferroni
 
 PYTHON = sys.executable
-RESULTS_DIR = REPO_ROOT / "results"
+RESULTS_DIR = REPO_ROOT / "figs" / "confirm_200_209" / "sota_external"
 BACKUP_DIR = WORKSPACE_ROOT / "backups" / "external_baselines"
-SUMMARY_OUT = REPO_ROOT / "results" / "baselines" / "EXTERNAL_BASELINES_SUMMARY.md"
-DEFAULT_TARGETS = ["exp2", "cos", "erf", "exp2_wide"]
+SUMMARY_OUT = RESULTS_DIR / "EXTERNAL_BASELINES_SUMMARY.md"
+DEFAULT_TARGETS = ["exp2", "cos", "erf", "exp2_wide", "tanh"]
 
 
 def expr_to_prog(expr_str: str) -> Prog:
@@ -112,14 +115,19 @@ def _hydrate_from_backup(outdir: Path):
                 shutil.copy2(fp, dst)
 
 
-def run_cmaes_suite(targets, seeds: int, budget: int, workers: int, cmax: int):
+def run_cmaes_suite(targets, seed0: int, seeds: int, budget: int, workers: int, cmax: int, outbase: Path):
+    env = os.environ.copy()
+    for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"):
+        env[var] = "1"
+    env["PYTHONPATH"] = f"{REPO_ROOT / 'proposed'}{os.pathsep}{REPO_ROOT}"
     for idx, tgt in enumerate(targets, 1):
-        outdir = RESULTS_DIR / f"{tgt}_an0_cmaes_{budget}s_{seeds}s"
-        _hydrate_from_backup(outdir)
-        for s in range(seeds):
+        outdir = outbase / f"{tgt}_an0_cmaes_{budget}s"
+        for i in range(seeds):
+            s = seed0 + i
             sf = outdir / "seed_fronts" / f"{tgt}_seed_{s:03d}_front.json"
-            if sf.exists():
-                _mirror_file(sf, outdir.name, "seed_fronts")
+            if sf.exists() and sf.stat().st_size > 200:
+                print(f"[CMA-ES {idx}/{len(targets)} SKIP s{s}] {tgt}", flush=True)
                 continue
             cmd = [
                 PYTHON, "-m", "laddergp", "search",
@@ -135,40 +143,19 @@ def run_cmaes_suite(targets, seeds: int, budget: int, workers: int, cmax: int):
                 "--plot-seeds",
                 "--resume",
             ]
-            print(f"[CMA-ES {idx}/{len(targets)} seed {s}/{seeds - 1}] {tgt}", flush=True)
-            subprocess.run(cmd, cwd=str(REPO_ROOT), check=True)
-            comb_dir = outdir / "combined"
-            if comb_dir.exists():
-                for fp in comb_dir.glob(f"{tgt}_1seeds_*"):
-                    fp.unlink(missing_ok=True)
-            for fp in (outdir / "seed_fronts").glob(f"{tgt}_seed_{s:03d}_*"):
-                _mirror_file(fp, outdir.name, "seed_fronts")
-
-        comb_cmd = [
-            PYTHON, "-m", "laddergp", "search",
-            "--target", tgt, "--no-amp", "--opt", "cmaes",
-            "--workers", str(workers), "--budget", str(budget),
-            "--seeds", str(seeds), "--seed", "0", "--cmax", str(cmax),
-            "--outdir", str(outdir), "--plot-seeds", "--resume",
-        ]
-        subprocess.run(comb_cmd, cwd=str(REPO_ROOT), check=True)
-        if (outdir / "combined").exists():
-            for fp in (outdir / "combined").iterdir():
-                if fp.is_file():
-                    _mirror_file(fp, outdir.name, "combined")
-        refresh_summary(targets, seeds, budget, cmax)
+            print(f"[CMA-ES {idx}/{len(targets)} RUN s{s}] {tgt} ({budget}s x {workers})", flush=True)
+            subprocess.run(cmd, cwd=str(REPO_ROOT), env=env, check=True)
+        refresh_summary(targets, seed0, seeds, budget, cmax, outbase)
 
 
-def run_pyoperon_suite(targets, seeds: int, budget: int, workers: int, cmax: int):
+def run_pyoperon_suite(targets, seed0: int, seeds: int, budget: int, workers: int, cmax: int, outbase: Path):
     from pyoperon.sklearn import SymbolicRegressor
 
     for idx, tgt in enumerate(targets, 1):
         tg = TARGETS[tgt]
         cmin_hi = HIGH_ACC_CMIN.get(tgt, 7)
-        outdir_raw = RESULTS_DIR / f"{tgt}_pyoperon_{budget}s_{seeds}s"
-        outdir_pol = RESULTS_DIR / f"{tgt}_pyoperon_polish_{budget}s_{seeds}s"
-        _hydrate_from_backup(outdir_raw)
-        _hydrate_from_backup(outdir_pol)
+        outdir_raw = outbase / f"{tgt}_pyoperon_raw_{budget}s"
+        outdir_pol = outbase / f"{tgt}_pyoperon_polish_{budget}s"
 
         x_train = tg.nodes(300).reshape(-1, 1)
         y_train = tg.g(x_train.ravel())
@@ -179,10 +166,11 @@ def run_pyoperon_suite(targets, seeds: int, budget: int, workers: int, cmax: int
         unc = np.maximum(np.abs(y_train), 1e-12).tolist() if tg.kind == "rel" else None
 
         raw_seed_runs, pol_seed_runs = [], []
-        for s in range(seeds):
+        for i in range(seeds):
+            s = seed0 + i
             sf_raw = outdir_raw / "seed_fronts" / f"{tgt}_seed_{s:03d}_front.json"
             sf_pol = outdir_pol / "seed_fronts" / f"{tgt}_seed_{s:03d}_front.json"
-            if sf_raw.exists() and sf_pol.exists():
+            if sf_raw.exists() and sf_pol.exists() and sf_raw.stat().st_size > 200 and sf_pol.stat().st_size > 200:
                 for rec_runs, sf_p in ((raw_seed_runs, sf_raw), (pol_seed_runs, sf_pol)):
                     rec = json.loads(sf_p.read_text(encoding="utf-8"))
                     rec_runs.append({
@@ -192,10 +180,10 @@ def run_pyoperon_suite(targets, seeds: int, budget: int, workers: int, cmax: int
                         "front": [tuple(pt) for pt in rec["front"]],
                         "archive": [tuple(pt) for pt in rec["archive"]],
                     })
-                print(f"[PyOperon {idx}/{len(targets)} SKIP seed {s}] {tgt}", flush=True)
+                print(f"[PyOperon {idx}/{len(targets)} SKIP s{s}] {tgt}", flush=True)
                 continue
 
-            print(f"[PyOperon {idx}/{len(targets)} RUN seed {s}/{seeds - 1}] {tgt} ({budget}s x {workers} threads)", flush=True)
+            print(f"[PyOperon {idx}/{len(targets)} RUN s{s}] {tgt} ({budget}s x {workers} threads)", flush=True)
             t0 = time.perf_counter()
             reg = SymbolicRegressor(
                 allowed_symbols=allowed,
@@ -268,13 +256,31 @@ def run_pyoperon_suite(targets, seeds: int, budget: int, workers: int, cmax: int
                     "seed": s, "hypervolume": hv_full, "hypervolume_high": hv_high,
                     "front": front, "archive": archive,
                 })
+                front_structures = []
+                for c_pt, e_pt in front:
+                    _, p_pt, th_pt, expr_pt = best_map[c_pt]
+                    p_copy = p_pt.copy()
+                    p_copy.set_consts(th_pt)
+                    front_structures.append({
+                        "ops": int(c_pt),
+                        "tree_ops": prog_tree_ops(p_copy),
+                        "n_consts": prog_n_consts(p_copy),
+                        "error": float(e_pt),
+                        "core_ops": int(c_pt),
+                        "amp_ops": 0,
+                        "k": 0,
+                        "core_code": p_copy.to_code("core"),
+                        "operon_expr": expr_pt,
+                    })
                 bp = None
                 if front:
                     cb, eb = front[-1]
                     _, bprog, bth, bexpr = best_map[cb]
                     bprog.set_consts(bth)
                     bp = {
-                        "ops": int(cb), "error": float(eb), "core_ops": int(cb),
+                        "ops": int(cb), "tree_ops": prog_tree_ops(bprog),
+                        "n_consts": prog_n_consts(bprog),
+                        "error": float(eb), "core_ops": int(cb),
                         "amp_ops": 0, "k": 0, "precision": "f64",
                         "theta": [float(v) for v in bth],
                         "operon_expr": bexpr,
@@ -284,31 +290,19 @@ def run_pyoperon_suite(targets, seeds: int, budget: int, workers: int, cmax: int
                     str(outd), tgt, s, front, hv_full, archive,
                     mode=label_run, budget_s=budget, hv_high=hv_high,
                     cmin_high=cmin_hi, cmax=cmax,
+                    front_structures=front_structures,
                     stats={"wall_seconds": wall_s, "pareto_raw_count": len(reg.pareto_front_), "unique_structs": seen_structs},
                     best_program=bp,
                 )
-                for fp in (outd / "seed_fronts").glob(f"{tgt}_seed_{s:03d}_*"):
-                    _mirror_file(fp, outd.name, "seed_fronts")
-                print(f"  {label_run:20s} seed {s}: HV({cmin_hi}..{cmax})={hv_high:.2f} | wall={wall_s:.1f}s | structs={seen_structs}", flush=True)
+                print(f"  {label_run:20s} s{s}: HV({cmin_hi}..{cmax})={hv_high:.2f} | wall={wall_s:.1f}s | structs={seen_structs}", flush=True)
 
-        for label_run, outd, seed_acc in (
-            ("pyoperon-raw", outdir_raw, raw_seed_runs),
-            ("pyoperon-f64-polish", outdir_pol, pol_seed_runs),
-        ):
-            save_combined_fronts(str(outd), tgt, seed_acc, mode=label_run, budget_s=budget, cmin_high=cmin_hi, cmax=cmax)
-            if (outd / "combined").exists():
-                for fp in (outd / "combined").iterdir():
-                    if fp.is_file():
-                        _mirror_file(fp, outd.name, "combined")
-        refresh_summary(targets, seeds, budget, cmax)
+        refresh_summary(targets, seed0, seeds, budget, cmax, outbase)
 
 
-def _load_hvs(folder: Path, tgt: str, seeds: int):
-    comb = folder / "combined" / f"{tgt}_{seeds}seeds_front.json"
-    if comb.exists():
-        return json.loads(comb.read_text(encoding="utf-8"))["hypervolumes_high"][:seeds]
+def _load_hvs(folder: Path, tgt: str, seed0: int, seeds: int):
     vals = []
-    for s in range(seeds):
+    for i in range(seeds):
+        s = seed0 + i
         sf = folder / "seed_fronts" / f"{tgt}_seed_{s:03d}_front.json"
         if not sf.exists():
             return None
@@ -316,56 +310,51 @@ def _load_hvs(folder: Path, tgt: str, seeds: int):
     return vals
 
 
-def refresh_summary(targets, seeds: int, budget: int, cmax: int):
+def refresh_summary(targets, seed0: int, seeds: int, budget: int, cmax: int, outbase: Path):
     lines = [
-        f"# Tổng hợp External & Classical Search Baselines (`{budget}s × 8 workers`, `N={seeds}`, Updated {time.strftime('%Y-%m-%d %H:%M:%S')})",
+        f"# External SOTA Baselines (`{budget}s x 8 workers`, seeds `{seed0}..{seed0 + seeds - 1}`, `N={seeds}`, Updated {time.strftime('%Y-%m-%d %H:%M:%S')})",
         "",
-        f"> **Giao thức công bằng:** Cả `AN0-style reimplementation (CMA-ES, k=0)`, `PyOperon (raw, float32 cây biểu thức)` và `PyOperon (+f64 LM polish)` đều chạy đúng ngân sách `{budget}s × 8` luồng/nhân (`f64` dùng `Lawson`; `PyOperon` dùng mục tiêu bình phương/MSE nội bộ rồi quy đổi), chuyển cây/DAG về cùng `laddergp.dag.Prog` (`cmax={cmax}`), và đánh giá `HV(cmin..{cmax})` trên đúng `unseen_test(100_001)` (`seeds 0..{seeds-1}`).",
-        "",
-        f"| Target (`cmin..{cmax}`) | `LadderGP-evolved` (N={seeds}) | `FlatGP (no-amp)` (N={seeds}) | `AN0-reimpl (CMA-ES, k=0)` | `PyOperon (raw)` | `PyOperon (+f64 polish)` |",
-        "|---|---:|---:|---:|---:|---:|",
+        f"| Target (`cmin..{cmax}`) | `AN0-CMAES` (k=0) | `PyOperon (raw L_inf)` | `PyOperon (+L_inf polish)` |",
+        "|---|---:|---:|---:|",
     ]
     for tgt in targets:
         cmin = HIGH_ACC_CMIN.get(tgt, 7)
-        zk_f = RESULTS_DIR / f"{tgt}_zk_300s_10s" / "combined" / f"{tgt}_10seeds_front.json"
-        na_f = RESULTS_DIR / f"{tgt}_noamp_300s_10s" / "combined" / f"{tgt}_10seeds_front.json"
-        zk_v = json.loads(zk_f.read_text(encoding="utf-8"))["hypervolumes_high"][:seeds] if zk_f.exists() else None
-        na_v = json.loads(na_f.read_text(encoding="utf-8"))["hypervolumes_high"][:seeds] if na_f.exists() else None
-        cm_v = _load_hvs(RESULTS_DIR / f"{tgt}_an0_cmaes_{budget}s_{seeds}s", tgt, seeds)
-        pr_v = _load_hvs(RESULTS_DIR / f"{tgt}_pyoperon_{budget}s_{seeds}s", tgt, seeds)
-        pp_v = _load_hvs(RESULTS_DIR / f"{tgt}_pyoperon_polish_{budget}s_{seeds}s", tgt, seeds)
+        cm_v = _load_hvs(outbase / f"{tgt}_an0_cmaes_{budget}s", tgt, seed0, seeds)
+        pr_v = _load_hvs(outbase / f"{tgt}_pyoperon_raw_{budget}s", tgt, seed0, seeds)
+        pp_v = _load_hvs(outbase / f"{tgt}_pyoperon_polish_{budget}s", tgt, seed0, seeds)
 
         def fmt(arr):
             if arr is None:
                 return "-"
             a = np.asarray(arr, float)
-            return f"**{np.median(a):.2f}** ({np.percentile(a,25):.2f}–{np.percentile(a,75):.2f})"
+            return f"**{np.median(a):.2f}** ({np.percentile(a,25):.2f}-{np.percentile(a,75):.2f})"
 
-        lines.append(f"| `{tgt}` (`{cmin}..{cmax}`) | {fmt(zk_v)} | {fmt(na_v)} | {fmt(cm_v)} | {fmt(pr_v)} | {fmt(pp_v)} |")
+        lines.append(f"| `{tgt}` (`{cmin}..{cmax}`) | {fmt(cm_v)} | {fmt(pr_v)} | {fmt(pp_v)} |")
 
-    SUMMARY_OUT.parent.mkdir(parents=True, exist_ok=True)
-    SUMMARY_OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    bak_md = BACKUP_DIR / "EXTERNAL_BASELINES_SUMMARY.md"
-    bak_md.parent.mkdir(parents=True, exist_ok=True)
-    bak_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"[summary] updated {SUMMARY_OUT}", flush=True)
+    out_md = outbase / "EXTERNAL_BASELINES_SUMMARY.md"
+    out_md.parent.mkdir(parents=True, exist_ok=True)
+    out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"[summary] updated {out_md}", flush=True)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--methods", nargs="+", choices=["cmaes", "pyoperon"], default=["cmaes", "pyoperon"])
     ap.add_argument("--targets", nargs="+", default=DEFAULT_TARGETS)
+    ap.add_argument("--seed0", type=int, default=200)
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--budget", type=int, default=300)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--cmax", type=int, default=16)
+    ap.add_argument("--outbase", default="figs/confirm_200_209/sota_external")
     a = ap.parse_args()
 
-    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+    outbase = REPO_ROOT / a.outbase
+    outbase.mkdir(parents=True, exist_ok=True)
     if "cmaes" in a.methods:
-        run_cmaes_suite(a.targets, a.seeds, a.budget, a.workers, a.cmax)
+        run_cmaes_suite(a.targets, a.seed0, a.seeds, a.budget, a.workers, a.cmax, outbase)
     if "pyoperon" in a.methods:
-        run_pyoperon_suite(a.targets, a.seeds, a.budget, a.workers, a.cmax)
+        run_pyoperon_suite(a.targets, a.seed0, a.seeds, a.budget, a.workers, a.cmax, outbase)
 
 
 if __name__ == "__main__":
