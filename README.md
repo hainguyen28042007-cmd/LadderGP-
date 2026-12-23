@@ -1,26 +1,35 @@
-# LadderGP & PULSE
+# LadderGP & PULSE-Ray
 
-**LadderGP** is a genetic programming framework for synthesizing compact, high-accuracy numerical approximations of transcendental functions using hardware primitives `{+, -, *, /}` (plus `sqrt` for `bessel`). Programs are structured as an inner core DAG composed with a repeated amplifier DAG, $f = A_\beta^k \circ C_\theta$.
+**LadderGP** is a genetic programming framework for synthesizing compact, high-accuracy numerical approximations of transcendental functions using hardware primitives `{+, -, *, /}` (plus `sqrt` for `bessel` and `airy`). Programs are structured as an inner rational/DAG core composed with a repeated amplifier, $f(x) = A_\beta^{(k)}(C_\theta(x))$.
 
-**PULSE (Pull-back Ladder Screening and Evolution)** is the proposed algorithm for **GECCO 2027**: it decouples discrete amplifier selection from core evolution via two-stage pull-back rational surrogate screening (531 target-agnostic amplifiers), monotone submodular portfolio selection, Horner core seeding, and flat core-GP with analytical Levenberg–Marquardt, Lazy Lawson polishing, and successive halving.
+**PULSE-Ray (Pull-back Ladder Screening, Continued-Fraction Seeding, and Ray-Aware Evolution)** is the frozen system evaluated for **GECCO 2027** (algorithm frozen at commit `7422ec0`, pre-registered evaluation harness tagged `freeze-200-209` at `f7a7eb2`):
+1. **Precision-Matched Pull-Back Screening:** Enumerates 531 target-agnostic single-input amplifiers ($\le 3$ ops, $\le 1$ constant), computes pull-back rational surrogates with first-order rounding cutoff $E_{\text{round}}(k)$ in target precision (`float64` or vectorized `106-bit dd`).
+2. **Submodular Portfolio Selection:** Greedily selects up to $m=4$ amplifier rays with marginal predicted HV gain $\ge 1.0$; falls back to flat search (`P = {flat}`) when amplification is unhelpful.
+3. **Euclidean CF Seeding & Ray-Aware Core Evolution:** Converts rational surrogates to canonical monic continued-fraction DAGs (`cf_core`) and evolves cores while sweeping full rays $k = 1..K$ using analytical Levenberg–Marquardt, Lazy Lawson polishing, and successive halving.
 
-## Key Results (GECCO 2027, Held-out Seeds `100..109`, `300s × 8` Workers)
+> **Knowledge-Level Transparency:** PULSE-Ray is *not* zero-knowledge; it embeds target-agnostic numerical priors (531-amplifier library, even/odd rational surrogates, Euclidean CF realization, and analytical LM). Our study isolates each knowledge tier from scratch (`flat_clean`) through static CF+S&S (`screen_only`, `full_nm`, `polish_300s`) to full ray-aware evolution (`PULSE-Ray`).
 
-- **Higher median than `FlatGP`, `Legacy`, `screen_only`, and all 5 `Human Baselines` on 9/9 targets** (`exp2`, `cos`, `erf`, `tanh`, `log1p`, `bessel`, `airy`, `exp2_wide`, `cos_wide`), and higher than **every** equal-budget baseline on **8/9 targets** (tying statistically with the experimental `LadderGP-AOS (full)` variant on `exp2_wide`: `74.55` vs `84.59`, `p_Holm = 0.4727`, bimodal IQR `58.29–84.62`). Statistically significant wins (`p_Holm ≤ 0.0108`) on **7/9** vs `FlatGP`, **8/9** vs `Legacy LadderGP`, and **7/9** vs `LadderGP-AOS (full)`.
-- **GP evolution adds +6.48 to +89.21 HV** over pure surrogate Horner seeds (`screen_only`) on **90/90** runs.
-- **Independent amplifier gain proven**: `pulse` beats `pulse_noscreen` (`FlatGP + same Horner seeds`) by **+14.63 HV** (`p_Holm = 0.0040`, `δ = +0.880`) on `exp2_wide`.
-- **99.0% continuously pole-free** (`195/197` ASTs; **70/70 = 100%** on main PULSE) certified by degree-10 Taylor Models (`mpmath.iv`, 60 digits).
+---
 
-See the full reports:
-- **PULSE Method & Analysis**: [`docs/PULSE.md`](docs/PULSE.md)
-- **Full Statistical Tables**: [`results/SUMMARY_SEARCH_TECHNIQUES_300s.md`](results/SUMMARY_SEARCH_TECHNIQUES_300s.md)
-- **Taylor Model Pole Audit**: [`results/AUDIT_POLES_PULSE.md`](results/AUDIT_POLES_PULSE.md)
+## Results Directory (Organized by Evaluation Category)
+
+All verified results are stored in dedicated, auditable tables under [`results/`](results/README.md):
+
+| Category | Report | Scope & Key Verified Numbers |
+|---|---|---|
+| **0. Initial Algorithm (`100..109`)** | [`results/TABLE_0_INITIAL_PULSE_100_109.md`](results/TABLE_0_INITIAL_PULSE_100_109.md) | Historical baseline of original `PULSE` (Horner), `Legacy`, old `FlatGP`, and `AOS` on `100..109` (diagnostic basis for `PULSE-Ray`; preserved in [`SUMMARY_SEARCH_TECHNIQUES_300s.md`](results/SUMMARY_SEARCH_TECHNIQUES_300s.md)). |
+| **1. Main 9/9 `f64` (`200..209`)** | [`results/TABLE_1_MAIN_9TARGETS_F64_200_209.md`](results/TABLE_1_MAIN_9TARGETS_F64_200_209.md) | Untouched `200..209` (`N=10`, `300s × 8` CPU), Raw HV & **Full-Front `TaylorModel` Certified HV** (`410` fronts), `mannwhitneyu(method="exact")`, Holm (`m=9`). Significant wins (`10/10`, `p_Holm=0.0176`) vs `Best Classical` on **5/9** targets (`exp2_wide`, `erf`, `tanh`, `cos_wide`, `airy`); honest negative results on `log1p` (`74.25` vs `noscreen_cf` `83.04`, `Cls` `90.92`), `bessel` (`100.56` vs `125.60`), and `cos` certification (`118.45` raw $\to$ `111.79` cert vs `114.67`). |
+| **2. External SOTA & Fair Static** | [`results/TABLE_2_EXTERNAL_SOTA_AND_FAIR_STATIC.md`](results/TABLE_2_EXTERNAL_SOTA_AND_FAIR_STATIC.md) | **Official `AN0 8acf6c8`** (`300s × 8` equal-budget: `12.11` `exp2`, `1.27` `exp2_wide`, `5.53/9.02` `erf`; published cluster `exp2`: `132.67`, still `0.79–1.91` dig ahead at $c \le 10$); **`Operon 0.6.1`** (`5 × 5`, `18.76–67.64` polished HV, `+40..+79` HV behind `PULSE-Ray`, `p_Holm=0.0033`); **Fair Static `full_nm` & `polish_300s`** (`PULSE-Ray` adds `+3.79` to `+5.13` HV, `10/10`, `p_Holm=0.0059`). |
+| **3. Independent Classical (`C1–C4`)** | [`results/TABLE_3_CLASSICAL_INDEPENDENT_F64.md`](results/TABLE_3_CLASSICAL_INDEPENDENT_F64.md) | Zero-shared-code `C1` Taylor, `C2` Minimax CF, `C3` Chebyshev/AAA, `C4` S&S across all 9 `f64` targets + `exp2 dd`, pole-filtered via `TaylorModel`. |
+| **4. Extended `106-bit dd` & Audit** | [`results/TABLE_4_EXTENDED_DD_AND_AUDIT.md`](results/TABLE_4_EXTENDED_DD_AND_AUDIT.md) | Separated `exp2 dd` regime (`pulse_ray_cf dd` **`144.73` raw / `143.16` cert**, `18.50` certified digits, **`16.0×` `ns/eval` overhead** vs `f64`), `mpmath (dps=60)` + dense `f64` removable CF singularity audit, and post-hoc **Ray Slope Law (H4)** + `f32`/`f64`/`dd106` crossover map. |
+
+Pre-registration & freeze record: [`docs/PREREGISTRATION_200_209.md`](docs/PREREGISTRATION_200_209.md)
 
 ---
 
 ## Quick Start
 
-Requires **Python 3.9+**. Run all commands from the repository root.
+Requires **Python 3.10+**. Run all commands from the repository root.
 
 ```powershell
 # 1. Create virtual environment and install package
@@ -29,110 +38,83 @@ python -m venv .venv
 python -m pip install --upgrade pip
 python -m pip install -e ".[all]"
 
-# 2. Verify installation (built-in smoke tests)
+# 2. Verify installation (14/14 built-in integration & unit tests)
 python -m laddergp tests
 
-# 3. Run PULSE on a single target (e.g., exp2_wide, 60s, 8 workers)
-python -m laddergp search --target exp2_wide --mode pulse --K 6 --LA 3 --cmax 16 --workers 8 --budget 60 --seed 100
+# 3. Run PULSE-Ray on a single target (e.g., exp2_wide, 60s, 8 workers)
+python -m laddergp search --target exp2_wide --mode pulse --K 6 --ray --seed-style cf --cmax 16 --workers 8 --budget 60 --seed 200
 ```
-
-> The base install includes `numpy` and `scipy`; `.[all]` adds `mpmath` (interval certification & 60-digit refits) and `matplotlib` (plots). After installation, `laddergp ...` is also available as a console command.
 
 ---
 
-## Reproducing the GECCO 2027 Study
+## Reproducing the GECCO 2027 Confirmation Study (`seeds 200..209`)
 
-All multi-seed runs are **resumable** (`--resume`). Run with `--jobs 1 --workers 8` to preserve wall-clock fairness.
+All multi-seed runners enforce `--plot-seeds`, BLAS single-thread pinning, Windows sleep prevention, and automatic resume (`--resume`):
 
 ```powershell
-# Main 9-target comparison: PULSE vs Legacy vs FlatGP (270 runs, held-out seeds 100..109)
-python experiments/run_search_techniques.py --phase pulse_main --jobs 1 --workers 8
+# 1. Main 9-target f64 + exp2 dd confirmation (Batch 1, 2, 2b, 3 on seeds 200..209)
+python experiments/run_confirm_200_209.py --batch all --workers 8
 
-# Component ablations: noscreen, nohalving, noseeds on 4 targets (120 runs)
-python experiments/run_search_techniques.py --phase pulse_ablation --jobs 1 --workers 8
+# 2. Full-front TaylorModel Certified HV (DEG=10, dps=60) & exact Mann-Whitney / Holm (m=9)
+python experiments/compute_certified_hv.py --workers 8
 
-# Deterministic Horner surrogate seeds without GP evolution (9 runs)
-python experiments/run_search_techniques.py --phase screen_only --workers 8
+# 3. Uniform best_program TaylorModel audit & vectorized ns/eval benchmark (dd vs f64)
+python experiments/audit_confirm_200_209.py
 
-# Online adaptation comparison: LadderGP-AOS (full) on 9 targets (90 runs)
-python experiments/run_search_techniques.py --phase main --jobs 1 --workers 8
+# 4. Fair static equal-budget baselines (full (n,m) sweep & 300s hill-climb/LM polish)
+python baseline/fair_static_baselines.py --mode full_nm --targets exp2_wide exp2 --precision f64
+python baseline/fair_static_baselines.py --mode polish_300s --targets exp2_wide exp2 --precision f64 --budget 300
 
-# Rebuild statistical report from saved JSONs without re-running
-python experiments/run_search_techniques.py --report-only
+# 5. Standalone independent classical baselines (C1-C4) & AN0 reproduction harness
+python baseline/classical_independent.py
+python experiments/eval_harness.py --reproduce-an0 --out figs/ch1_an0_reproduction.md
 
-# Continuous degree-10 Taylor Model pole-free certification across PULSE ASTs
-python experiments/audit_poles_and_dd.py --pulse --workers 8
+# 6. External SOTA competitors (Operon 0.6.1 & official AN0 8acf6c8 via WSL2)
+python baseline/run_external.py --methods pyoperon --targets exp2 cos erf exp2_wide tanh --seed0 200 --seeds 5 --budget 300 --workers 8
+python baseline/run_an0_official.py --targets exp2 exp2_wide erf --seed0 200 --seeds 5 --budget 300 --workers 8
+
+# 7. Post-hoc Ray Slope Law (H4) & Domain x Precision crossover table
+python experiments/verify_slope_law_h4.py
 ```
-
-Other utilities & baselines:
-
-```powershell
-python -m laddergp paper                  # Verify 23 published AutoNumerics-Zero Appendix D programs
-python -m laddergp table1 --kmax 5        # Table 1 fixed-structure exp2 refits
-python -m laddergp table2                 # Table 2 cosine ladder errors
-python -m baseline.run_baselines --help   # 5 classical human-crafted approximation families
-python -m baseline.run_external --help    # External equal-budget baselines (AN0-CMAES, PyOperon)
-```
-
----
-
-## Search Modes
-
-All modes share the same DAG representation, 3-tier evaluation grids, and generic constant regularization:
-
-| Mode / Flags | Description |
-|---|---|
-| `--mode pulse` | **Proposed (PULSE)**: Pull-back screening (531 amplifiers) → submodular portfolio → Horner seeding (disable with `--no-seeds` for from-scratch core GP) → flat core-GP + Lazy Lawson + successive halving (`--no-screen`, `--no-halving`, `--portfolio N`). |
-| `--mode zero-knowledge` | **Legacy LadderGP**: Joint Core + Amplifier evolution from `identity()` with fixed 60/40 stream split. Add `--aos --lazy-lawson --stagnation 60` for **LadderGP-AOS** ([`docs/SEARCH_TECHNIQUES.md`](docs/SEARCH_TECHNIQUES.md)). |
-| `--mode no-amp` (`--no-amp`) | **FlatGP**: Amplifier disabled (`K=0`), single-DAG search with analytical LM/Lawson. |
-| `--mode theory-guided` | Seeds Amplifier with an algebraic target recurrence (constants remain free). |
-
-Additional CLI options: `--precision {f64,dd}` (`f64` or 106-bit double-double polish, supported across both `pulse` and legacy modes), `--opt {lm,powell,cmaes}`, and `--snapshots <secs>` (e.g. `60,150,300`).
-
----
-
-## Evaluation Protocol
-
-- **9 targets** in `TARGETS`: 7 standard (`exp2`, `tanh`, `log1p` with max relative error; `cos`, `erf`, `airy` (`Ai(-7x)`), `bessel` (`I_{1/2}(x)`) with max absolute error) + 2 wide-domain stress targets (`exp2_wide` on `(0, 8]`, `cos_wide` on `[-pi, pi]`). Relative and absolute errors are never pooled.
-- **3-tier split** $\mathcal{T} \subset \mathcal{V} \subset \mathcal{U}$: Chebyshev fitting nodes $\mathcal{T}$, validation grid $\mathcal{V}$ (`4,001` pts) for archive selection, and dense unseen test grid $\mathcal{U}$ (`100,001` pts + `2,001` log points near $0^+$) for final discrete hypervolume `HV(cmin..cmax)` (`cmax=16`, `airy=20`).
-- **Statistical testing**: Two-sided Mann–Whitney U with Holm–Bonferroni correction per comparison family, plus Cliff's $\delta$ with 95% bootstrap CI (`B=4,000`).
-- **Formal certification**: Search uses sampled `float64` grids (not proofs); post-hoc continuous pole-free and error bounds are certified separately via degree-10 Taylor Models (`mpmath.iv`, 60 digits) in `experiments/certify_programs.py` and `experiments/audit_poles_and_dd.py`.
-
-Full details are in [`docs/DATA_AND_METRICS.md`](docs/DATA_AND_METRICS.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ---
 
 ## Repository Structure
 
 ```text
-proposed/laddergp/    Core Python package (`laddergp`)
-  screen.py           PULSE amplifier enumeration (531), pull-back surrogate, Horner seeds, portfolio
-  pulse.py            PULSE flat core-GP per ladder, Lazy Lawson, successive halving
-  dag.py              Straight-line DAG representation, cost accounting, mutation, fold/unfold
-  targets.py          9 benchmark targets and 3-tier fitting/validation/unseen grids
-  fitting.py          Forward-mode analytical Jacobian, pull-back inverse, LM/Lawson/Powell/CMA-ES
-  search.py           Legacy ray search, dual-niche archive, LadderGP-AOS (`--aos`, `--stagnation`)
-  dd.py               Vectorized 106-bit double-double arithmetic and QR/SVD LM polish
-  fingerprints.py     Prime-field parameter-rank fingerprints (legacy search)
-  benchmarks.py       AutoNumerics-Zero Appendix D, Table 1, and Table 2 reproductions
-  plots.py            Pareto plotting and atomic JSON serialization
-  cli.py              CLI orchestration (`python -m laddergp`)
-  selftest.py         Built-in integration smoke tests
+proposed/laddergp/               Frozen core algorithm package (commit 7422ec0)
+  screen.py                      531-amp pull-back screening, f64 & dd Stage-2, Horner/CF seeds, ray portfolio
+  pulse.py                       PULSE-Ray core-GP, Lazy Lawson, successive halving, dd polish
+  dag.py                         Straight-line DAG representation, cost accounting, mutation, fold/unfold
+  targets.py                     9 benchmark targets and 3-tier fitting/validation/unseen grids
+  fitting.py                     Forward-mode analytical Jacobian, pull-back inverse, LM/Lawson/CMA-ES
+  search.py                      Ray search, dual-niche archive, Legacy LadderGP & AOS
+  dd.py                          Vectorized 106-bit double-double arithmetic and QR/SVD LM polish
+  benchmarks.py                  AutoNumerics-Zero Appendix D, Table 1, and Table 2 reproductions
+  selftest.py                    14/14 built-in unit and determinism tests
 
-experiments/          Study runners, statistics, and formal certification (see experiments/README.md)
-  run_search_techniques.py   Resumable runner & Holm/Cliff report builder for all PULSE/AOS studies
-  analyze_10seeds.py         Statistical helpers (Holm-Bonferroni, Cliff's delta, bootstrap CI)
-  audit_poles_and_dd.py      Parallel Taylor Model pole-free audit (`--pulse`)
-  certify_programs.py        Degree-10 Taylor Model (`mpmath.iv`) certifier & float64 ULP checker
+experiments/                     Confirmation runners, unified harness, and TaylorModel certification
+  run_confirm_200_209.py         Official resumable runner for seeds 200..209 (410 runs)
+  eval_harness.py                Unified evaluator, AN0 reproduction, dual L_inf rescoring, ns/eval
+  compute_certified_hv.py        Full-front TaylorModel Certified HV & exact nonparametric stats
+  audit_confirm_200_209.py       Peak-program TaylorModel audit & dd vs f64 ns/eval benchmark
+  certify_programs.py            Degree-10 Taylor Model (mpmath.iv, dps=60) interval certifier
+  verify_slope_law_h4.py         Post-hoc Ray Slope Law (H4) & domain x precision crossover sweep
+  run_search_techniques.py       Historical seeds 100..109 study runner
 
-baseline/             12-group baseline taxonomy, 5 human-crafted families, external baselines
-results/              GECCO 2027 statistical/audit reports & baseline summaries (see results/README.md)
-docs/                 Method, architecture, metrics, and search-technique documentation
-data/                 Reference data from external benchmarks (see data/README.md)
-papers/               Reference papers catalog (see papers/README.md)
+baseline/                        External SOTA & standalone classical baselines
+  classical_independent.py       Zero-shared-code C1-C4 classical baselines (pole-filtered)
+  fair_static_baselines.py       Full (n,m) surrogate sweep & 300s equal-budget polish baselines
+  run_an0_official.py            Official google-deepmind/autonumerics_zero (8acf6c8) WSL2 runner
+  run_external.py                PyOperon (0.6.1) & AN0-CMAES equal-budget external runner
+
+results/                         Modular summary tables (Table 0 through Table 4 + historical reports)
+docs/                            Pre-registration record, method, architecture, and metrics docs
+data/                            Reference external benchmark definitions
+papers/                          Reference papers catalog
 ```
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for reproducibility guidelines and [`CHANGELOG.md`](CHANGELOG.md) for release history (legacy `v0.3.5` reports and batch scripts remain preserved in Git tag `v0.3.5`).
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for reproducibility guidelines and [`CHANGELOG.md`](CHANGELOG.md) for release history.
 
 ## License
 

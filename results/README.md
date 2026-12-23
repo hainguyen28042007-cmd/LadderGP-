@@ -1,12 +1,17 @@
-# Saved Experiment Results
+# Saved Experiment Results (`GECCO 2027` — `PULSE-Ray` & Historical `PULSE`)
 
-Summary reports for the **PULSE** GECCO 2027 evaluation (held-out seeds `100..109`, `300s × 8` workers; legacy `v0.3.5` reports remain preserved in Git tag `v0.3.5`):
+All results are organized into separate, dedicated categories so each claim can be audited independently. Raw per-seed JSON archives (`figs/confirm_200_209/`, `results/st_*`) are ignored by `.gitignore`; all summary tables below are generated directly from verified runs.
 
-## PULSE & Search-Technique Study
-- [`SUMMARY_SEARCH_TECHNIQUES_300s.md`](SUMMARY_SEARCH_TECHNIQUES_300s.md): Full statistical tables (`Median (IQR)`, two-sided Mann–Whitney U, Holm–Bonferroni, Cliff's $\delta$ with 95% bootstrap CI) comparing `pulse`, `flat`, `legacy`, `full` (`LadderGP-AOS`), `screen_only`, and `pulse_ablation` (`noscreen`, `nohalving`, `noseeds`), plus PULSE screening and AOS diagnostics.
-- [`AUDIT_POLES_PULSE.md`](AUDIT_POLES_PULSE.md): Continuous degree-10 Taylor Model (`mpmath.iv`, `dps=60`) pole-free & interval error audit across `197` PULSE, ablation, and `screen_only` ASTs (`195/197 = 99.0%` pole-free; `70/70 = 100%` on main PULSE).
+## 1. Untouched Confirmation Study (`PULSE-Ray` Frozen at `7422ec0`, Tag `freeze-200-209`, `seeds 200..209`)
+- **[`TABLE_1_MAIN_9TARGETS_F64_200_209.md`](TABLE_1_MAIN_9TARGETS_F64_200_209.md):** Complete **9/9 `float64` targets** (`N=10`, `300s × 8` CPU), comparing `pulse_ray_cf`, `pulse_noscreen_cf`, `flat_clean`, `legacy`, and `Best Classical` using both **Raw HV** and **Full-Front `TaylorModel` Certified HV** (`410` certified fronts), with `mannwhitneyu(method="exact")` and step-down Holm (`m=9`). Includes honest negative results on `log1p`, `bessel`, and `cos` certification.
+- **[`TABLE_2_EXTERNAL_SOTA_AND_FAIR_STATIC.md`](TABLE_2_EXTERNAL_SOTA_AND_FAIR_STATIC.md):** External SOTA competitors (**official `AutoNumerics-Zero 8acf6c8`** equal-budget `300s × 8` + exact published reproduction & `c=7..16` op-by-op comparison; **`Operon 0.6.1`** `5 targets × 5 seeds` raw/polish + scaling wrapper audit) and **fair static equal-budget baselines** (`full_nm` and `polish_300s`).
+- **[`TABLE_3_CLASSICAL_INDEPENDENT_F64.md`](TABLE_3_CLASSICAL_INDEPENDENT_F64.md):** Standalone independent classical approximation suite (`C1` Taylor, `C2` Minimax CF, `C3` Chebyshev/AAA, `C4` S&S) sharing zero code with `pulse.py`/`screen.py`, pole-filtered via `TaylorModel` across all 9 `f64` targets + `exp2 dd`.
+- **[`TABLE_4_EXTENDED_DD_AND_AUDIT.md`](TABLE_4_EXTENDED_DD_AND_AUDIT.md):** Separated **106-bit `dd` extended-precision** study on `exp2`, vectorized `ns/eval` execution overhead (`11.9×–44.0×`), direct `mpmath (dps=60)` & dense `f64` verification of removable CF singularities, and post-hoc **Ray Slope Consistency Law (H4)** + domain × precision crossover map.
 
-## Baselines
-- [`baselines/`](baselines/): Classical human-crafted baselines ([`HUMAN_BASELINES_SUMMARY.md`](baselines/HUMAN_BASELINES_SUMMARY.md), `human_baselines.json`, `plots/`) and equal-budget external baselines ([`EXTERNAL_BASELINES_SUMMARY.md`](baselines/EXTERNAL_BASELINES_SUMMARY.md)).
+## 2. Initial / Historical Algorithm Results (`PULSE` Horner, `Legacy`, `FlatGP`, `AOS` on `seeds 100..109`)
+- **[`TABLE_0_INITIAL_PULSE_100_109.md`](TABLE_0_INITIAL_PULSE_100_109.md):** Concise overview of the initial `PULSE` (Horner) 9-target results on `seeds 100..109` and the diagnostic progression to `PULSE-Ray` (`200..209`).
+- **[`SUMMARY_SEARCH_TECHNIQUES_300s.md`](SUMMARY_SEARCH_TECHNIQUES_300s.md):** Full original statistical report for `seeds 100..109` (`pulse`, `flat`, `legacy`, `full` AOS, `screen_only`, and initial ablations).
+- **[`AUDIT_POLES_PULSE.md`](AUDIT_POLES_PULSE.md):** Original `TaylorModel` pole audit across `197` initial `PULSE` ASTs (`195/197 = 99.0%` pole-free).
 
-> Per-run `results/st_*` outputs generated when reproducing experiments are ignored by `.gitignore`.
+## 3. Legacy Baselines Archive
+- **[`baselines/`](baselines/):** Earlier human-crafted baselines ([`HUMAN_BASELINES_SUMMARY.md`](baselines/HUMAN_BASELINES_SUMMARY.md)) and earlier external baseline summaries ([`EXTERNAL_BASELINES_SUMMARY.md`](baselines/EXTERNAL_BASELINES_SUMMARY.md)).
