@@ -36,11 +36,12 @@
 | `bessel` | Raw (`sqrt`) | `1.65e-01`, `6.62e-01`, `+0.380` | `8.92e-02`, `1.05e-01`, `-0.460` | **0/10**, `0.0020`, **`0.0176`** *(loss)* |
 | `airy` | Raw (`sqrt`) | `6.31e-01`, `1.00e+00`, `-0.140` | `5.24e-02`, `1.05e-01`, `-0.520` | **10/10**, `0.0020`, **`0.0176`** |
 
-## 3. Honest Summary of Findings
-- **Significant wins vs `Best Classical` (`m = 9`):** `5/9` targets (`exp2_wide`, `erf`, `tanh`, `cos_wide`, `airy`, all `10/10`, `p_Holm = 0.0176`).
-- **Clear negative results (no "zero-regret" claim):**
-  - `log1p`: `pulse_ray_cf` (`74.25`) loses significantly to both `Best Classical` (`90.92`, `0/10`) and `pulse_noscreen_cf` (`83.04`, `p_Holm = 0.0311`, $\delta = -0.740$) due to a false-positive weak `k = 1` ladder admitted during screening and missing `xR(x)` CF seeds.
-  - `bessel`: bimodal distribution (`65.22–123.28`, med `100.56`), `0/10` vs `Best Classical` (`125.60`) due to missing $\sqrt{x}R(x^2)$ seeds.
-  - `cos`: raw grid HV (`118.45`) exceeds `Best Classical` (`114.67`), but after removing high-cost CF points with intermediate denominator zeros under `TaylorModel`, Certified HV drops to `111.79` (`2/10` vs `114.67`).
+## 3. Honest Summary of Findings (Knowledge-Ladder Narrative)
+- **Broadest contributor is CF seeding + GP (`noscreen_cf`), NOT screening/ray:** `pulse_ray_cf` beats `Best Classical` significantly on `5/9` targets (`exp2_wide`, `erf`, `tanh`, `cos_wide`, `airy`, `10/10`, `p_Holm = 0.0176`), but **`4` of those `5` wins (`erf`, `tanh`, `cos_wide`, `airy`) are equally achieved by `pulse_noscreen_cf`** (and `airy` is matched by `flat_clean = 27.58`).
+- **Pull-back screening and ray-aware evolution act as a domain/precision specialist:** Statistically significant lift over `noscreen_cf` under `Cert HV` (`Holm m = 9`) is proven **only on `exp2_wide`** (`+30.79` Cert HV, `p_Holm = 9.74e-5`, $\delta = +1.000$) and in extended-precision **`exp2 dd`** (`+16.01` Cert HV, Table 4). On narrow `exp2 f64`, `+8.22` Cert HV (`p_raw = 0.0232`, $\delta = +0.600$) is **not** significant after Holm (`p_Holm = 0.163`).
+- **Clear negative results (no "low-regret" or "zero-regret" claim):**
+  - `log1p`: `pulse_ray_cf` (`74.25`) loses significantly to both `Best Classical` (`90.92`, `0/10`) and `pulse_noscreen_cf` (`83.04`, `p_Holm = 0.0311`, $\delta = -0.740$) because screening admits a false-positive weak `k = 1` ladder.
+  - `bessel`: bimodal distribution (`65.22–123.28`, med `100.56`), trailing both `Best Classical` (`125.60`, `0/10`) and `flat_clean` (`115.43`).
+  - `cos`: raw grid HV (`118.45`) exceeds `Best Classical` (`114.67`), but under `TaylorModel` Certified HV drops to `111.79` (`2/10` vs `114.67`, and `-3.35` vs `noscreen_cf 115.14`).
 
 Reproduce from saved JSONs: `python experiments/compute_certified_hv.py --workers 8`

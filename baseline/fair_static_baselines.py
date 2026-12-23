@@ -262,6 +262,36 @@ def run_fair_baseline(
         ub64, _ = arch.evaluate_unseen(tg, n_test=100_001, precision="f64")
         hv_high_f64 = discrete_hv_from_points([(c, v[0]) for c, v in ub64.items()], cmax, cmin=cmin)
 
+    # Full-front TaylorModel certification (DEG=10, dps=60)
+    from experiments.certify_programs import certify_program
+    cert_pts, failed_costs = [], []
+    if tgt not in ("bessel", "airy"):
+        for c, e in unseen_front:
+            if c > cmax:
+                continue
+            _, ind, k_pt = unseen_best[c]
+            rp_pt = next(q for q in ind.ray if q.k == k_pt)
+            core_cp = ind.core.copy()
+            core_cp.set_consts(rp_pt.theta)
+            amp_cp = ind.amp.copy()
+            if k_pt > 0 and len(rp_pt.betas):
+                amp_cp.set_consts(rp_pt.betas[-1])
+            betas_arg = rp_pt.betas.tolist() if (k_pt > 0 and len(rp_pt.betas)) else ([[] for _ in range(k_pt)] if k_pt > 0 else None)
+            th_lo_arg = rp_pt.theta_lo.tolist() if rp_pt.theta_lo is not None else None
+            b_lo_arg = rp_pt.betas_lo.tolist() if rp_pt.betas_lo is not None else None
+            res_tm = certify_program(
+                tgt, core_cp.to_code("core", "x"), amp_cp.to_code("amp", "y"),
+                betas_arg, theta=rp_pt.theta.tolist(), theta_lo=th_lo_arg, betas_lo=b_lo_arg,
+                dps=60, n_iv=48, max_boxes=160, n_ulp=51, rel_tol=0.05,
+            )
+            if res_tm["iv_pole_free"]:
+                cert_pts.append((int(c), float(e)))
+            else:
+                failed_costs.append(int(c))
+        cert_hv_high = discrete_hv_from_points(cert_pts, cmax, cmin=cmin)
+    else:
+        cert_hv_high = None
+
     out = {
         "target": tgt,
         "mode": mode,
@@ -270,6 +300,8 @@ def run_fair_baseline(
         "elapsed_s": round(elapsed, 2),
         "evals": evals,
         "hv_high": round(float(hv_high), 4),
+        "cert_hv_high": round(float(cert_hv_high), 4) if cert_hv_high is not None else None,
+        "failed_costs": failed_costs,
         "hv_full": round(float(hv_full), 4),
         "hv_high_f64": round(float(hv_high_f64), 4) if hv_high_f64 is not None else None,
         "front_digits": [[int(c), round(float(-np.log10(max(e, 1e-35))), 4)] for c, e in unseen_front],
@@ -278,7 +310,8 @@ def run_fair_baseline(
         outdir.mkdir(parents=True, exist_ok=True)
         out_file = outdir / f"{tgt}_{precision}_{mode}_s{seed}.json"
         out_file.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(f"[{mode}] {tgt} ({precision}) HV({cmin}..{cmax})={hv_high:.2f} | evals={evals} | time={elapsed:.1f}s", flush=True)
+    cert_str = f"{cert_hv_high:.2f}" if cert_hv_high is not None else "N/A"
+    print(f"[{mode}] {tgt} ({precision}) RawHV={hv_high:.2f} | CertHV={cert_str} (fail={failed_costs}) | evals={evals} | time={elapsed:.1f}s", flush=True)
     return out
 
 

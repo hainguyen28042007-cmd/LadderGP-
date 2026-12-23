@@ -25,7 +25,7 @@
 - **Direct Root Cause Verification (`exp2 s200` `c=13`, root `0.47568291779358257`; `exp2_wide s200` `c=16`, root `3.962711578933192`):**
   - **`mpmath (dps=60)` at `root ± 1e-3, 1e-6, 1e-9, 1e-12`:** relative error stays constant at `3.875e-19` (`18.41` dig) and `4.098e-16` (`15.39` dig) $\implies$ mathematically **removable singularity** of an intermediate CF partial denominator (`v1 = x + c1`).
   - **Dense `float64` window (`root ± 1e-6`, step `1e-9`, plus `±1e-12, ±1e-14, ±1e-15, 0.0`):** `n_nonfinite = 0` on both, max finite error `3.194e-16` (`15.50` dig) and `2.734e-15` (`14.56` dig) because IEEE-754 `c2 / 0.0 = +inf -> c4 / (+inf) = 0.0` cancels cleanly.
-  - **Methodological Implication:** Interval arithmetic (`TaylorModel`) cannot pass through `1/0` (identical to AN0's 9-op `cos` program at `x ≈ 1.0535`), so reporting **Full-Front Certified HV** (`Table 1`) alongside Raw HV is essential.
+  - **Methodological & Deployment Implication:** Relying on IEEE-754 `c2 / 0 = inf -> c4 / inf = 0` is a real deployment hazard (it breaks under `-ffast-math`, aggressive compiler reordering, or non-IEEE GPU execution), and interval arithmetic (`TaylorModel`) cannot pass through `1/0` (identical to AN0's 9-op `cos` program at `x ≈ 1.0535`). Therefore, **Full-Front Certified HV** (`Table 1`) is enforced as the primary metric across all claims.
 
 ---
 
