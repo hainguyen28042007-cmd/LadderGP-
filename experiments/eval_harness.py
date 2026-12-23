@@ -151,24 +151,24 @@ def benchmark_ns_per_eval(
     x = tg.unseen_test(n_points)
 
     if precision == "dd":
-        from laddergp.dd import eval_ladder_dd
+        from laddergp.dd import forward_dd
         th_l = np.zeros_like(th) if theta_lo is None else np.asarray(theta_lo, float)
         bs_l = np.zeros_like(bs) if betas_lo is None else np.asarray(betas_lo, float)
         # Warm-up
-        eval_ladder_dd(prog, a_prog, th, th_l, bs, bs_l, x)
+        forward_dd(prog, a_prog, th, th_l, bs, bs_l, x)
         best_dt = math.inf
         for _ in range(repeats):
             t0 = time.perf_counter()
-            eval_ladder_dd(prog, a_prog, th, th_l, bs, bs_l, x)
+            forward_dd(prog, a_prog, th, th_l, bs, bs_l, x)
             best_dt = min(best_dt, time.perf_counter() - t0)
     else:
-        from laddergp.fitting import eval_ladder
+        from laddergp.fitting import forward
         # Warm-up
-        eval_ladder(prog, a_prog, th, bs, x)
+        forward(prog, a_prog, th, bs, x)
         best_dt = math.inf
         for _ in range(repeats):
             t0 = time.perf_counter()
-            eval_ladder(prog, a_prog, th, bs, x)
+            forward(prog, a_prog, th, bs, x)
             best_dt = min(best_dt, time.perf_counter() - t0)
     return float(best_dt * 1e9 / max(1, len(x)))
 
