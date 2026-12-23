@@ -26,28 +26,28 @@ Under the primary **Certified HV** metric (excluding any front point that fails 
 
 ## 2. Fair Static & Equal-Budget (`300s`) Polish Baselines (`baseline/fair_static_baselines.py`)
 
-| Regime (`2^x`) | `screen_only` Raw | `full_nm` Raw / **Cert** | `polish_300s` Raw (`300s`) | `PULSE-Ray` (`N=10`) **Raw** (Min–Max) | `PULSE-Ray` (`N=10`) **Cert** (Min–Max) | `Best Classical` (Valid Cert) |
+| Regime (`2^x`) | `screen_only` Raw / **Cert** | `full_nm` Raw / **Cert** | `polish_300s` Raw / **Cert** (`300s`) | `PULSE-Ray` (`N=10`) **Raw** (Min–Max) | `PULSE-Ray` (`N=10`) **Cert** (Min–Max) | `Best Classical` (Valid Cert) |
 |---|---:|---:|---:|---:|---:|---:|
-| `exp2_wide` (`f64`) | 87.22 | 87.69 / **21.54** *(fail `7..16`)* | 87.89 (`3,016` evals) | **91.68** (`89.48–96.91`) | **90.53** (`86.20–95.83`) | 78.15 |
-| `exp2` (`f64`) | 117.10 | 126.03 / **45.99** *(fail `6..13`)* | 127.57 (`3,395` evals) | **132.31** (`129.13–136.39`) | **129.14** (`111.49–134.48`) | 113.26 |
-| `exp2` (`106-bit dd`) | 139.59 | 139.59 / **87.28** *(fail `6..13`)* | 139.60 (`933` evals) | **144.73** (`143.81–151.81`) | **143.16** (`137.83–150.95`) | 103.88 *(Padé-0)* |
+| `exp2_wide` (`f64`) | 87.22 / — | 87.69 / **21.54** *(fail `7..16`)* | 87.89 / **21.55** *(fail `7..16`)* | **91.68** (`89.48–96.91`) | **90.53** (`86.20–95.83`) | 78.15 |
+| `exp2` (`f64`) | 117.10 / — | 126.03 / **45.99** *(fail `6..13`)* | 127.57 / **45.99** *(fail `6..13`, `4,208` evals)* | **132.31** (`129.13–136.39`) | **129.14** (`111.49–134.48`) | 113.26 |
+| `exp2` (`106-bit dd`) | 139.59 / **87.27** *(fail `6..13`)* | 139.59 / **87.28** *(fail `6..13`)* | 139.60 / **87.29** *(fail `6..13`, `1,480` evals)* | **144.73** (`143.81–151.81`) | **143.16** (`137.83–150.95`) | 103.88 *(Padé-0)* |
 
 ### Key Findings from Fair Static Comparison (Raw vs Cert)
 1. **Raw HV lift over `polish_300s` (`300s`):** `PULSE-Ray` adds **`+3.79` (`exp2_wide`), `+4.74` (`exp2 f64`), and `+5.13` (`exp2 dd`)** Raw HV (`10/10` raw seeds, `p_Holm(m=3) = 0.0059`).
-2. **Why `full_nm` Cert HV collapses (`21.54` / `45.99` / `87.28`):** Standard Chebyshev-centered Euclidean CF (`cf_core`) places the innermost partial denominator at `v1 = x - mid` (`x - 3.996` on `[0, 8]`, `x - 0.5` on `[0, 1]`), creating an interior zero at nearly every op count `c = 6..16`. Because `full_nm` keeps only the single lowest-raw-error structure per `c` without structural mutation, its unguarded CF front fails `TaylorModel`. In contrast, GP in `PULSE-Ray` structurally mutates away the midpoint shift (e.g., `c1 / x` on `exp2_wide`), achieving **`90.53` Cert HV** vs `78.15` pole-filtered `Best Classical` (`10/10` seeds) and **`143.16` Cert HV** on `exp2 dd`.
-3. **Exp2 `f64` Cert min reconciliation:** `exp2` `Cert HV` has `min = 111.49` (`s205 = 112.33`, `s209 = 111.49`), which matches **`8/10`** wins vs `Best Classical 113.26` in Table 1 (`p_sign = 0.1094`). On `exp2 f64`, `PULSE-Ray Cert` (`129.14`) vs `polish_300s Raw` (`127.57`) is only `+1.57` HV (and `s205, s209` fall below `127.57` after certification).
+2. **Cert-vs-Cert collapse of ALL unguarded static CF baselines (`21.55` / `45.99` / `87.29`):** Standard Chebyshev-centered Euclidean CF (`cf_core`) places the innermost partial denominator at `v1 = x - mid` (`x - 3.996` on `[0, 8]`, `x - 0.5` on `[0, 1]`), creating an interior zero at nearly every op count `c = 6..16`. Crucially, **300s of continuous LM+Lawson+jitter polishing (`polish_300s`) cannot fix this structural pole** (`21.55 / 45.99 / 87.29` Cert HV, identical to `full_nm` `21.54 / 45.99 / 87.28` and `screen_only_ray_cf_dd` `87.27`). Structural GP mutation in `PULSE-Ray` mutates away the midpoint shift (e.g., to `c1 / x`), retaining **`90.53` / `129.14` / `143.16` Cert HV** (`+68.98 / +83.15 / +55.87` Cert HV over `polish_300s`, `10/10` seeds, `p_Holm(m=3) = 0.0059`, and `+12.38` above pole-filtered `Best Classical` `78.15` on `exp2_wide`).
+3. **Exp2 `f64` Cert min reconciliation:** `exp2` `Cert HV` has `min = 111.49` (`s205 = 112.33`, `s209 = 111.49`), which matches **`8/10`** wins vs `Best Classical 113.26` in Table 1 (`p_sign = 0.1094`). Note that if a pole-aware classical CF pipeline filtered removable zeros upfront, the remaining gap vs uncertified `polish_300s` Raw (`127.57`) is modest (`+1.57` HV).
 
 ---
 
 ## 3. External SR Context Benchmarks (`300s × 8` CPU, `seeds 200..204`, `N = 5`)
 
-| Target (Window) | `PULSE-Ray` (`Cert`, `N=10`) | `AN0` Published (~6,000 core-days) | `AN0 8acf6c8` Small-Budget Context (`300s×8`, `N=5`) | `Operon 0.6.1` (`float32` Core) Raw | `Operon 0.6.1` (`float32` Core) +$L_\infty$ Polish |
+| Target (Window) | `PULSE-Ray` (`Cert`, `N=10`) | `AN0` Published (~6,000 core-days) | `AN0 8acf6c8` Small-Budget Context (`300s×8`, `N=5`) | `Operon 0.6.1` (`float32`) Raw / **Cert** | `Operon 0.6.1` +$L_\infty$ Raw / **Cert** |
 |---|---:|---:|---:|---:|---:|
-| `exp2` (`7..16`) | 129.14 | **132.67** | 12.11 / 12.11 *(max_ops 3–4)* | 65.01 | 67.64 |
-| `exp2_wide` (`7..16`) | **90.53** | — | 1.27 / 1.27 *(max_ops 4–5)* | 9.58 | 18.76 |
-| `cos` (`7..16`) | 111.79 | 113.33 open / 110.63 closed | *N/A (not in `8acf6c8`)* | 40.18 | 40.67 |
-| `erf` (`5..16`) | **77.75** | *(1 printed 5-op point only)* | 5.53 / 9.02 *(max_ops 3–6)* | 36.54 | 37.14 |
-| `tanh` (`7..16`) | **129.15** | — | *N/A (not in `8acf6c8`)* | 27.23 | 49.72 |
+| `exp2` (`7..16`) | 129.14 | **132.67** | 12.11 / 12.11 *(max_ops 3–4)* | 65.01 / **65.01** | 67.64 / **67.64** *(40/40)* |
+| `exp2_wide` (`7..16`) | **90.53** | — | 1.27 / 1.27 *(max_ops 4–5)* | 9.58 / **9.07** | 18.76 / **18.28** *(36/40)* |
+| `cos` (`7..16`) | 111.79 | 113.33 open / 110.63 closed | *N/A (not in `8acf6c8`)* | 40.18 / **40.18** | 40.67 / **40.67** *(52/52)* |
+| `erf` (`5..16`) | **77.75** | *(1 printed 5-op point only)* | 5.53 / 9.02 *(max_ops 3–6)* | 36.54 / **36.54** | 37.14 / **37.14** *(45/45)* |
+| `tanh` (`7..16`) | **129.15** | — | *N/A (not in `8acf6c8`)* | 27.23 / **27.23** | 49.72 / **49.72** *(40/40)* |
 
 - **Caveat on `AN0 8acf6c8` (`300s × 8`):** Unmodified DeepMind binary compiled in WSL2 (`baseline/run_an0_official.py`). Increasing `parent_population_size` from `5` to `32` + `use_elitism: true` on `exp2 s200` (`3,530` evals) still produced `12.11` (`max_ops = 3`). This documents that JAX JIT + from-scratch CMA-ES cannot scale down by $10^5\times$ to `300s × 8` CPU; it should **not** be read as search superiority over AN0.
 - **Caveat on `Operon 0.6.1` (`pyoperon`):** Executed at `pop=1000, LM=25, 8 threads, 300s` (`baseline/run_external.py`). Post-hoc stripping of Operon's mandatory linear scaling wrapper (`a + b*(...)`) changed HV by `+0.00` on 4/5 targets (`+1.95` on `erf`). Because `pyoperon`'s C++ engine evaluates in `float32` (~7-digit ceiling), the `40–79` HV gap primarily reflects **arithmetic precision and tree/L2 design**, not an equal-precision search comparison.
