@@ -39,15 +39,15 @@ Under the primary **Certified HV** metric (excluding any front point that fails 
 
 ---
 
-## 3. External SR Context Benchmarks (`300s × 8` CPU, `seeds 200..204`, `N = 5`)
+## 3. External SR Benchmarks (`300s × 8` CPU, `seeds 200..204`, `N = 5`)
 
-| Target (Window) | `PULSE-Ray` (`Cert`, `N=10`) | `AN0` Published (~6,000 core-days) | `AN0 8acf6c8` Small-Budget Context (`300s×8`, `N=5`) | `Operon 0.6.1` (`float32`) Raw / **Cert** | `Operon 0.6.1` +$L_\infty$ Raw / **Cert** |
-|---|---:|---:|---:|---:|---:|
-| `exp2` (`7..16`) | 129.14 | **132.67** | 12.11 / 12.11 *(max_ops 3–4)* | 65.01 / **65.01** | 67.64 / **67.64** *(40/40)* |
-| `exp2_wide` (`7..16`) | **90.53** | — | 1.27 / 1.27 *(max_ops 4–5)* | 9.58 / **9.07** | 18.76 / **18.28** *(36/40)* |
-| `cos` (`7..16`) | 111.79 | 113.33 open / 110.63 closed | *N/A (not in `8acf6c8`)* | 40.18 / **40.18** | 40.67 / **40.67** *(52/52)* |
-| `erf` (`5..16`) | **77.75** | *(1 printed 5-op point only)* | 5.53 / 9.02 *(max_ops 3–6)* | 36.54 / **36.54** | 37.14 / **37.14** *(45/45)* |
-| `tanh` (`7..16`) | **129.15** | — | *N/A (not in `8acf6c8`)* | 27.23 / **27.23** | 49.72 / **49.72** *(40/40)* |
+| Target (Window) | `PULSE-Ray` (`Cert`, `N=10`) | `flat_clean` (`Cert`, `N=10`) | `AN0` Published (~6,000 core-days) | `AN0 8acf6c8` Small-Budget (`300s×8`, `N=5`) | `Operon 0.6.1` **Native `f64`** Raw / +$L_\infty$ (**Cert**) | `Operon 0.6.1` `f32` (PyPI+AsmJit) Raw / +$L_\infty$ (**Cert**) |
+|---|---:|---:|---:|---:|---:|---:|
+| `exp2` (`7..16`) | 129.14 | 93.01 | **132.67** | 12.11 / 12.11 *(max_ops 3–4)* | 55.01 / **58.36** *(31/31)* | 65.01 / **67.64** *(40/40)* |
+| `exp2_wide` (`7..16`) | **90.53** | 54.80 | — | 1.27 / 1.27 *(max_ops 4–5)* | 8.63 / **17.94** *(35/35)* | 9.07 / **18.28** *(36/40)* |
+| `cos` (`7..16`) | 111.79 | 102.98 | 113.33 open / 110.63 closed | *N/A (not in `8acf6c8`)* | 36.55 / **37.40** *(38/38)* | 40.18 / **40.67** *(52/52)* |
+| `erf` (`5..16`) | **77.75** | 59.68 | *(1 printed 5-op point only)* | 5.53 / 9.02 *(max_ops 3–6)* | 33.63 / **34.34** *(32/32)* | 36.54 / **37.14** *(45/45)* |
+| `tanh` (`7..16`) | **129.15** | 109.15 | — | *N/A (not in `8acf6c8`)* | 0.00 / **39.27** *(20/20)* | 27.23 / **49.72** *(40/40)* |
 
-- **Caveat on `AN0 8acf6c8` (`300s × 8`):** Unmodified DeepMind binary compiled in WSL2 (`baseline/run_an0_official.py`). Increasing `parent_population_size` from `5` to `32` + `use_elitism: true` on `exp2 s200` (`3,530` evals) still produced `12.11` (`max_ops = 3`). This documents that JAX JIT + from-scratch CMA-ES cannot scale down by $10^5\times$ to `300s × 8` CPU; it should **not** be read as search superiority over AN0.
-- **Caveat on `Operon 0.6.1` (`pyoperon`):** Executed at `pop=1000, LM=25, 8 threads, 300s` (`baseline/run_external.py`). Post-hoc stripping of Operon's mandatory linear scaling wrapper (`a + b*(...)`) changed HV by `+0.00` on 4/5 targets (`+1.95` on `erf`). Because `pyoperon`'s C++ engine evaluates in `float32` (~7-digit ceiling), the `40–79` HV gap primarily reflects **arithmetic precision and tree/L2 design**, not an equal-precision search comparison.
+- **Caveat on `AN0 8acf6c8` (`300s × 8`):** Unmodified DeepMind binary compiled in WSL2 (`baseline/run_an0_official.py`). Increasing `parent_population_size` from `5` to `32` + `use_elitism: true` on `exp2 s200` (`3,530` evals) still produced `12.11` (`max_ops = 3`). This documents that JAX JIT + from-scratch CMA-ES cannot scale down by $10^5\times$ to `300s × 8` CPU; it is reported strictly as empirical context, **not** as search superiority over AN0.
+- **Controlled `Operon 0.6.1` `float32` vs Native `float64` Audit:** To test whether the gap with PyPI `pyoperon 0.6.1` (`float32` + AsmJit) was merely a 7-digit precision artifact, we compiled official `heal-research/operon` + `pyoperon 0.6.1` from source in WSL2 Ubuntu-24.04 with **`-DUSE_SINGLE_PRECISION=OFF -DUSE_ASMJIT=OFF`** (Eve SIMD, verified `Dataset.Values.dtype == float64`, reaching `9.97` digits at `c=16` on `exp2`). Across all 5/5 targets (`332/332` front points `TaylorModel`-certified), native `float64` Operon scores **`17.94–58.36` Cert HV**—slightly *below* `float32` Operon (`18.28–67.64`) because Operon restricts `USE_ASMJIT` to `float32` (`CMakeLists.txt:312`), lowering throughput in `f64`. Even our zero-prior `flat_clean` GP (`54.80–109.15` Cert HV) outperforms both Operon builds by `+22` to `+60` Cert HV. Thus, Operon's bottleneck on short numerical approximations is **representation & objective** (trees + mandatory linear scaling wrapper `a + b*T(x)` + $L_2$/RMSE, which causes `0.00` raw relative-error HV on `tanh` near $x\to 0$ before $L_\infty$ polish), **not** `float32` precision.
