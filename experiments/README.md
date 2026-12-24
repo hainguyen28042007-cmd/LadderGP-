@@ -15,17 +15,21 @@ workspace path from their own location.
 | Historical `seeds 100..109` study, stats, and initial pole audit | `run_search_techniques`, `analyze_10seeds`, `audit_poles_and_dd` |
 
 ```powershell
+# GECCO 2027 confirmation (seeds 200..209, 410 fronts) & Full-Front TaylorModel certification
+python -m experiments.run_confirm_200_209 --batch all --workers 8
+python -m experiments.compute_certified_hv --workers 8
+python -m experiments.audit_confirm_200_209
+python -m experiments.certify_an0_published
+
+# A priori H4 verification (cos/tanh), H4 crossover, AN0 7-op DAG analysis, & 4 ACM PDF figures
+python -m experiments.verify_h4_apriori_cos_tanh
+python -m experiments.verify_slope_law_h4
+python -m experiments.analyze_an0_shared_dag
+python -m experiments.make_paper_figures
+
+# Historical seeds 100..109 study & pole audit
 python -m experiments.run_search_techniques --phase pulse_main --jobs 1 --workers 8
-python -m experiments.run_search_techniques --phase pulse_ablation --jobs 1 --workers 8
-python -m experiments.run_search_techniques --phase screen_only --workers 8
-python -m experiments.run_search_techniques --phase main --jobs 1 --workers 8
-python -m experiments.run_search_techniques --report-only
 python -m experiments.audit_poles_and_dd --pulse --workers 8
-python -m experiments.analyze_10seeds --help
-python -m baseline.run_baselines --help
-python -m baseline.run_external --help
 ```
 
-Search artifacts and reports go to `results/`; classical baseline reports go to
-`results/baselines/`. Batch commands launch substantial experiments; `--help`
-only prints options where supported.
+Confirmation raw JSONs and vector figures go to `figs/confirm_200_209/` and `figs/paper_figures/` (gitignored); verified summary tables live in [`results/`](../results/README.md).

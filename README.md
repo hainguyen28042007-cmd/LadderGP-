@@ -7,7 +7,7 @@
 2. **Submodular Portfolio Selection:** Greedily selects up to $m=4$ amplifier rays with marginal predicted HV gain $\ge 1.0$; falls back to flat search (`P = {flat}`) when amplification is unhelpful.
 3. **Euclidean CF Seeding & Ray-Aware Core Evolution:** Converts rational surrogates to canonical monic continued-fraction DAGs (`cf_core`) and evolves cores while sweeping full rays $k = 1..K$ using analytical Levenberg–Marquardt, Lazy Lawson polishing, and successive halving.
 
-> **Knowledge-Level Transparency:** PULSE-Ray is *not* zero-knowledge; it embeds target-agnostic numerical priors (531-amplifier library, even/odd rational surrogates, Euclidean CF realization, and analytical LM). Our study isolates each knowledge tier from scratch (`flat_clean`) through static CF+S&S (`screen_only`, `full_nm`, `polish_300s`) to full ray-aware evolution (`PULSE-Ray`).
+> **Knowledge-Level Transparency:** PULSE-Ray is *not* zero-knowledge; it embeds target-agnostic numerical priors (531-amplifier library, even/odd rational surrogates, Euclidean CF realization, and analytical LM). Our study isolates each knowledge tier from scratch (`flat_clean`) through CF-seeded GP (`noscreen_cf`) and static CF+S&S controls (`screen_only`, `full_nm`, `polish_300s`, pole-filtered `polish_300s_pf`) to full ray-aware evolution (`PULSE-Ray`).
 
 ---
 
@@ -104,8 +104,12 @@ experiments/                     Confirmation runners, unified harness, and Tayl
   eval_harness.py                Unified evaluator, AN0 reproduction, dual L_inf rescoring, ns/eval
   compute_certified_hv.py        Full-front TaylorModel Certified HV & exact nonparametric stats
   audit_confirm_200_209.py       Peak-program TaylorModel audit & dd vs f64 ns/eval benchmark
+  certify_an0_published.py       TaylorModel certification of AN0 published programs (exp2, cos, erf)
   certify_programs.py            Degree-10 Taylor Model (mpmath.iv, dps=60) interval certifier
-  verify_slope_law_h4.py         Post-hoc Ray Slope Law (H4) & domain x precision crossover sweep
+  verify_slope_law_h4.py         Ray Slope Law (H4) & domain x precision crossover sweep
+  verify_h4_apriori_cos_tanh.py  Pre-registered a priori H4 verification on cos and tanh (12/12 PASS)
+  analyze_an0_shared_dag.py      Algebraic & tree-blowup analysis of AN0's 7-op shared-DAG core
+  make_paper_figures.py          Generates all 4 ACM 2-column vector PDF figures
   run_search_techniques.py       Historical seeds 100..109 study runner
 
 baseline/                        External SOTA & standalone classical baselines
