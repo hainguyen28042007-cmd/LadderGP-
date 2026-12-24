@@ -146,29 +146,37 @@ def make_fig1():
     ax.errorbar(x, m_nos, yerr=e_nos, **kw_err)
     ax.errorbar(x + w, m_ray, yerr=e_ray, **kw_err)
 
-    # Best Classical horizontal markers per target
-    for i, cv in enumerate(cls_vals):
+    # Best Classical & pole-filtered polish_300s_pf markers per target
+    for i, (t, _) in enumerate(order):
+        cv = cls_vals[i]
         ax.plot([i - 0.39, i + 0.39], [cv, cv], color=C_CLS, linestyle="--", linewidth=1.35, zorder=6)
+        pf_path = CONFIRM / "fair_static" / f"{t}_f64_polish_300s_pf_s200.json"
+        if pf_path.exists():
+            pf_hv = json.loads(pf_path.read_text(encoding="utf-8"))["cert_hv_high"]
+            ax.plot([i - 0.35, i + 0.35], [pf_hv, pf_hv], color=C_STAT, linestyle="-", linewidth=1.45, zorder=7)
+            ax.scatter([i], [pf_hv], color=C_STAT, marker="D", s=18, edgecolors="#4A044E", linewidths=0.5, zorder=8)
     ax.plot([], [], color=C_CLS, linestyle="--", linewidth=1.35, label="Best Classical (pole-filtered C1–C4)")
+    ax.plot([], [], color=C_STAT, marker="D", markersize=3.8, markeredgecolor="#4A044E", markeredgewidth=0.5,
+            linestyle="-", linewidth=1.45, label="polish_300s_pf (pole-filt. static, 7/7 cert.)")
 
     # Key scientific annotations
     ax.annotate("+30.8*\n(p=9.7e-5)", xy=(0 + w, m_ray[0] + e_ray[1, 0] + 1.5),
                 xytext=(0.18, 114), ha="center", fontsize=6.7, fontweight="bold", color=C_RAY,
                 arrowprops=dict(arrowstyle="->", color=C_RAY, lw=0.75, shrinkA=0, shrinkB=2))
     ax.annotate("−8.8*\n(p=0.031)", xy=(7 + w, m_ray[7] + e_ray[1, 7] + 1.0),
-                xytext=(7.15, 108), ha="center", fontsize=6.7, fontweight="bold", color=C_FAIL,
+                xytext=(7.15, 112), ha="center", fontsize=6.7, fontweight="bold", color=C_FAIL,
                 arrowprops=dict(arrowstyle="->", color=C_FAIL, lw=0.75, shrinkA=0, shrinkB=2))
 
     # Regime headers at top (cleanly spaced, zero overlap)
-    ax.text(0.0, 153, "Specialist", ha="center", va="top", fontsize=7.0, fontweight="bold", color=C_RAY)
-    ax.text(3.0, 153, "CF + GP parity (4/5 wins shared)", ha="center", va="top", fontsize=7.0, fontweight="bold", color="#065F46")
-    ax.text(7.0, 153, "Failure modes", ha="center", va="top", fontsize=7.0, fontweight="bold", color=C_FAIL)
+    ax.text(0.0, 155, "Specialist", ha="center", va="top", fontsize=7.0, fontweight="bold", color=C_RAY)
+    ax.text(3.0, 155, "Narrow parity (static competitive)", ha="center", va="top", fontsize=7.0, fontweight="bold", color="#065F46")
+    ax.text(7.0, 155, "Failure modes", ha="center", va="top", fontsize=7.0, fontweight="bold", color=C_FAIL)
 
     ax.set_xticks(x)
     ax.set_xticklabels([lbl for _, lbl in order])
-    ax.set_ylim(0, 160)
+    ax.set_ylim(0, 162)
     ax.set_ylabel("Certified Hypervolume (Cert HV; *Raw for $\\sqrt{\\cdot}$)")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.17), ncol=2, frameon=False, handlelength=1.8, columnspacing=1.2)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.22), ncol=2, frameon=False, handlelength=1.8, columnspacing=1.1, fontsize=6.6)
 
     _save_fig(fig, "fig1_knowledge_ladder")
 
@@ -456,7 +464,7 @@ def make_fig4():
     ex_rec = next(r for r in fail_asts["exp2_wide"] if r["ops"] == 14)
     c1_line = next(ln.strip() for ln in ex_rec["core_code"].splitlines() if "c1 =" in ln)
     c1_val = float(c1_line.split("=")[1].strip())
-    ax1.text(0.02, 0.97, f"Unfiltered static CF root: $v_1 = x {c1_val:+.3f} = 0$\n(hazard under -ffast-math; * $p_{{\\mathrm{{Holm}}}}{{=}}0.0059$)",
+    ax1.text(0.02, 0.97, f"Unfiltered static CF root: $v_1 = x {c1_val:+.3f} = 0$\n(hazard under -ffast-math; * $p_{{\\mathrm{{Holm}}}}{{=}}0.0156$, $m{{=}}8$)",
              transform=ax1.transAxes, va="top", ha="left", fontsize=5.8,
              bbox=dict(boxstyle="round,pad=0.22", facecolor="#FEF2F2", edgecolor="#FECACA", lw=0.7))
 

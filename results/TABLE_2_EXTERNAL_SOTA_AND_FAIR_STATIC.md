@@ -46,6 +46,22 @@ Under the primary **Certified HV** metric (`DEG=10, dps=60`), **9/9** of AN0's p
 3. **Exp2 `f64` Cert min:** `exp2` `Cert HV` has `min = 111.49` (`s205 = 112.33`, `s209 = 111.49`); these two seeds fall below both `polish_300s_pf` (`119.38`) and `Best Classical` (`113.26`).
 4. **Caveats on `polish_300s_pf`:** designed *after* seeing the unfiltered collapse (not pre-registered); `N = 1` baseline seed (`200`) against `10` `PULSE-Ray` seeds; its `300 s` polish clock starts after filtering, so total wall-clock is `700–830 s` (favours the baseline); polishing added only `+0.01 / +0.29 / +0.00` HV over filtering alone.
 
+### Five further targets (`polish_300s_pf` vs the strongest static control)
+
+Strongest static = the higher of `polish_300s_pf` and `Best Classical`. Exact two-sided sign test, Holm over `m=8` (these five plus the three `2^x` regimes above; this supersedes the `m=3` values in finding 1: `0.0059` becomes `0.0156`, `0.109` becomes `0.219`).
+
+| Regime | `polish_300s_pf` Cert | `Best Classical` | `PULSE-Ray` median (Min–Max) | Lift vs strongest static | Seeds above | `p_Holm` |
+|---|---:|---:|---:|---:|---:|---:|
+| `cos f64` | 117.43 | 114.67 | 111.79 (`110.36–120.80`) | **-5.64** | 2/10 | 0.219 |
+| `erf f64` | 75.93 | 75.95 | 77.75 (`77.51–77.79`) | **+1.80** | 10/10 | 0.0156 |
+| `tanh f64` | 129.55 | 126.47 | 129.15 (`129.01–129.29`) | **-0.40** | 0/10 | 0.0156 |
+| `cos_wide f64` | 89.95 | 88.66 | 92.31 (`91.12–93.86`) | **+2.36** | 10/10 | 0.0156 |
+| `log1p f64` | 58.34 | 90.92 | 74.25 (`65.28–84.62`) | **-16.67** | 0/10 | 0.0156 |
+
+- Significant wins remain only on `exp2_wide`, `exp2 dd`, `erf`, `cos_wide` (the last two are small and matched by `noscreen_cf`); significant losses on `tanh` and `log1p`; `exp2` and `cos` are not significant.
+- `polish_300s_pf` is weak on `log1p` (58.34), so `Best Classical` is the control there. **Root cause:** `VARIABLES` in `laddergp.screen`/`fair_static_baselines.py` only sweeps `x`, `x^2`, and `x·R(x^2)`—omitting the asymmetric zero-at-origin factor `x·R(x)` that `Best Classical C2` hardcodes (`classical_independent.py:470`) for relative error on `[1e-6, 1]`. Without `x·R(x)`, all deep unfactored Chebyshev-centered CF cores in `x` contain `v1 = x - 0.5` and fail `TaylorModel`, leaving only even-cost unfactored polynomials/shallow rationals (`c = 2, 4, 6, 8, 10, 16`) capped at `6.71` digits (whereas GP organically evolves `x*R(x)` / `c1/x` pole-free DAGs). `polish_300s_pf` is post hoc, `N = 1`, total wall clock `350–830 s`.
+- `bessel`/`airy` are not covered: `TaylorModel` has no `sqrt`.
+
 ---
 
 ## 3. External SR Benchmarks (`300s × 8` CPU, `seeds 200..204`, `N = 5`)
