@@ -8,19 +8,19 @@
 
 ## 1. Op-by-Op `exp2` (`f64`, `c = 7..16`): Certified-Only `PULSE-Ray` Front vs Certified Published `AN0`
 
-Under the primary **Certified HV** metric (`DEG=10, dps=60`), **9/9** of AN0's published `exp2` programs (`c = 2..10`) pass `TaylorModel` certification (`experiments/certify_an0_published.py`, `CERTIFIED_AN0_PUBLISHED.json`: **`Cert HV = 132.67`** on our identical `unseen_test(100_001)` grid; **`132.48`** from AN0's slightly conservative printed proof bounds `PROVEN_EXP2`). Thus the comparison is **strictly Cert-vs-Cert**: `PULSE-Ray` (`Med Cert HV = 129.14`, **97.3%** of `132.67`, `Min–Max 111.49–134.48`) **does not surpass published `AN0` at any operation count $c \in [7, 16]$**:
+Under the primary **Certified HV** metric (`DEG=10, dps=60`), **9/9** of AN0's published `exp2` programs (`c = 2..10`) pass `TaylorModel` certification (`experiments/certify_an0_published.py`, `CERTIFIED_AN0_PUBLISHED.json`: **`Cert HV = 132.67`** on our identical `unseen_test(100_001)` grid; **`132.48`** from AN0's slightly conservative printed proof bounds `PROVEN_EXP2`). Thus the comparison is **strictly Cert-vs-Cert**: `PULSE-Ray` (`Med Cert HV = 129.14`, **97.3%** of `132.67`, `Min–Max 111.49–134.48`) **trails AN0 across the entire published range $c \in [7, 10]$ (`-0.79` to `-1.91` digits)**, ties AN0's extended `c = 10` bound at `c = 11` (`14.26` vs `14.29`), and exceeds AN0's `c = 10` flat extension only at `c = 12..16` (`14.87` vs `14.29`, `+0.58` digits; AN0 publishes no `exp2` programs above `c = 10`):
 
-| Cost $c$ | `PULSE-Ray f64` **Certified-Only** Med (Min–Max) | `PULSE-Ray f64` Raw Med *(incl. uncertified)* | `AN0` Published **Certified** (`c <= 10`, flat after 10) | **Cert Diff (`PULSE-Ray − AN0`)** |
+| Cost $c$ | `PULSE-Ray f64` **Certified-Only** Med (Min–Max) | `PULSE-Ray f64` Raw Med *(incl. uncertified)* | `AN0` Published **Certified** (`c <= 10`, flat past 10) | **Cert Diff (`PULSE-Ray − AN0`)** |
 |---:|---:|---:|---:|---:|
 | 7 | 8.27 (7.76–9.25) | 8.27 | **9.08** | -0.81 |
 | 8 | 8.97 (7.76–10.08) | 8.97 | **10.88** | -1.91 |
 | 9 | 11.52 (8.97–12.85) | 11.52 | **12.68** | -1.16 |
 | 10 | 13.50 (11.89–14.42) | 13.50 | **14.29** | -0.79 |
-| 11 | 14.26 (11.89–14.49) | 14.26 | **15.05** | -0.79 |
-| 12 | 14.87 (11.89–14.90) | 14.87 | **15.05** | -0.18 |
-| 13–16 | **14.87** (11.89–14.90) | 15.35 *(0/10 certified at `c=13`)* | **15.05** | **-0.18** |
+| 11 | 14.26 (11.89–14.49) | 14.26 | **14.29** *(flat ext.)* | -0.03 |
+| 12 | **14.87** (11.89–14.90) | 14.87 | 14.29 *(flat ext.)* | **+0.58** |
+| 13–16 | **14.87** (11.89–14.90) | 15.35 *(0/10 certified at `c=13`)* | 14.29 *(flat ext.)* | **+0.58** |
 
-*Note: On `cos` (closed `[0, pi/2]`), AN0's published `c = 7, 11, 13` pass `TaylorModel`, while `c = 9` (interior pole at `x ≈ 1.05`) and `c = 15, 17` (removable division by `c4 * x^2` at `x = 0`) fail identically to our removable CF zeros—demonstrating symmetric enforcement of `Cert HV` across both methods. On `exp2`, the `+0.30` digit raw advantage of `PULSE-Ray` at `c = 13..16` (`15.35` vs `15.05`) disappears under `TaylorModel` certification due to `v1 = x - 0.4757`.*
+*Note: On `cos` (closed `[0, pi/2]`), AN0's published `c = 7, 11, 13` pass `TaylorModel`, while `c = 9` (interior pole at `x ≈ 1.05`) and `c = 15, 17` (removable division by `c4 * x^2` at `x = 0`) fail identically to our removable CF zeros—demonstrating symmetric enforcement of `Cert HV` across both methods. On `exp2`, `PULSE-Ray`'s raw `15.35`-digit peak at `c = 13` fails `TaylorModel` on 10/10 seeds due to `v1 = x - 0.4757`, dropping certified `c = 12..16` to `14.87` digits (sum `9.08+10.88+12.68+7×14.29 = 132.67` for AN0 vs `129.14` median for `PULSE-Ray`).*
 
 ---
 
