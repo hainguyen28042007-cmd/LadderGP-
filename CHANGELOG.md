@@ -1,5 +1,11 @@
 # Changelog
 
+## GECCO 2027: PULSE-Ray Confirmation Study (frozen `7422ec0`, tag `freeze-200-209`, `seeds 200..209`)
+
+- Freeze `proposed/laddergp/` at `7422ec0` and tag `freeze-200-209` (`f7a7eb2`) for pre-registered confirmation on untouched `seeds 200..209` (`N=10`, `300s × 8` CPU, 410 certified fronts across 9 `f64` targets + `exp2 106-bit dd`).
+- Enforce **Full-Front `TaylorModel` Certified HV (`DEG=10, dps=60`)** across all methods including certified published `AN0` (`9/9` `exp2` pass; `cos` fails symmetrically at `c=9,15,17`), independent classical baselines (`C1–C4`), fair static controls (`full_nm`, `polish_300s`, and pole-filtered `polish_300s_pf` across all 8 certifiable regimes, Holm `m=8`), and external SR context (`AN0 8acf6c8`, `Operon 0.6.1` `f32` vs native `f64`, plus exploratory `Operon 10^8`, `PySR Float64`, and `eggp` probes).
+- Pre-register (`edd0851`) and verify *a priori* H4 slope predictions on `cos` and `tanh` (`12/12 PASS`), decompose AN0's 7-op shared-DAG core (`u = x + c3/x`, `9.20×` smaller error than `[3/3]` Padé, `79`-op tree blowup at `c=10`), and generate 4 publication-grade ACM vector PDF figures (`experiments/make_paper_figures.py`).
+
 ## Unreleased: PULSE (validated N=10 held-out 100..109)
 
 - Add PULSE (`--mode pulse`; `proposed/laddergp/screen.py`, `proposed/laddergp/pulse.py`):
@@ -77,7 +83,7 @@
 - Add `baseline/` package categorizing all internal/literature baselines and implementing 5 classical human-crafted numerical families (`poly_minimax`, `pade`, `rational_minimax`, `continued_fraction`, `scaling_squaring`) across all 9 targets (`results/baselines/HUMAN_BASELINES_SUMMARY.md`).
 - Add `--no-lm`, `--no-lawson`, `--no-pullback` ablation flags and complete 19-run matched `N=5` component ablation suite, confirming analytical-Jacobian LM is essential (`-1.000` Cliff's delta when replaced by Powell).
 - Add vectorized 106-bit `double-double` arithmetic (`proposed/laddergp/dd.py`, `--precision dd`) and complete Priority 1 (`exp2` >10 ops, `5 seeds × 300s`): `LadderGP-evolved` crosses the `float64` floor (`17.39` digits at `15 ops`, `mpmath`-verified `4.05e-18`), beating `FlatGP` across all 5 seeds (`HV(7..16)` `128.03` vs `91.48`, `p = 0.0079`, `delta = +1.000`).
-- Consolidate all fragmented `SUMMARY_*.md` reports, `600s` budget scaling, `paper`/`table2` benchmarks, and updated architecture/metric docs into a single unified [`results/MASTER_SUMMARY.md`](results/MASTER_SUMMARY.md) and [`results/LadderGP_Master_Summary_GECCO2027.pdf`](results/LadderGP_Master_Summary_GECCO2027.pdf).
+- Consolidate all fragmented `SUMMARY_*.md` reports, `600s` budget scaling, `paper`/`table2` benchmarks, and updated architecture/metric docs into a single unified `results/MASTER_SUMMARY.md` and `results/LadderGP_Master_Summary_GECCO2027.pdf` (archived in tag `v0.3.5`).
 
 ## 0.2.0
 
