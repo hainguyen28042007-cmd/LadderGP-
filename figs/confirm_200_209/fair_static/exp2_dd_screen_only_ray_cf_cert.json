@@ -1,0 +1,19 @@
+{
+  "mode": "screen_only_ray_cf_dd",
+  "target": "exp2",
+  "precision": "dd",
+  "raw_hv_high": 139.5932,
+  "cert_hv_high": 87.2712,
+  "hv_high_f64": 123.1193,
+  "failed_costs": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "elapsed_s": 159.71
+}

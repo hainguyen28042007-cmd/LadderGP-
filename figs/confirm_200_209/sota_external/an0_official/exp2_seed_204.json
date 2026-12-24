@@ -1,0 +1,77 @@
+{
+  "method": "an0_official_8acf6c8",
+  "target": "exp2",
+  "seed": 204,
+  "budget_s": 300.0,
+  "workers": 8,
+  "elapsed_s": 317.95,
+  "total_evals": 3799,
+  "cmin": 7,
+  "cmax": 16,
+  "raw_hv": 12.113,
+  "polished_hv": 12.113,
+  "raw_by_cost": {
+    "0": {
+      "err": 0.5832837095364869,
+      "dig": 0.2341,
+      "tree_ops": 0,
+      "n_consts": 1
+    },
+    "1": {
+      "err": 0.333487370487582,
+      "dig": 0.4769,
+      "tree_ops": 1,
+      "n_consts": 2
+    },
+    "2": {
+      "err": 0.06147569084061886,
+      "dig": 1.2113,
+      "tree_ops": 2,
+      "n_consts": 0
+    },
+    "3": {
+      "err": 0.06147569084061886,
+      "dig": 1.2113,
+      "tree_ops": 4,
+      "n_consts": 0
+    },
+    "4": {
+      "err": 0.06147569084061886,
+      "dig": 1.2113,
+      "tree_ops": 6,
+      "n_consts": 0
+    }
+  },
+  "polished_by_cost": {
+    "0": {
+      "err": 0.3383843172254559,
+      "dig": 0.4706,
+      "tree_ops": 0,
+      "n_consts": 1
+    },
+    "1": {
+      "err": 0.333487370487582,
+      "dig": 0.4769,
+      "tree_ops": 1,
+      "n_consts": 2
+    },
+    "2": {
+      "err": 0.06147569084061886,
+      "dig": 1.2113,
+      "tree_ops": 2,
+      "n_consts": 0
+    },
+    "3": {
+      "err": 0.06147569084061886,
+      "dig": 1.2113,
+      "tree_ops": 4,
+      "n_consts": 0
+    },
+    "4": {
+      "err": 0.06147569084061886,
+      "dig": 1.2113,
+      "tree_ops": 6,
+      "n_consts": 0
+    }
+  }
+}

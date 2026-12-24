@@ -1,0 +1,49 @@
+{
+  "target": "log1p",
+  "mode": "polish_300s_pf",
+  "precision": "f64",
+  "seed": 200,
+  "elapsed_s": 441.21,
+  "evals": 1471,
+  "extended_cores_generated": 316,
+  "cert_calls_in_search": 57,
+  "hv_high": 58.3403,
+  "cert_hv_high": 58.3403,
+  "failed_costs": [],
+  "hv_full": 72.4494,
+  "hv_high_f64": null,
+  "front_digits": [
+    [
+      0,
+      0.0
+    ],
+    [
+      2,
+      0.7386
+    ],
+    [
+      3,
+      2.3002
+    ],
+    [
+      4,
+      3.3683
+    ],
+    [
+      6,
+      4.3336
+    ],
+    [
+      8,
+      5.2486
+    ],
+    [
+      10,
+      6.1336
+    ],
+    [
+      16,
+      6.7076
+    ]
+  ]
+}

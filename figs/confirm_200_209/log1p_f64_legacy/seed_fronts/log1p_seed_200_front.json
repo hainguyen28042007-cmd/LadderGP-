@@ -1,0 +1,339 @@
+{
+  "target": "log1p",
+  "seed": 200,
+  "mode": "zero-knowledge",
+  "budget_seconds": 300.0,
+  "cmax": 16,
+  "hypervolume": 75.49247474040817,
+  "cmin_high": 7,
+  "hypervolume_high": 60.004399353546965,
+  "front": [
+    [
+      0,
+      0.44269504088896344
+    ],
+    [
+      1,
+      0.18233993105171512
+    ],
+    [
+      2,
+      0.18177398806450729
+    ],
+    [
+      3,
+      0.004968184525300748
+    ],
+    [
+      4,
+      0.0002925313450831806
+    ],
+    [
+      5,
+      0.00029207172821939915
+    ],
+    [
+      6,
+      2.3102099233137705e-05
+    ],
+    [
+      7,
+      9.981403920446618e-06
+    ],
+    [
+      8,
+      9.969132767129661e-06
+    ],
+    [
+      9,
+      6.272380888208528e-07
+    ],
+    [
+      10,
+      5.532262066620023e-07
+    ]
+  ],
+  "front_digits": [
+    [
+      0,
+      0.3538953430010964
+    ],
+    [
+      1,
+      0.7391182137563616
+    ],
+    [
+      2,
+      0.7404682643940342
+    ],
+    [
+      3,
+      2.3038022822292934
+    ],
+    [
+      4,
+      3.533827591915785
+    ],
+    [
+      5,
+      3.534510479563739
+    ],
+    [
+      6,
+      4.636348555001997
+    ],
+    [
+      7,
+      5.000808369331699
+    ],
+    [
+      8,
+      5.001342620106769
+    ],
+    [
+      9,
+      6.202567577137295
+    ],
+    [
+      10,
+      6.257097255281598
+    ]
+  ],
+  "archive": [
+    [
+      0,
+      0.44269504088896344
+    ],
+    [
+      1,
+      0.18233993105171512
+    ],
+    [
+      2,
+      0.18177398806450729
+    ],
+    [
+      3,
+      0.004968184525300748
+    ],
+    [
+      4,
+      0.0002925313450831806
+    ],
+    [
+      5,
+      0.00029207172821939915
+    ],
+    [
+      6,
+      2.3102099233137705e-05
+    ],
+    [
+      7,
+      9.981403920446618e-06
+    ],
+    [
+      8,
+      9.969132767129661e-06
+    ],
+    [
+      9,
+      6.272380888208528e-07
+    ],
+    [
+      10,
+      5.532262066620023e-07
+    ],
+    [
+      11,
+      6.020674257900608e-07
+    ],
+    [
+      12,
+      6.270735582327676e-07
+    ],
+    [
+      13,
+      6.270734657877822e-07
+    ],
+    [
+      14,
+      6.270736732343094e-07
+    ],
+    [
+      15,
+      7.649738516729228e-07
+    ],
+    [
+      16,
+      1.282079903334336e-06
+    ]
+  ],
+  "front_structures": [
+    {
+      "ops": 0,
+      "error": 0.44269504088896344,
+      "core_ops": 0,
+      "amp_ops": 1,
+      "k": 0,
+      "core_code": "def core(x):\n\n    return x",
+      "amp_code": "def amp(y):\n    v1 = y * y\n    return v1"
+    },
+    {
+      "ops": 1,
+      "error": 0.18233993105171512,
+      "core_ops": 1,
+      "amp_ops": 1,
+      "k": 0,
+      "core_code": "def core(x):\n    c1 = 0.817660068947876\n    v1 = c1 * x\n    return v1",
+      "amp_code": "def amp(y):\n    c1 = 1.2231186300435198e-23\n    v1 = c1 / y\n    return v1"
+    },
+    {
+      "ops": 2,
+      "error": 0.18177398806450729,
+      "core_ops": 2,
+      "amp_ops": 1,
+      "k": 0,
+      "core_code": "def core(x):\n    c1 = -0.18177398806491643\n    v1 = c1 * x\n    v2 = x + v1\n    return v2",
+      "amp_code": "def amp(y):\n    v1 = y * y\n    return v1"
+    },
+    {
+      "ops": 3,
+      "error": 0.004968184525300748,
+      "core_ops": 2,
+      "amp_ops": 1,
+      "k": 1,
+      "core_code": "def core(x):\n    c1 = 3.466369770638363e-09\n    c2 = 1.5344979189854889e-09\n    v1 = c1 / x\n    v2 = c2 + v1\n    return v2",
+      "amp_code": "def amp(y):\n    c1 = 3.449188276704833e-09\n    v1 = c1 / y\n    return v1"
+    },
+    {
+      "ops": 4,
+      "error": 0.0002925313450831806,
+      "core_ops": 4,
+      "amp_ops": 1,
+      "k": 0,
+      "core_code": "def core(x):\n    c1 = -1.3324824179669463\n    c2 = 1.6445708856010977\n    c3 = 0.18949319989035807\n    v1 = c2 + x\n    v2 = c1 / v1\n    v3 = c3 - v2\n    v4 = x * v3\n    return v4",
+      "amp_code": "def amp(y):\n    c1 = -1.0778237800555634e-21\n    v1 = c1 / y\n    return v1"
+    },
+    {
+      "ops": 5,
+      "error": 0.00029207172821939915,
+      "core_ops": 5,
+      "amp_ops": 0,
+      "k": 0,
+      "core_code": "def core(x):\n    c1 = 1.3325919351269435\n    c2 = 7.780297385196399e-19\n    c3 = 1.6446604670667762\n    c4 = -0.189468536334796\n    v1 = c2 - x\n    v2 = c3 - v1\n    v3 = c1 / v2\n    v4 = c4 - v3\n    v5 = v4 * v1\n    return v5",
+      "amp_code": "def amp(y):\n\n    return y"
+    },
+    {
+      "ops": 6,
+      "error": 2.3102099233137705e-05,
+      "core_ops": 6,
+      "amp_ops": 3,
+      "k": 0,
+      "core_code": "def core(x):\n    c1 = -3.6390125158073396\n    c2 = 0.43898040811124955\n    c3 = -2.202213498451676\n    c4 = 0.030732798114304852\n    v1 = c1 - x\n    v2 = c3 - v1\n    v3 = c2 / v2\n    v4 = c4 - v3\n    v5 = v4 * v1\n    v6 = x * v5\n    return v6",
+      "amp_code": "def amp(y):\n    c1 = -4.0643297848171804e-29\n    v1 = c1 + y\n    v2 = v1 / y\n    v3 = v2 - y\n    return v3"
+    },
+    {
+      "ops": 7,
+      "error": 9.981403920446618e-06,
+      "core_ops": 7,
+      "amp_ops": 0,
+      "k": 0,
+      "core_code": "def core(x):\n    c1 = 360.1456569766511\n    c2 = 1.6536533062198235\n    c3 = -454.3608021743555\n    c4 = -26.329494960591553\n    c5 = 0.011893083365048088\n    c6 = 0.03917176191065594\n    v1 = c2 + x\n    v2 = c1 / v1\n    v3 = c3 - v2\n    v4 = x * v3\n    v5 = c4 / v4\n    v6 = c5 + v5\n    v7 = c6 / v6\n    return v7",
+      "amp_code": "def amp(y):\n\n    return y"
+    },
+    {
+      "ops": 8,
+      "error": 9.969132767129661e-06,
+      "core_ops": 8,
+      "amp_ops": 3,
+      "k": 0,
+      "core_code": "def core(x):\n    c1 = 1.763326877549801e-17\n    c2 = -3.0860519221842995\n    c3 = -1.6537086492377768\n    c4 = 207.7237297043178\n    c5 = -20.435717137726648\n    c6 = -67.30987439360429\n    v1 = c1 + x\n    v2 = c3 - v1\n    v3 = x / v2\n    v4 = c2 - v3\n    v5 = v4 * v1\n    v6 = c4 / v5\n    v7 = c5 + v6\n    v8 = c6 / v7\n    return v8",
+      "amp_code": "def amp(y):\n    c1 = -70.40291464384251\n    c2 = -20.435274929519277\n    c3 = -67.29656435230764\n    v1 = c1 / y\n    v2 = c2 + v1\n    v3 = c3 / v2\n    return v3"
+    },
+    {
+      "ops": 9,
+      "error": 6.272380888208528e-07,
+      "core_ops": 9,
+      "amp_ops": 2,
+      "k": 0,
+      "core_code": "def core(x):\n    c1 = 1.1069216917435707e-18\n    c2 = -5.118455694080928\n    c3 = -1.473233163054391\n    c4 = 491.2533033769055\n    c5 = 36.72964177483529\n    c6 = 95.97680265487584\n    v1 = c1 + x\n    v2 = c3 - v1\n    v3 = x / v2\n    v4 = c2 - v3\n    v5 = v4 * v1\n    v6 = c4 / v5\n    v7 = v2 - v6\n    v8 = c5 + v7\n    v9 = c6 / v8\n    return v9",
+      "amp_code": "def amp(y):\n    c1 = 4.475129771279633e-30\n    v1 = c1 / y\n    v2 = v1 - y\n    return v2"
+    },
+    {
+      "ops": 10,
+      "error": 5.532262066620023e-07,
+      "core_ops": 10,
+      "amp_ops": 0,
+      "k": 0,
+      "core_code": "def core(x):\n    c1 = -5.569561166913379\n    c2 = -1.4733280575332033\n    c3 = 1746.4764890595789\n    c4 = 127.46537006454953\n    c5 = -313.57507903057945\n    c6 = 7.430300366127347\n    v1 = c2 - x\n    v2 = x / v1\n    v3 = c1 - v2\n    v4 = v3 * x\n    v5 = c3 / v4\n    v6 = v1 - v5\n    v7 = c4 + v6\n    v8 = x * c6\n    v9 = v8 - c5\n    v10 = v9 / v7\n    return v10",
+      "amp_code": "def amp(y):\n\n    return y"
+    }
+  ],
+  "milestone_seconds": {
+    "1e-03": {
+      "seconds": 16.616704599990044,
+      "cost": 13
+    },
+    "1e-06": {
+      "seconds": 131.86372359999223,
+      "cost": 15
+    },
+    "1e-09": null,
+    "1e-12": null
+  },
+  "stats": {
+    "workers": 8,
+    "children": 6969,
+    "raced_out": 3782,
+    "fingerprint_invalid": 0,
+    "full": 3187,
+    "fold": 138,
+    "crossover": 1275,
+    "promotions": 454,
+    "bucket_hits": 4727,
+    "frozen": 2737,
+    "cheap_rung_fits": 10780,
+    "full_rung_fits": 6282,
+    "cheap_fit_seconds": 751.5240909007262,
+    "full_fit_seconds": 1608.4225566997193,
+    "pullback_calls": 3285,
+    "pullback_success": 2170,
+    "pullback_failure": 1115,
+    "pullback_fallback": 1115,
+    "pullback_duplicate_skips": 2,
+    "pullback_warm_unavailable": 1115,
+    "positive_k_candidates": 1827,
+    "theory_prior_seeded": 0,
+    "lazy_lawson_polish": 0,
+    "lazy_lawson_improved": 0,
+    "aos_enabled": 0,
+    "lazy_lawson_enabled": 0,
+    "stagnation_restarts": 0,
+    "immigrants": 0,
+    "wall_seconds": 302.3279995918274,
+    "wall_budget_seconds": 300.0,
+    "positive_k_pool": 48
+  },
+  "best_program": {
+    "ops": 10,
+    "error": 5.532262066620023e-07,
+    "core_ops": 10,
+    "amp_ops": 0,
+    "k": 0,
+    "precision": "f64",
+    "theta": [
+      -5.569561166913379,
+      -1.4733280575332033,
+      1746.4764890595789,
+      127.46537006454953,
+      -313.57507903057945,
+      7.430300366127347
+    ],
+    "theta_lo": null,
+    "betas": [],
+    "betas_lo": null,
+    "core_code": "def core(x):\n    c1 = -5.569561166913379\n    c2 = -1.4733280575332033\n    c3 = 1746.4764890595789\n    c4 = 127.46537006454953\n    c5 = -313.57507903057945\n    c6 = 7.430300366127347\n    v1 = c2 - x\n    v2 = x / v1\n    v3 = c1 - v2\n    v4 = v3 * x\n    v5 = c3 / v4\n    v6 = v1 - v5\n    v7 = c4 + v6\n    v8 = x * c6\n    v9 = v8 - c5\n    v10 = v9 / v7\n    return v10",
+    "amp_code": "def amp(y):\n\n    return y"
+  }
+}

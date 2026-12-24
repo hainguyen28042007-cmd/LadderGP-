@@ -1,0 +1,65 @@
+{
+  "method": "an0_official_8acf6c8",
+  "target": "erf",
+  "seed": 203,
+  "budget_s": 300.0,
+  "workers": 8,
+  "elapsed_s": 314.01,
+  "total_evals": 4473,
+  "cmin": 5,
+  "cmax": 16,
+  "raw_hv": 5.3569,
+  "polished_hv": 9.0183,
+  "raw_by_cost": {
+    "0": {
+      "err": 0.994317110975718,
+      "dig": 0.0025,
+      "tree_ops": 0,
+      "n_consts": 1
+    },
+    "1": {
+      "err": 0.357758652593628,
+      "dig": 0.4464,
+      "tree_ops": 1,
+      "n_consts": 1
+    },
+    "2": {
+      "err": 0.38212005844670627,
+      "dig": 0.4178,
+      "tree_ops": 2,
+      "n_consts": 2
+    },
+    "3": {
+      "err": 0.38212005844670605,
+      "dig": 0.4178,
+      "tree_ops": 3,
+      "n_consts": 2
+    }
+  },
+  "polished_by_cost": {
+    "0": {
+      "err": 0.49790450068721936,
+      "dig": 0.3029,
+      "tree_ops": 0,
+      "n_consts": 1
+    },
+    "1": {
+      "err": 0.2465535063047935,
+      "dig": 0.6081,
+      "tree_ops": 1,
+      "n_consts": 1
+    },
+    "2": {
+      "err": 0.1772029472278458,
+      "dig": 0.7515,
+      "tree_ops": 2,
+      "n_consts": 2
+    },
+    "3": {
+      "err": 0.18943592035111034,
+      "dig": 0.7225,
+      "tree_ops": 3,
+      "n_consts": 2
+    }
+  }
+}

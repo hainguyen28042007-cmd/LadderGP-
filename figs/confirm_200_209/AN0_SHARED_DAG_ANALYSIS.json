@@ -1,0 +1,185 @@
+{
+  "an0_programs": [
+    {
+      "c_dag": 2,
+      "c_tree": 2,
+      "tree_overhead": 0,
+      "n_consts": 2,
+      "pub_digits": 1.382,
+      "unseen_f64_digits": 1.383,
+      "shared_nodes": []
+    },
+    {
+      "c_dag": 3,
+      "c_tree": 3,
+      "tree_overhead": 0,
+      "n_consts": 3,
+      "pub_digits": 2.91,
+      "unseen_f64_digits": 2.911,
+      "shared_nodes": []
+    },
+    {
+      "c_dag": 4,
+      "c_tree": 7,
+      "tree_overhead": 3,
+      "n_consts": 3,
+      "pub_digits": 3.513,
+      "unseen_f64_digits": 3.513,
+      "shared_nodes": [
+        [
+          6,
+          2
+        ]
+      ]
+    },
+    {
+      "c_dag": 5,
+      "c_tree": 5,
+      "tree_overhead": 0,
+      "n_consts": 4,
+      "pub_digits": 5.196,
+      "unseen_f64_digits": 5.198,
+      "shared_nodes": []
+    },
+    {
+      "c_dag": 6,
+      "c_tree": 11,
+      "tree_overhead": 5,
+      "n_consts": 4,
+      "pub_digits": 6.396,
+      "unseen_f64_digits": 6.399,
+      "shared_nodes": [
+        [
+          9,
+          2
+        ]
+      ]
+    },
+    {
+      "c_dag": 7,
+      "c_tree": 9,
+      "tree_overhead": 2,
+      "n_consts": 5,
+      "pub_digits": 9.075,
+      "unseen_f64_digits": 9.076,
+      "shared_nodes": [
+        [
+          7,
+          2
+        ]
+      ]
+    },
+    {
+      "c_dag": 8,
+      "c_tree": 19,
+      "tree_overhead": 11,
+      "n_consts": 5,
+      "pub_digits": 10.866,
+      "unseen_f64_digits": 10.876,
+      "shared_nodes": [
+        [
+          5,
+          2
+        ],
+        [
+          12,
+          2
+        ]
+      ]
+    },
+    {
+      "c_dag": 9,
+      "c_tree": 39,
+      "tree_overhead": 30,
+      "n_consts": 5,
+      "pub_digits": 12.668,
+      "unseen_f64_digits": 12.678,
+      "shared_nodes": [
+        [
+          7,
+          2
+        ],
+        [
+          12,
+          2
+        ],
+        [
+          13,
+          2
+        ]
+      ]
+    },
+    {
+      "c_dag": 10,
+      "c_tree": 79,
+      "tree_overhead": 69,
+      "n_consts": 5,
+      "pub_digits": 14.268,
+      "unseen_f64_digits": 14.292,
+      "shared_nodes": [
+        [
+          5,
+          2
+        ],
+        [
+          12,
+          2
+        ],
+        [
+          13,
+          2
+        ],
+        [
+          14,
+          2
+        ]
+      ]
+    }
+  ],
+  "pade_comparison": [
+    {
+      "k": 0,
+      "an0_7op_closed_dig": 7.081,
+      "pade22_5op_dig": 3.641,
+      "pade33_7op_dig": 6.11,
+      "pade44_9op_dig": 8.831,
+      "an0_minus_pade33_same_7ops": 0.972
+    },
+    {
+      "k": 1,
+      "an0_7op_closed_dig": 8.887,
+      "pade22_5op_dig": 4.854,
+      "pade33_7op_dig": 7.922,
+      "pade44_9op_dig": 11.244,
+      "an0_minus_pade33_same_7ops": 0.966
+    },
+    {
+      "k": 2,
+      "an0_7op_closed_dig": 10.694,
+      "pade22_5op_dig": 6.061,
+      "pade33_7op_dig": 9.73,
+      "pade44_9op_dig": 13.654,
+      "an0_minus_pade33_same_7ops": 0.964
+    },
+    {
+      "k": 3,
+      "an0_7op_closed_dig": 12.5,
+      "pade22_5op_dig": 7.265,
+      "pade33_7op_dig": 11.536,
+      "pade44_9op_dig": 16.062,
+      "an0_minus_pade33_same_7ops": 0.964
+    },
+    {
+      "k": 4,
+      "an0_7op_closed_dig": 14.306,
+      "pade22_5op_dig": 8.47,
+      "pade33_7op_dig": 13.342,
+      "pade44_9op_dig": 18.47,
+      "an0_minus_pade33_same_7ops": 0.964
+    }
+  ],
+  "an0_asymptotic_order_q": 7.0,
+  "an0_lead_c7": 8.293424434779846e-08,
+  "pade33_lead_c7": 7.626419764174536e-07,
+  "error_reduction_factor_over_pade33": 9.196
+}

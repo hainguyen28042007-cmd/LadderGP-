@@ -1,0 +1,122 @@
+[
+ {
+  "folder": "exp2_eggp_polish_300s",
+  "file": "exp2_seed_200_front.json",
+  "target": "exp2",
+  "seed": 200,
+  "raw_hv": 48.8684,
+  "cert_hv": 48.8684,
+  "n_front_checked": 8,
+  "n_front_pass": 8,
+  "n_front_fail": 0,
+  "failed_costs": []
+ },
+ {
+  "folder": "exp2_eggp_raw_300s",
+  "file": "exp2_seed_200_front.json",
+  "target": "exp2",
+  "seed": 200,
+  "raw_hv": 37.1205,
+  "cert_hv": 37.1205,
+  "n_front_checked": 9,
+  "n_front_pass": 9,
+  "n_front_fail": 0,
+  "failed_costs": []
+ },
+ {
+  "folder": "exp2_pyoperon_polish_1200s",
+  "file": "exp2_seed_200_front.json",
+  "target": "exp2",
+  "seed": 200,
+  "raw_hv": 58.97,
+  "cert_hv": 58.97,
+  "n_front_checked": 6,
+  "n_front_pass": 6,
+  "n_front_fail": 0,
+  "failed_costs": []
+ },
+ {
+  "folder": "exp2_pyoperon_polish_1200s",
+  "file": "exp2_seed_201_front.json",
+  "target": "exp2",
+  "seed": 201,
+  "raw_hv": 64.0481,
+  "cert_hv": 64.0481,
+  "n_front_checked": 8,
+  "n_front_pass": 8,
+  "n_front_fail": 0,
+  "failed_costs": []
+ },
+ {
+  "folder": "exp2_pyoperon_polish_1200s",
+  "file": "exp2_seed_202_front.json",
+  "target": "exp2",
+  "seed": 202,
+  "raw_hv": 66.9063,
+  "cert_hv": 66.9063,
+  "n_front_checked": 7,
+  "n_front_pass": 7,
+  "n_front_fail": 0,
+  "failed_costs": []
+ },
+ {
+  "folder": "exp2_pyoperon_raw_1200s",
+  "file": "exp2_seed_200_front.json",
+  "target": "exp2",
+  "seed": 200,
+  "raw_hv": 56.2232,
+  "cert_hv": 56.2232,
+  "n_front_checked": 9,
+  "n_front_pass": 9,
+  "n_front_fail": 0,
+  "failed_costs": []
+ },
+ {
+  "folder": "exp2_pyoperon_raw_1200s",
+  "file": "exp2_seed_201_front.json",
+  "target": "exp2",
+  "seed": 201,
+  "raw_hv": 61.4088,
+  "cert_hv": 61.4088,
+  "n_front_checked": 10,
+  "n_front_pass": 10,
+  "n_front_fail": 0,
+  "failed_costs": []
+ },
+ {
+  "folder": "exp2_pyoperon_raw_1200s",
+  "file": "exp2_seed_202_front.json",
+  "target": "exp2",
+  "seed": 202,
+  "raw_hv": 62.8216,
+  "cert_hv": 62.8216,
+  "n_front_checked": 8,
+  "n_front_pass": 8,
+  "n_front_fail": 0,
+  "failed_costs": []
+ },
+ {
+  "folder": "exp2_pysr_polish_300s",
+  "file": "exp2_seed_200_front.json",
+  "target": "exp2",
+  "seed": 200,
+  "raw_hv": 61.8804,
+  "cert_hv": 61.8804,
+  "n_front_checked": 10,
+  "n_front_pass": 10,
+  "n_front_fail": 0,
+  "failed_costs": []
+ },
+ {
+  "folder": "exp2_pysr_raw_300s",
+  "file": "exp2_seed_200_front.json",
+  "target": "exp2",
+  "seed": 200,
+  "raw_hv": 54.4451,
+  "cert_hv": 54.4451,
+  "n_front_checked": 13,
+  "n_front_pass": 13,
+  "n_front_fail": 0,
+  "failed_costs": []
+ }
+]

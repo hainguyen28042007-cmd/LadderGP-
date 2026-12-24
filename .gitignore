@@ -8,7 +8,19 @@ dist/
 .pytest_cache/
 .ruff_cache/
 *.log
-figs/
+# Ignore generated plots/scratch inside figs/, but track verified confirmation JSONs for reproducibility
+/figs/*
+!/figs/confirm_200_209/
+/figs/confirm_200_209/**
+!/figs/confirm_200_209/**/
+!/figs/confirm_200_209/**/*.json
+!/figs/classical_independent/
+/figs/classical_independent/*
+!/figs/classical_independent/*.json
+!/figs/trial_sota_new/
+/figs/trial_sota_new/**
+!/figs/trial_sota_new/**/
+!/figs/trial_sota_new/**/*.json
 fig_*.png
 !figures/
 !figures/*.png

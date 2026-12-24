@@ -1,0 +1,215 @@
+{
+ "an0_programs": [
+  {
+   "target": "exp2",
+   "c": 2,
+   "grid_err": 0.04138121711023608,
+   "grid_digits": 1.383,
+   "published_err": 0.0415,
+   "cert_pass": true,
+   "note": ""
+  },
+  {
+   "target": "exp2",
+   "c": 3,
+   "grid_err": 0.0012266049246432533,
+   "grid_digits": 2.911,
+   "published_err": 0.00123,
+   "cert_pass": true,
+   "note": ""
+  },
+  {
+   "target": "exp2",
+   "c": 4,
+   "grid_err": 0.0003067213323848591,
+   "grid_digits": 3.513,
+   "published_err": 0.0003072,
+   "cert_pass": true,
+   "note": ""
+  },
+  {
+   "target": "exp2",
+   "c": 5,
+   "grid_err": 6.338569181303424e-06,
+   "grid_digits": 5.198,
+   "published_err": 6.372e-06,
+   "cert_pass": true,
+   "note": ""
+  },
+  {
+   "target": "exp2",
+   "c": 6,
+   "grid_err": 3.994822664885051e-07,
+   "grid_digits": 6.399,
+   "published_err": 4.016e-07,
+   "cert_pass": true,
+   "note": ""
+  },
+  {
+   "target": "exp2",
+   "c": 7,
+   "grid_err": 8.386659144926382e-10,
+   "grid_digits": 9.076,
+   "published_err": 8.417e-10,
+   "cert_pass": true,
+   "note": ""
+  },
+  {
+   "target": "exp2",
+   "c": 8,
+   "grid_err": 1.330446863772094e-11,
+   "grid_digits": 10.876,
+   "published_err": 1.36e-11,
+   "cert_pass": true,
+   "note": ""
+  },
+  {
+   "target": "exp2",
+   "c": 9,
+   "grid_err": 2.0983214759999266e-13,
+   "grid_digits": 12.678,
+   "published_err": 2.15e-13,
+   "cert_pass": true,
+   "note": ""
+  },
+  {
+   "target": "exp2",
+   "c": 10,
+   "grid_err": 5.106905931652533e-15,
+   "grid_digits": 14.292,
+   "published_err": 5.4e-15,
+   "cert_pass": true,
+   "note": ""
+  },
+  {
+   "target": "cos",
+   "c": 7,
+   "grid_err": 2.4031594048068428e-08,
+   "grid_digits": 7.619,
+   "published_err": null,
+   "cert_pass": true,
+   "note": ""
+  },
+  {
+   "target": "cos",
+   "c": 9,
+   "grid_err": 1.5797688157626055e-10,
+   "grid_digits": 9.801,
+   "published_err": null,
+   "cert_pass": false,
+   "note": ""
+  },
+  {
+   "target": "cos",
+   "c": 11,
+   "grid_err": 6.159656118498447e-13,
+   "grid_digits": 12.21,
+   "published_err": null,
+   "cert_pass": true,
+   "note": ""
+  },
+  {
+   "target": "cos",
+   "c": 13,
+   "grid_err": 1.4382939284018903e-13,
+   "grid_digits": 12.842,
+   "published_err": null,
+   "cert_pass": true,
+   "note": ""
+  },
+  {
+   "target": "cos",
+   "c": 15,
+   "grid_err": 6.404599073306372e-15,
+   "grid_digits": 14.194,
+   "published_err": null,
+   "cert_pass": false,
+   "note": "ZeroDivisionError at an mp sample point"
+  },
+  {
+   "target": "cos",
+   "c": 17,
+   "grid_err": 1.3183898417423734e-16,
+   "grid_digits": 15.88,
+   "published_err": null,
+   "cert_pass": false,
+   "note": "ZeroDivisionError at an mp sample point"
+  },
+  {
+   "target": "erf",
+   "c": 5,
+   "grid_err": 0.004647634246941701,
+   "grid_digits": 2.333,
+   "published_err": null,
+   "cert_pass": true,
+   "note": ""
+  },
+  {
+   "target": "airy",
+   "c": 19,
+   "grid_err": 6.54533654485534e-05,
+   "grid_digits": 4.184,
+   "published_err": null,
+   "cert_pass": false,
+   "note": ""
+  },
+  {
+   "target": "bessel",
+   "c": 6,
+   "grid_err": 3.779141734105984e-06,
+   "grid_digits": 5.423,
+   "published_err": null,
+   "cert_pass": null,
+   "note": "N/A: sqrt not supported by TaylorModel"
+  },
+  {
+   "target": "bessel",
+   "c": 7,
+   "grid_err": 1.8811860857947948e-07,
+   "grid_digits": 6.726,
+   "published_err": null,
+   "cert_pass": null,
+   "note": "N/A: sqrt not supported by TaylorModel"
+  },
+  {
+   "target": "bessel",
+   "c": 8,
+   "grid_err": 8.60333559948856e-09,
+   "grid_digits": 8.065,
+   "published_err": null,
+   "cert_pass": null,
+   "note": "N/A: sqrt not supported by TaylorModel"
+  },
+  {
+   "target": "bessel",
+   "c": 9,
+   "grid_err": 2.6151747434255412e-11,
+   "grid_digits": 10.582,
+   "published_err": null,
+   "cert_pass": null,
+   "note": "N/A: sqrt not supported by TaylorModel"
+  },
+  {
+   "target": "bessel",
+   "c": 10,
+   "grid_err": 7.201017560021228e-12,
+   "grid_digits": 11.143,
+   "published_err": null,
+   "cert_pass": null,
+   "note": "N/A: sqrt not supported by TaylorModel"
+  },
+  {
+   "target": "bessel",
+   "c": 11,
+   "grid_err": 2.3869795029440866e-14,
+   "grid_digits": 13.622,
+   "published_err": null,
+   "cert_pass": null,
+   "note": "N/A: sqrt not supported by TaylorModel"
+  }
+ ],
+ "an0_exp2_hv_7_16": {
+  "all": 132.4821,
+  "cert_pass_only": 132.4821
+ }
+}

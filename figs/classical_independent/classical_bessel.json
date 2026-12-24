@@ -1,0 +1,1307 @@
+{
+  "target": "bessel",
+  "precision": "f64",
+  "window": [
+    6,
+    16
+  ],
+  "elapsed_s": 36.82,
+  "families": {
+    "C1_taylor": {
+      "hv_raw": {
+        "hv_primary": 80.66267429458603,
+        "hv_full_1_cmax": 82.82955477758745,
+        "hv_floor1": 69.66267429458603,
+        "hv_cap16": 80.66267429458603
+      },
+      "hv_valid": {
+        "hv_primary": 80.66267429458603,
+        "hv_full_1_cmax": 82.82955477758745,
+        "hv_floor1": 69.66267429458603,
+        "hv_cap16": 80.66267429458603
+      },
+      "n_points": 6,
+      "n_poles_excluded": 0,
+      "by_cost": {
+        "5": {
+          "family": "C1_taylor",
+          "note": "Maclaurin_sqrt_x2 deg=1",
+          "ops": 5,
+          "tree_ops": 5,
+          "n_consts": 2,
+          "error": 0.006809567308811437,
+          "digits": 2.166880483001409,
+          "core_code": "def core(x):\n    c1 = 0.13298076013381088\n    c2 = 0.7978845608028654\n    v1 = x * x\n    v2 = sqrt(x)\n    v3 = c1 * v1\n    v4 = v3 + c2\n    v5 = v2 * v4\n    return v5",
+          "theta": [
+            0.13298076013381088,
+            0.7978845608028654
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "7": {
+          "family": "C1_taylor",
+          "note": "Maclaurin_sqrt_x2 deg=2",
+          "ops": 7,
+          "tree_ops": 8,
+          "n_consts": 3,
+          "error": 0.00016052930212095973,
+          "digits": 3.794445682337448,
+          "core_code": "def core(x):\n    c1 = 0.006649038006690544\n    c2 = 0.13298076013381088\n    c3 = 0.7978845608028654\n    v1 = x * x\n    v2 = sqrt(x)\n    v3 = c1 * v1\n    v4 = v3 + c2\n    v5 = v4 * v1\n    v6 = v5 + c3\n    v7 = v2 * v6\n    return v7",
+          "theta": [
+            0.006649038006690544,
+            0.13298076013381088,
+            0.7978845608028654
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "9": {
+          "family": "C1_taylor",
+          "note": "Maclaurin_sqrt_x2 deg=3",
+          "ops": 9,
+          "tree_ops": 11,
+          "n_consts": 4,
+          "error": 2.2188733901362667e-06,
+          "digits": 5.653867478089715,
+          "core_code": "def core(x):\n    c1 = 0.00015831042873072726\n    c2 = 0.006649038006690544\n    c3 = 0.13298076013381088\n    c4 = 0.7978845608028654\n    v1 = x * x\n    v2 = sqrt(x)\n    v3 = c1 * v1\n    v4 = v3 + c2\n    v5 = v4 * v1\n    v6 = v5 + c3\n    v7 = v6 * v1\n    v8 = v7 + c4\n    v9 = v2 * v8\n    return v9",
+          "theta": [
+            0.00015831042873072726,
+            0.006649038006690544,
+            0.13298076013381088,
+            0.7978845608028654
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "11": {
+          "family": "C1_taylor",
+          "note": "Maclaurin_sqrt_x2 deg=4",
+          "ops": 11,
+          "tree_ops": 14,
+          "n_consts": 5,
+          "error": 2.011743560625945e-08,
+          "digits": 7.696427380128556,
+          "core_code": "def core(x):\n    c1 = 2.198755954593434e-06\n    c2 = 0.00015831042873072726\n    c3 = 0.006649038006690544\n    c4 = 0.13298076013381088\n    c5 = 0.7978845608028654\n    v1 = x * x\n    v2 = sqrt(x)\n    v3 = c1 * v1\n    v4 = v3 + c2\n    v5 = v4 * v1\n    v6 = v5 + c3\n    v7 = v6 * v1\n    v8 = v7 + c4\n    v9 = v8 * v1\n    v10 = v9 + c5\n    v11 = v2 * v10\n    return v11",
+          "theta": [
+            2.198755954593434e-06,
+            0.00015831042873072726,
+            0.006649038006690544,
+            0.13298076013381088,
+            0.7978845608028654
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "13": {
+          "family": "C1_taylor",
+          "note": "Maclaurin_sqrt_x2 deg=5",
+          "ops": 13,
+          "tree_ops": 17,
+          "n_consts": 6,
+          "error": 1.2874501464921195e-10,
+          "digits": 9.890269579003327,
+          "core_code": "def core(x):\n    c1 = 1.9988690496303945e-08\n    c2 = 2.198755954593434e-06\n    c3 = 0.00015831042873072726\n    c4 = 0.006649038006690544\n    c5 = 0.13298076013381088\n    c6 = 0.7978845608028654\n    v1 = x * x\n    v2 = sqrt(x)\n    v3 = c1 * v1\n    v4 = v3 + c2\n    v5 = v4 * v1\n    v6 = v5 + c3\n    v7 = v6 * v1\n    v8 = v7 + c4\n    v9 = v8 * v1\n    v10 = v9 + c5\n    v11 = v10 * v1\n    v12 = v11 + c6\n    v13 = v2 * v12\n    return v13",
+          "theta": [
+            1.9988690496303945e-08,
+            2.198755954593434e-06,
+            0.00015831042873072726,
+            0.006649038006690544,
+            0.13298076013381088,
+            0.7978845608028654
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "15": {
+          "family": "C1_taylor",
+          "note": "Maclaurin_sqrt_x2 deg=6",
+          "ops": 15,
+          "tree_ops": 20,
+          "n_consts": 7,
+          "error": 6.125100426856989e-13,
+          "digits": 12.212886786233263,
+          "core_code": "def core(x):\n    c1 = 1.2813263138656376e-10\n    c2 = 1.9988690496303945e-08\n    c3 = 2.198755954593434e-06\n    c4 = 0.00015831042873072726\n    c5 = 0.006649038006690544\n    c6 = 0.13298076013381088\n    c7 = 0.7978845608028654\n    v1 = x * x\n    v2 = sqrt(x)\n    v3 = c1 * v1\n    v4 = v3 + c2\n    v5 = v4 * v1\n    v6 = v5 + c3\n    v7 = v6 * v1\n    v8 = v7 + c4\n    v9 = v8 * v1\n    v10 = v9 + c5\n    v11 = v10 * v1\n    v12 = v11 + c6\n    v13 = v12 * v1\n    v14 = v13 + c7\n    v15 = v2 * v14\n    return v15",
+          "theta": [
+            1.2813263138656376e-10,
+            1.9988690496303945e-08,
+            2.198755954593434e-06,
+            0.00015831042873072726,
+            0.006649038006690544,
+            0.13298076013381088,
+            0.7978845608028654
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        }
+      }
+    },
+    "C2_minimax": {
+      "hv_raw": {
+        "hv_primary": 123.86154394075875,
+        "hv_full_1_cmax": 130.82791107185207,
+        "hv_floor1": 112.86154394075875,
+        "hv_cap16": 123.86154394075875
+      },
+      "hv_valid": {
+        "hv_primary": 123.86154394075875,
+        "hv_full_1_cmax": 130.82791107185207,
+        "hv_floor1": 112.86154394075875,
+        "hv_cap16": 123.86154394075875
+      },
+      "n_points": 15,
+      "n_poles_excluded": 0,
+      "by_cost": {
+        "2": {
+          "family": "C2_minimax",
+          "note": "poly(1)",
+          "ops": 2,
+          "tree_ops": 2,
+          "n_consts": 2,
+          "error": 0.08586703521585015,
+          "digits": 1.0661735319961752,
+          "core_code": "def core(x):\n    c1 = 0.9376745596080961\n    c2 = 0.08586736385324174\n    v1 = c1 * x\n    v2 = v1 + c2\n    return v2",
+          "theta": [
+            0.9376745596080961,
+            0.08586736385324174
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "3": {
+          "family": "C2_minimax",
+          "note": "rat_cf[1/1]",
+          "ops": 3,
+          "tree_ops": 3,
+          "n_consts": 3,
+          "error": 0.04640372966649026,
+          "digits": 1.333447111934769,
+          "core_code": "def core(x):\n    c1 = 0.8200403134893768\n    c2 = -1.2704225219091694\n    c3 = 1.5927527531647951\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 + v2\n    return v3",
+          "theta": [
+            0.8200403134893768,
+            -1.2704225219091694,
+            1.5927527531647951
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "4": {
+          "family": "C2_minimax",
+          "note": "poly(2)",
+          "ops": 4,
+          "tree_ops": 4,
+          "n_consts": 3,
+          "error": 0.05545441748751859,
+          "digits": 1.2560638523274832,
+          "core_code": "def core(x):\n    c1 = -0.6649792136714442\n    c2 = 1.491746301442601\n    c3 = 0.0554534954234755\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = v2 * x\n    v4 = v3 + c3\n    return v4",
+          "theta": [
+            -0.6649792136714442,
+            1.491746301442601,
+            0.0554534954234755
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "5": {
+          "family": "C2_minimax",
+          "note": "sym_x2_poly(1)",
+          "ops": 5,
+          "tree_ops": 5,
+          "n_consts": 2,
+          "error": 0.0005843871056494532,
+          "digits": 3.2332993752275945,
+          "core_code": "def core(x):\n    c1 = 0.1408135930272182\n    c2 = 0.7962769081126201\n    v1 = x * x\n    v2 = c1 * v1\n    v3 = v2 + c2\n    v4 = sqrt(x)\n    v5 = v4 * v3\n    return v5",
+          "theta": [
+            0.1408135930272182,
+            0.7962769081126201
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "6": {
+          "family": "C2_minimax",
+          "note": "sym_x2_cf[1/1]",
+          "ops": 6,
+          "tree_ops": 6,
+          "n_consts": 3,
+          "error": 3.817867318511858e-06,
+          "digits": 5.418179168618993,
+          "core_code": "def core(x):\n    c1 = -20.862981116603315\n    c2 = -57.93588930246897\n    c3 = -1.9790984363696384\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = c3 + v3\n    v5 = sqrt(x)\n    v6 = v5 * v4\n    return v6",
+          "theta": [
+            -20.862981116603315,
+            -57.93588930246897,
+            -1.9790984363696384
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "7": {
+          "family": "C2_minimax",
+          "note": "sym_x2_poly(2)",
+          "ops": 7,
+          "tree_ops": 8,
+          "n_consts": 3,
+          "error": 3.497732735224801e-06,
+          "digits": 5.456213378405521,
+          "core_code": "def core(x):\n    c1 = 0.006913508802619971\n    c2 = 0.13286175938613987\n    c3 = 0.7978961306804935\n    v1 = x * x\n    v2 = c1 * v1\n    v3 = v2 + c2\n    v4 = v3 * v1\n    v5 = v4 + c3\n    v6 = sqrt(x)\n    v7 = v6 * v5\n    return v7",
+          "theta": [
+            0.006913508802619971,
+            0.13286175938613987,
+            0.7978961306804935
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "8": {
+          "family": "C2_minimax",
+          "note": "sym_x2_cf[2/1]",
+          "ops": 8,
+          "tree_ops": 9,
+          "n_consts": 4,
+          "error": 8.692338848703685e-09,
+          "digits": 8.06086335215664,
+          "core_code": "def core(x):\n    c1 = -42.891110485845765\n    c2 = -524.8200740520334\n    c3 = -0.15230277973560075\n    c4 = -11.438219068775956\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = c3 * v1\n    v5 = v4 + c4\n    v6 = v5 + v3\n    v7 = sqrt(x)\n    v8 = v7 * v6\n    return v8",
+          "theta": [
+            -42.891110485845765,
+            -524.8200740520334,
+            -0.15230277973560075,
+            -11.438219068775956
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "9": {
+          "family": "C2_minimax",
+          "note": "sym_x2_cf[2/2]",
+          "ops": 9,
+          "tree_ops": 10,
+          "n_consts": 5,
+          "error": 2.6422863896868876e-11,
+          "digits": 10.578020112262752,
+          "core_code": "def core(x):\n    c1 = -17.377349144952053\n    c2 = 1297.069987024389\n    c3 = -57.12431279284842\n    c4 = 700.6402376523682\n    c5 = 6.11520213409625\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = v1 + c3\n    v5 = v4 + v3\n    v6 = c4 / v5\n    v7 = c5 + v6\n    v8 = sqrt(x)\n    v9 = v8 * v7\n    return v9",
+          "theta": [
+            -17.377349144952053,
+            1297.069987024389,
+            -57.12431279284842,
+            700.6402376523682,
+            6.11520213409625
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "10": {
+          "family": "C2_minimax",
+          "note": "sym_x2_cf[3/1]",
+          "ops": 10,
+          "tree_ops": 12,
+          "n_consts": 5,
+          "error": 1.466438082076138e-11,
+          "digits": 10.833736269662879,
+          "core_code": "def core(x):\n    c1 = -72.90995852688161\n    c2 = -4474.33003399545\n    c3 = -0.0048952686583501395\n    c4 = -0.7087133962041701\n    c5 = -60.570001588111865\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = c3 * v1\n    v5 = v4 + c4\n    v6 = v5 * v1\n    v7 = v6 + c5\n    v8 = v7 + v3\n    v9 = sqrt(x)\n    v10 = v9 * v8\n    return v10",
+          "theta": [
+            -72.90995852688161,
+            -4474.33003399545,
+            -0.0048952686583501395,
+            -0.7087133962041701,
+            -60.570001588111865
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "11": {
+          "family": "C2_minimax",
+          "note": "sym_x2_cf[2/3]",
+          "ops": 11,
+          "tree_ops": 13,
+          "n_consts": 6,
+          "error": 8.326672684688674e-14,
+          "digits": 13.079528506799303,
+          "core_code": "def core(x):\n    c1 = -8.440153399817275\n    c2 = 789.804428457353\n    c3 = 53.00001512055176\n    c4 = 11212.553530540185\n    c5 = -141.8296227019396\n    c6 = -333.6413166455728\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = v1 + c3\n    v5 = v4 + v3\n    v6 = c4 / v5\n    v7 = v1 + c5\n    v8 = v7 + v6\n    v9 = c6 / v8\n    v10 = sqrt(x)\n    v11 = v10 * v9\n    return v11",
+          "theta": [
+            -8.440153399817275,
+            789.804428457353,
+            53.00001512055176,
+            11212.553530540185,
+            -141.8296227019396,
+            -333.6413166455728
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "12": {
+          "family": "C2_minimax",
+          "note": "sym_x2_cf[4/1]",
+          "ops": 12,
+          "tree_ops": 15,
+          "n_consts": 6,
+          "error": 1.1024514634527804e-13,
+          "digits": 12.957640521695621,
+          "core_code": "def core(x):\n    c1 = -110.92253663240874\n    c2 = -36924.54117064759\n    c3 = -8.560323834994266e-05\n    c4 = -0.02040647224450564\n    c5 = -2.868085070101406\n    c6 = -332.08794992938294\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = c3 * v1\n    v5 = v4 + c4\n    v6 = v5 * v1\n    v7 = v6 + c5\n    v8 = v7 * v1\n    v9 = v8 + c6\n    v10 = v9 + v3\n    v11 = sqrt(x)\n    v12 = v11 * v10\n    return v12",
+          "theta": [
+            -110.92253663240874,
+            -36924.54117064759,
+            -8.560323834994266e-05,
+            -0.02040647224450564,
+            -2.868085070101406,
+            -332.08794992938294
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "13": {
+          "family": "C2_minimax",
+          "note": "sym_x2_cf[7/2]",
+          "ops": 13,
+          "tree_ops": 17,
+          "n_consts": 6,
+          "error": 1.875721800104202e-13,
+          "digits": 12.726831574080089,
+          "core_code": "def core(x):\n    c1 = 2.041656124503676e-08\n    c2 = 2.198211988992781e-06\n    c3 = 0.00015831075488219968\n    c4 = 0.00664903791721579\n    c5 = 0.13298076014174273\n    c6 = 0.7978845608030096\n    v1 = x * x\n    v2 = c1 * v1\n    v3 = v2 + c2\n    v4 = v3 * v1\n    v5 = v4 + c3\n    v6 = v5 * v1\n    v7 = v6 + c4\n    v8 = v7 * v1\n    v9 = v8 + c5\n    v10 = v9 * v1\n    v11 = v10 + c6\n    v12 = sqrt(x)\n    v13 = v12 * v11\n    return v13",
+          "theta": [
+            2.041656124503676e-08,
+            2.198211988992781e-06,
+            0.00015831075488219968,
+            0.00664903791721579,
+            0.13298076014174273,
+            0.7978845608030096
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "14": {
+          "family": "C2_minimax",
+          "note": "sym_x2_cf[1/5]",
+          "ops": 14,
+          "tree_ops": 18,
+          "n_consts": 7,
+          "error": 8.770761894538737e-15,
+          "digits": 14.056962678900561,
+          "core_code": "def core(x):\n    c1 = 9.860382588082006\n    c2 = -48917853.08719309\n    c3 = -60.47206717384011\n    c4 = 2521.8798083558904\n    c5 = -87385.45790746454\n    c6 = 2466585.440203041\n    c7 = -1990294.925499974\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = v1 + c3\n    v5 = v4 * v1\n    v6 = v5 + c4\n    v7 = v6 * v1\n    v8 = v7 + c5\n    v9 = v8 * v1\n    v10 = v9 + c6\n    v11 = v10 + v3\n    v12 = c7 / v11\n    v13 = sqrt(x)\n    v14 = v13 * v12\n    return v14",
+          "theta": [
+            9.860382588082006,
+            -48917853.08719309,
+            -60.47206717384011,
+            2521.8798083558904,
+            -87385.45790746454,
+            2466585.440203041,
+            -1990294.925499974
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "15": {
+          "family": "C2_minimax",
+          "note": "sym_x2_cf[7/1]",
+          "ops": 15,
+          "tree_ops": 20,
+          "n_consts": 7,
+          "error": 7.771561172376096e-16,
+          "digits": 15.109491730176746,
+          "core_code": "def core(x):\n    c1 = 1.3051698252097221e-10\n    c2 = 1.998494073878766e-08\n    c3 = 2.1987590063864145e-06\n    c4 = 0.00015831042736290878\n    c5 = 0.006649038007022814\n    c6 = 0.13298076013377017\n    c7 = 0.7978845608028676\n    v1 = x * x\n    v2 = c1 * v1\n    v3 = v2 + c2\n    v4 = v3 * v1\n    v5 = v4 + c3\n    v6 = v5 * v1\n    v7 = v6 + c4\n    v8 = v7 * v1\n    v9 = v8 + c5\n    v10 = v9 * v1\n    v11 = v10 + c6\n    v12 = v11 * v1\n    v13 = v12 + c7\n    v14 = sqrt(x)\n    v15 = v14 * v13\n    return v15",
+          "theta": [
+            1.3051698252097221e-10,
+            1.998494073878766e-08,
+            2.1987590063864145e-06,
+            0.00015831042736290878,
+            0.006649038007022814,
+            0.13298076013377017,
+            0.7978845608028676
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "16": {
+          "family": "C2_minimax",
+          "note": "sym_x2_rat[1/5]",
+          "ops": 16,
+          "tree_ops": 21,
+          "n_consts": 8,
+          "error": 8.43769498715119e-15,
+          "digits": 14.073776177910212,
+          "core_code": "def core(x):\n    c1 = 0.08356694815630639\n    c2 = 0.8240020805395951\n    c3 = -4.198721862053377e-08\n    c4 = 2.1250438654557247e-06\n    c5 = -8.085067593442963e-05\n    c6 = 0.002624988766576746\n    c7 = -0.0673866052520835\n    c8 = 1.0327334567177062\n    v1 = x * x\n    v2 = c1 * v1\n    v3 = v2 + c2\n    v4 = c3 * v1\n    v5 = v4 + c4\n    v6 = v5 * v1\n    v7 = v6 + c5\n    v8 = v7 * v1\n    v9 = v8 + c6\n    v10 = v9 * v1\n    v11 = v10 + c7\n    v12 = v11 * v1\n    v13 = v12 + c8\n    v14 = v3 / v13\n    v15 = sqrt(x)\n    v16 = v15 * v14\n    return v16",
+          "theta": [
+            0.08356694815630639,
+            0.8240020805395951,
+            -4.198721862053377e-08,
+            2.1250438654557247e-06,
+            -8.085067593442963e-05,
+            0.002624988766576746,
+            -0.0673866052520835,
+            1.0327334567177062
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        }
+      }
+    },
+    "C3_aaa": {
+      "hv_raw": {
+        "hv_primary": 113.8391288956261,
+        "hv_full_1_cmax": 113.96027891561779,
+        "hv_floor1": 102.83912889562609,
+        "hv_cap16": 113.8391288956261
+      },
+      "hv_valid": {
+        "hv_primary": 113.8391288956261,
+        "hv_full_1_cmax": 113.96027891561779,
+        "hv_floor1": 102.83912889562609,
+        "hv_cap16": 113.8391288956261
+      },
+      "n_points": 8,
+      "n_poles_excluded": 0,
+      "by_cost": {
+        "3": {
+          "family": "C3_aaa",
+          "note": "AAA_cf(m=2)",
+          "ops": 3,
+          "tree_ops": 3,
+          "n_consts": 3,
+          "error": 0.9112061872204658,
+          "digits": 0.04038333999723551,
+          "core_code": "def core(x):\n    c1 = 4.645878476509174e-06\n    c2 = -4.35631972061356e-06\n    c3 = 0.9376746533171636\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 + v2\n    return v3",
+          "theta": [
+            4.645878476509174e-06,
+            -4.35631972061356e-06,
+            0.9376746533171636
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "5": {
+          "family": "C3_aaa",
+          "note": "AAA_horner(m=2)",
+          "ops": 5,
+          "tree_ops": 5,
+          "n_consts": 4,
+          "error": 0.9112061872204658,
+          "digits": 0.04038333999723551,
+          "core_code": "def core(x):\n    c1 = 0.9376746533171636\n    c2 = 2.7692008523404062e-12\n    c3 = 1.0\n    c4 = 4.645878476509174e-06\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v2 / v4\n    return v5",
+          "theta": [
+            0.9376746533171636,
+            2.7692008523404062e-12,
+            1.0,
+            4.645878476509174e-06
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "6": {
+          "family": "C3_aaa",
+          "note": "AAA_x2_cf(m=3)",
+          "ops": 6,
+          "tree_ops": 6,
+          "n_consts": 3,
+          "error": 1.2437742511028915e-05,
+          "digits": 4.905258438292459,
+          "core_code": "def core(x):\n    c1 = -20.713241523616507\n    c2 = -57.079904616860524\n    c3 = -1.9578359550756577\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = c3 + v3\n    v5 = sqrt(x)\n    v6 = v5 * v4\n    return v6",
+          "theta": [
+            -20.713241523616507,
+            -57.079904616860524,
+            -1.9578359550756577
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "8": {
+          "family": "C3_aaa",
+          "note": "AAA_x2_horner(m=2)",
+          "ops": 8,
+          "tree_ops": 9,
+          "n_consts": 4,
+          "error": 0.2710805366727976,
+          "digits": 0.56690166323489,
+          "core_code": "def core(x):\n    c1 = 0.9376731058960357\n    c2 = -8.348027345821408e-08\n    c3 = 1.0\n    c4 = -1.046270069121436e-07\n    v1 = x * x\n    v2 = c1 * v1\n    v3 = v2 + c2\n    v4 = c3 * v1\n    v5 = v4 + c4\n    v6 = v3 / v5\n    v7 = sqrt(x)\n    v8 = v7 * v6\n    return v8",
+          "theta": [
+            0.9376731058960357,
+            -8.348027345821408e-08,
+            1.0,
+            -1.046270069121436e-07
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "9": {
+          "family": "C3_aaa",
+          "note": "AAA_x2_cf(m=4)",
+          "ops": 9,
+          "tree_ops": 10,
+          "n_consts": 5,
+          "error": 1.6193080210058497e-10,
+          "digits": 9.790670532902302,
+          "core_code": "def core(x):\n    c1 = -17.38898470880724\n    c2 = 1297.7241561180567\n    c3 = -57.15767643117248\n    c4 = 701.6268649100177\n    c5 = 6.121839827414646\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = v1 + c3\n    v5 = v4 + v3\n    v6 = c4 / v5\n    v7 = c5 + v6\n    v8 = sqrt(x)\n    v9 = v8 * v7\n    return v9",
+          "theta": [
+            -17.38898470880724,
+            1297.7241561180567,
+            -57.15767643117248,
+            701.6268649100177,
+            6.121839827414646
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "12": {
+          "family": "C3_aaa",
+          "note": "AAA_x2_cf(m=6)",
+          "ops": 12,
+          "tree_ops": 14,
+          "n_consts": 7,
+          "error": 1.1213252548714081e-14,
+          "digits": 13.950268396408362,
+          "core_code": "def core(x):\n    c1 = -43.87582511162177\n    c2 = 2408.7687899810708\n    c3 = 2.4817617804791547\n    c4 = 7395.401839071675\n    c5 = -131.80427085303168\n    c6 = -5907.760255622642\n    c7 = -20.85101384473461\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = v1 + c3\n    v5 = v4 + v3\n    v6 = c4 / v5\n    v7 = v1 + c5\n    v8 = v7 + v6\n    v9 = c6 / v8\n    v10 = c7 + v9\n    v11 = sqrt(x)\n    v12 = v11 * v10\n    return v12",
+          "theta": [
+            -43.87582511162177,
+            2408.7687899810708,
+            2.4817617804791547,
+            7395.401839071675,
+            -131.80427085303168,
+            -5907.760255622642,
+            -20.85101384473461
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "13": {
+          "family": "C3_aaa",
+          "note": "AAA_horner(m=4)",
+          "ops": 13,
+          "tree_ops": 13,
+          "n_consts": 8,
+          "error": 0.045063211912201834,
+          "digits": 1.346177856863572,
+          "core_code": "def core(x):\n    c1 = -1.0194616484821268\n    c2 = -0.18420102370992888\n    c3 = -2.2277072539178163e-05\n    c4 = -6.544409230242309e-17\n    c5 = -0.27763585275262775\n    c6 = -1.0\n    c7 = -0.006056663858355063\n    c8 = -1.0993611960476459e-10\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = v2 * x\n    v4 = v3 + c3\n    v5 = v4 * x\n    v6 = v5 + c4\n    v7 = c5 * x\n    v8 = v7 + c6\n    v9 = v8 * x\n    v10 = v9 + c7\n    v11 = v10 * x\n    v12 = v11 + c8\n    v13 = v6 / v12\n    return v13",
+          "theta": [
+            -1.0194616484821268,
+            -0.18420102370992888,
+            -2.2277072539178163e-05,
+            -6.544409230242309e-17,
+            -0.27763585275262775,
+            -1.0,
+            -0.006056663858355063,
+            -1.0993611960476459e-10
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        },
+        "16": {
+          "family": "C3_aaa",
+          "note": "AAA_x2_horner(m=4)",
+          "ops": 16,
+          "tree_ops": 21,
+          "n_consts": 8,
+          "error": 1.6193113516749236e-10,
+          "digits": 9.790669639625857,
+          "core_code": "def core(x):\n    c1 = -0.0026713815678298812\n    c2 = -0.10702568780908006\n    c3 = -0.7978845608028654\n    c4 = 3.3904480930993513e-22\n    c5 = -0.00043636907255674635\n    c6 = 0.03252985738385499\n    c7 = -1.0\n    c8 = 4.249296526915795e-22\n    v1 = x * x\n    v2 = c1 * v1\n    v3 = v2 + c2\n    v4 = v3 * v1\n    v5 = v4 + c3\n    v6 = v5 * v1\n    v7 = v6 + c4\n    v8 = c5 * v1\n    v9 = v8 + c6\n    v10 = v9 * v1\n    v11 = v10 + c7\n    v12 = v11 * v1\n    v13 = v12 + c8\n    v14 = v7 / v13\n    v15 = sqrt(x)\n    v16 = v15 * v14\n    return v16",
+          "theta": [
+            -0.0026713815678298812,
+            -0.10702568780908006,
+            -0.7978845608028654,
+            3.3904480930993513e-22,
+            -0.00043636907255674635,
+            0.03252985738385499,
+            -1.0,
+            4.249296526915795e-22
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": false,
+            "pole_free": null,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "note": "TaylorModel does not cover sqrt (bessel/airy)"
+          }
+        }
+      }
+    },
+    "C4_ss": {
+      "hv_raw": {
+        "hv_primary": 0.0,
+        "hv_full_1_cmax": 0.0,
+        "hv_floor1": 0.0,
+        "hv_cap16": 0.0
+      },
+      "hv_valid": {
+        "hv_primary": 0.0,
+        "hv_full_1_cmax": 0.0,
+        "hv_floor1": 0.0,
+        "hv_cap16": 0.0
+      },
+      "n_points": 0,
+      "n_poles_excluded": 0,
+      "by_cost": {}
+    }
+  },
+  "best_envelope_hv_raw": {
+    "hv_primary": 125.60302371997686,
+    "hv_full_1_cmax": 132.56939085107018,
+    "hv_floor1": 114.60302371997686,
+    "hv_cap16": 125.60302371997686
+  },
+  "best_envelope_hv_valid": {
+    "hv_primary": 125.60302371997686,
+    "hv_full_1_cmax": 132.56939085107018,
+    "hv_floor1": 114.60302371997686,
+    "hv_cap16": 125.60302371997686
+  },
+  "best_envelope_front": [
+    [
+      2,
+      0.08586703521585015
+    ],
+    [
+      3,
+      0.04640372966649026
+    ],
+    [
+      4,
+      0.05545441748751859
+    ],
+    [
+      5,
+      0.0005843871056494532
+    ],
+    [
+      6,
+      3.817867318511858e-06
+    ],
+    [
+      7,
+      3.497732735224801e-06
+    ],
+    [
+      8,
+      8.692338848703685e-09
+    ],
+    [
+      9,
+      2.6422863896868876e-11
+    ],
+    [
+      10,
+      1.466438082076138e-11
+    ],
+    [
+      11,
+      8.326672684688674e-14
+    ],
+    [
+      12,
+      1.1213252548714081e-14
+    ],
+    [
+      13,
+      1.875721800104202e-13
+    ],
+    [
+      14,
+      8.770761894538737e-15
+    ],
+    [
+      15,
+      7.771561172376096e-16
+    ],
+    [
+      16,
+      8.43769498715119e-15
+    ]
+  ],
+  "best_envelope_by_cost": {
+    "2": {
+      "family": "C2_minimax",
+      "note": "poly(1)",
+      "ops": 2,
+      "tree_ops": 2,
+      "n_consts": 2,
+      "error": 0.08586703521585015,
+      "digits": 1.0661735319961752,
+      "core_code": "def core(x):\n    c1 = 0.9376745596080961\n    c2 = 0.08586736385324174\n    v1 = c1 * x\n    v2 = v1 + c2\n    return v2",
+      "theta": [
+        0.9376745596080961,
+        0.08586736385324174
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    },
+    "3": {
+      "family": "C2_minimax",
+      "note": "rat_cf[1/1]",
+      "ops": 3,
+      "tree_ops": 3,
+      "n_consts": 3,
+      "error": 0.04640372966649026,
+      "digits": 1.333447111934769,
+      "core_code": "def core(x):\n    c1 = 0.8200403134893768\n    c2 = -1.2704225219091694\n    c3 = 1.5927527531647951\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 + v2\n    return v3",
+      "theta": [
+        0.8200403134893768,
+        -1.2704225219091694,
+        1.5927527531647951
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    },
+    "4": {
+      "family": "C2_minimax",
+      "note": "poly(2)",
+      "ops": 4,
+      "tree_ops": 4,
+      "n_consts": 3,
+      "error": 0.05545441748751859,
+      "digits": 1.2560638523274832,
+      "core_code": "def core(x):\n    c1 = -0.6649792136714442\n    c2 = 1.491746301442601\n    c3 = 0.0554534954234755\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = v2 * x\n    v4 = v3 + c3\n    return v4",
+      "theta": [
+        -0.6649792136714442,
+        1.491746301442601,
+        0.0554534954234755
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    },
+    "5": {
+      "family": "C2_minimax",
+      "note": "sym_x2_poly(1)",
+      "ops": 5,
+      "tree_ops": 5,
+      "n_consts": 2,
+      "error": 0.0005843871056494532,
+      "digits": 3.2332993752275945,
+      "core_code": "def core(x):\n    c1 = 0.1408135930272182\n    c2 = 0.7962769081126201\n    v1 = x * x\n    v2 = c1 * v1\n    v3 = v2 + c2\n    v4 = sqrt(x)\n    v5 = v4 * v3\n    return v5",
+      "theta": [
+        0.1408135930272182,
+        0.7962769081126201
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    },
+    "6": {
+      "family": "C2_minimax",
+      "note": "sym_x2_cf[1/1]",
+      "ops": 6,
+      "tree_ops": 6,
+      "n_consts": 3,
+      "error": 3.817867318511858e-06,
+      "digits": 5.418179168618993,
+      "core_code": "def core(x):\n    c1 = -20.862981116603315\n    c2 = -57.93588930246897\n    c3 = -1.9790984363696384\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = c3 + v3\n    v5 = sqrt(x)\n    v6 = v5 * v4\n    return v6",
+      "theta": [
+        -20.862981116603315,
+        -57.93588930246897,
+        -1.9790984363696384
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    },
+    "7": {
+      "family": "C2_minimax",
+      "note": "sym_x2_poly(2)",
+      "ops": 7,
+      "tree_ops": 8,
+      "n_consts": 3,
+      "error": 3.497732735224801e-06,
+      "digits": 5.456213378405521,
+      "core_code": "def core(x):\n    c1 = 0.006913508802619971\n    c2 = 0.13286175938613987\n    c3 = 0.7978961306804935\n    v1 = x * x\n    v2 = c1 * v1\n    v3 = v2 + c2\n    v4 = v3 * v1\n    v5 = v4 + c3\n    v6 = sqrt(x)\n    v7 = v6 * v5\n    return v7",
+      "theta": [
+        0.006913508802619971,
+        0.13286175938613987,
+        0.7978961306804935
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    },
+    "8": {
+      "family": "C2_minimax",
+      "note": "sym_x2_cf[2/1]",
+      "ops": 8,
+      "tree_ops": 9,
+      "n_consts": 4,
+      "error": 8.692338848703685e-09,
+      "digits": 8.06086335215664,
+      "core_code": "def core(x):\n    c1 = -42.891110485845765\n    c2 = -524.8200740520334\n    c3 = -0.15230277973560075\n    c4 = -11.438219068775956\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = c3 * v1\n    v5 = v4 + c4\n    v6 = v5 + v3\n    v7 = sqrt(x)\n    v8 = v7 * v6\n    return v8",
+      "theta": [
+        -42.891110485845765,
+        -524.8200740520334,
+        -0.15230277973560075,
+        -11.438219068775956
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    },
+    "9": {
+      "family": "C2_minimax",
+      "note": "sym_x2_cf[2/2]",
+      "ops": 9,
+      "tree_ops": 10,
+      "n_consts": 5,
+      "error": 2.6422863896868876e-11,
+      "digits": 10.578020112262752,
+      "core_code": "def core(x):\n    c1 = -17.377349144952053\n    c2 = 1297.069987024389\n    c3 = -57.12431279284842\n    c4 = 700.6402376523682\n    c5 = 6.11520213409625\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = v1 + c3\n    v5 = v4 + v3\n    v6 = c4 / v5\n    v7 = c5 + v6\n    v8 = sqrt(x)\n    v9 = v8 * v7\n    return v9",
+      "theta": [
+        -17.377349144952053,
+        1297.069987024389,
+        -57.12431279284842,
+        700.6402376523682,
+        6.11520213409625
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    },
+    "10": {
+      "family": "C2_minimax",
+      "note": "sym_x2_cf[3/1]",
+      "ops": 10,
+      "tree_ops": 12,
+      "n_consts": 5,
+      "error": 1.466438082076138e-11,
+      "digits": 10.833736269662879,
+      "core_code": "def core(x):\n    c1 = -72.90995852688161\n    c2 = -4474.33003399545\n    c3 = -0.0048952686583501395\n    c4 = -0.7087133962041701\n    c5 = -60.570001588111865\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = c3 * v1\n    v5 = v4 + c4\n    v6 = v5 * v1\n    v7 = v6 + c5\n    v8 = v7 + v3\n    v9 = sqrt(x)\n    v10 = v9 * v8\n    return v10",
+      "theta": [
+        -72.90995852688161,
+        -4474.33003399545,
+        -0.0048952686583501395,
+        -0.7087133962041701,
+        -60.570001588111865
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    },
+    "11": {
+      "family": "C2_minimax",
+      "note": "sym_x2_cf[2/3]",
+      "ops": 11,
+      "tree_ops": 13,
+      "n_consts": 6,
+      "error": 8.326672684688674e-14,
+      "digits": 13.079528506799303,
+      "core_code": "def core(x):\n    c1 = -8.440153399817275\n    c2 = 789.804428457353\n    c3 = 53.00001512055176\n    c4 = 11212.553530540185\n    c5 = -141.8296227019396\n    c6 = -333.6413166455728\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = v1 + c3\n    v5 = v4 + v3\n    v6 = c4 / v5\n    v7 = v1 + c5\n    v8 = v7 + v6\n    v9 = c6 / v8\n    v10 = sqrt(x)\n    v11 = v10 * v9\n    return v11",
+      "theta": [
+        -8.440153399817275,
+        789.804428457353,
+        53.00001512055176,
+        11212.553530540185,
+        -141.8296227019396,
+        -333.6413166455728
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    },
+    "12": {
+      "family": "C3_aaa",
+      "note": "AAA_x2_cf(m=6)",
+      "ops": 12,
+      "tree_ops": 14,
+      "n_consts": 7,
+      "error": 1.1213252548714081e-14,
+      "digits": 13.950268396408362,
+      "core_code": "def core(x):\n    c1 = -43.87582511162177\n    c2 = 2408.7687899810708\n    c3 = 2.4817617804791547\n    c4 = 7395.401839071675\n    c5 = -131.80427085303168\n    c6 = -5907.760255622642\n    c7 = -20.85101384473461\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = v1 + c3\n    v5 = v4 + v3\n    v6 = c4 / v5\n    v7 = v1 + c5\n    v8 = v7 + v6\n    v9 = c6 / v8\n    v10 = c7 + v9\n    v11 = sqrt(x)\n    v12 = v11 * v10\n    return v12",
+      "theta": [
+        -43.87582511162177,
+        2408.7687899810708,
+        2.4817617804791547,
+        7395.401839071675,
+        -131.80427085303168,
+        -5907.760255622642,
+        -20.85101384473461
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C3_aaa"
+    },
+    "13": {
+      "family": "C2_minimax",
+      "note": "sym_x2_cf[7/2]",
+      "ops": 13,
+      "tree_ops": 17,
+      "n_consts": 6,
+      "error": 1.875721800104202e-13,
+      "digits": 12.726831574080089,
+      "core_code": "def core(x):\n    c1 = 2.041656124503676e-08\n    c2 = 2.198211988992781e-06\n    c3 = 0.00015831075488219968\n    c4 = 0.00664903791721579\n    c5 = 0.13298076014174273\n    c6 = 0.7978845608030096\n    v1 = x * x\n    v2 = c1 * v1\n    v3 = v2 + c2\n    v4 = v3 * v1\n    v5 = v4 + c3\n    v6 = v5 * v1\n    v7 = v6 + c4\n    v8 = v7 * v1\n    v9 = v8 + c5\n    v10 = v9 * v1\n    v11 = v10 + c6\n    v12 = sqrt(x)\n    v13 = v12 * v11\n    return v13",
+      "theta": [
+        2.041656124503676e-08,
+        2.198211988992781e-06,
+        0.00015831075488219968,
+        0.00664903791721579,
+        0.13298076014174273,
+        0.7978845608030096
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    },
+    "14": {
+      "family": "C2_minimax",
+      "note": "sym_x2_cf[1/5]",
+      "ops": 14,
+      "tree_ops": 18,
+      "n_consts": 7,
+      "error": 8.770761894538737e-15,
+      "digits": 14.056962678900561,
+      "core_code": "def core(x):\n    c1 = 9.860382588082006\n    c2 = -48917853.08719309\n    c3 = -60.47206717384011\n    c4 = 2521.8798083558904\n    c5 = -87385.45790746454\n    c6 = 2466585.440203041\n    c7 = -1990294.925499974\n    v1 = x * x\n    v2 = v1 + c1\n    v3 = c2 / v2\n    v4 = v1 + c3\n    v5 = v4 * v1\n    v6 = v5 + c4\n    v7 = v6 * v1\n    v8 = v7 + c5\n    v9 = v8 * v1\n    v10 = v9 + c6\n    v11 = v10 + v3\n    v12 = c7 / v11\n    v13 = sqrt(x)\n    v14 = v13 * v12\n    return v14",
+      "theta": [
+        9.860382588082006,
+        -48917853.08719309,
+        -60.47206717384011,
+        2521.8798083558904,
+        -87385.45790746454,
+        2466585.440203041,
+        -1990294.925499974
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    },
+    "15": {
+      "family": "C2_minimax",
+      "note": "sym_x2_cf[7/1]",
+      "ops": 15,
+      "tree_ops": 20,
+      "n_consts": 7,
+      "error": 7.771561172376096e-16,
+      "digits": 15.109491730176746,
+      "core_code": "def core(x):\n    c1 = 1.3051698252097221e-10\n    c2 = 1.998494073878766e-08\n    c3 = 2.1987590063864145e-06\n    c4 = 0.00015831042736290878\n    c5 = 0.006649038007022814\n    c6 = 0.13298076013377017\n    c7 = 0.7978845608028676\n    v1 = x * x\n    v2 = c1 * v1\n    v3 = v2 + c2\n    v4 = v3 * v1\n    v5 = v4 + c3\n    v6 = v5 * v1\n    v7 = v6 + c4\n    v8 = v7 * v1\n    v9 = v8 + c5\n    v10 = v9 * v1\n    v11 = v10 + c6\n    v12 = v11 * v1\n    v13 = v12 + c7\n    v14 = sqrt(x)\n    v15 = v14 * v13\n    return v15",
+      "theta": [
+        1.3051698252097221e-10,
+        1.998494073878766e-08,
+        2.1987590063864145e-06,
+        0.00015831042736290878,
+        0.006649038007022814,
+        0.13298076013377017,
+        0.7978845608028676
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    },
+    "16": {
+      "family": "C2_minimax",
+      "note": "sym_x2_rat[1/5]",
+      "ops": 16,
+      "tree_ops": 21,
+      "n_consts": 8,
+      "error": 8.43769498715119e-15,
+      "digits": 14.073776177910212,
+      "core_code": "def core(x):\n    c1 = 0.08356694815630639\n    c2 = 0.8240020805395951\n    c3 = -4.198721862053377e-08\n    c4 = 2.1250438654557247e-06\n    c5 = -8.085067593442963e-05\n    c6 = 0.002624988766576746\n    c7 = -0.0673866052520835\n    c8 = 1.0327334567177062\n    v1 = x * x\n    v2 = c1 * v1\n    v3 = v2 + c2\n    v4 = c3 * v1\n    v5 = v4 + c4\n    v6 = v5 * v1\n    v7 = v6 + c5\n    v8 = v7 * v1\n    v9 = v8 + c6\n    v10 = v9 * v1\n    v11 = v10 + c7\n    v12 = v11 * v1\n    v13 = v12 + c8\n    v14 = v3 / v13\n    v15 = sqrt(x)\n    v16 = v15 * v14\n    return v16",
+      "theta": [
+        0.08356694815630639,
+        0.8240020805395951,
+        -4.198721862053377e-08,
+        2.1250438654557247e-06,
+        -8.085067593442963e-05,
+        0.002624988766576746,
+        -0.0673866052520835,
+        1.0327334567177062
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": false,
+        "pole_free": null,
+        "iv_bound_err": null,
+        "iv_bound_digits": null,
+        "note": "TaylorModel does not cover sqrt (bessel/airy)"
+      },
+      "source_family": "C2_minimax"
+    }
+  }
+}

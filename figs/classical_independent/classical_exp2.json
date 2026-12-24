@@ -1,0 +1,1805 @@
+{
+  "target": "exp2",
+  "precision": "f64",
+  "window": [
+    7,
+    16
+  ],
+  "elapsed_s": 267.94,
+  "families": {
+    "C1_taylor": {
+      "hv_raw": {
+        "hv_primary": 46.35058642815151,
+        "hv_full_1_cmax": 53.188393766362886,
+        "hv_floor1": 36.35058642815151,
+        "hv_cap16": 46.35058642815151
+      },
+      "hv_valid": {
+        "hv_primary": 46.35058642815151,
+        "hv_full_1_cmax": 53.188393766362886,
+        "hv_floor1": 36.35058642815151,
+        "hv_cap16": 46.35058642815151
+      },
+      "n_points": 8,
+      "n_poles_excluded": 0,
+      "by_cost": {
+        "2": {
+          "family": "C1_taylor",
+          "note": "Maclaurin deg=1",
+          "ops": 2,
+          "tree_ops": 2,
+          "n_consts": 2,
+          "error": 0.1534264097200273,
+          "digits": 0.8140998776199393,
+          "core_code": "def core(x):\n    c1 = 0.6931471805599453\n    c2 = 1.0\n    v1 = c1 * x\n    v2 = v1 + c2\n    return v2",
+          "theta": [
+            0.6931471805599453,
+            1.0
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 0.1534264446135149,
+            "iv_bound_digits": 0.8140997788491512,
+            "f64_digits": 0.8140998776199393,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "4": {
+          "family": "C1_taylor",
+          "note": "Maclaurin deg=2",
+          "ops": 4,
+          "tree_ops": 4,
+          "n_consts": 3,
+          "error": 0.03331315624047693,
+          "digits": 1.4773842183179597,
+          "core_code": "def core(x):\n    c1 = 0.24022650695910072\n    c2 = 0.6931471805599453\n    c3 = 1.0\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = v2 * x\n    v4 = v3 + c3\n    return v4",
+          "theta": [
+            0.24022650695910072,
+            0.6931471805599453,
+            1.0
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 0.033313159957036834,
+            "iv_bound_digits": 1.4773841698661903,
+            "f64_digits": 1.4773842183179597,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "6": {
+          "family": "C1_taylor",
+          "note": "Maclaurin deg=3",
+          "ops": 6,
+          "tree_ops": 6,
+          "n_consts": 4,
+          "error": 0.005561101908066135,
+          "digits": 2.254839146335568,
+          "core_code": "def core(x):\n    c1 = 0.05550410866482158\n    c2 = 0.24022650695910072\n    c3 = 0.6931471805599453\n    c4 = 1.0\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = v2 * x\n    v4 = v3 + c3\n    v5 = v4 * x\n    v6 = v5 + c4\n    return v6",
+          "theta": [
+            0.05550410866482158,
+            0.24022650695910072,
+            0.6931471805599453,
+            1.0
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 0.005561101915436811,
+            "iv_bound_digits": 2.254839145759955,
+            "f64_digits": 2.254839146335568,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "8": {
+          "family": "C1_taylor",
+          "note": "Maclaurin deg=4",
+          "ops": 8,
+          "tree_ops": 8,
+          "n_consts": 5,
+          "error": 0.0007520373542519998,
+          "digits": 3.1237605871442424,
+          "core_code": "def core(x):\n    c1 = 0.009618129107628477\n    c2 = 0.05550410866482158\n    c3 = 0.24022650695910072\n    c4 = 0.6931471805599453\n    c5 = 1.0\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = v2 * x\n    v4 = v3 + c3\n    v5 = v4 * x\n    v6 = v5 + c4\n    v7 = v6 * x\n    v8 = v7 + c5\n    return v8",
+          "theta": [
+            0.009618129107628477,
+            0.05550410866482158,
+            0.24022650695910072,
+            0.6931471805599453,
+            1.0
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 0.0007520373542729944,
+            "iv_bound_digits": 3.1237605871321183,
+            "f64_digits": 3.1237605871442424,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "10": {
+          "family": "C1_taylor",
+          "note": "Maclaurin deg=5",
+          "ops": 10,
+          "tree_ops": 10,
+          "n_consts": 6,
+          "error": 8.53594469305552e-05,
+          "digits": 4.068748407498607,
+          "core_code": "def core(x):\n    c1 = 0.0013333558146428443\n    c2 = 0.009618129107628477\n    c3 = 0.05550410866482158\n    c4 = 0.24022650695910072\n    c5 = 0.6931471805599453\n    c6 = 1.0\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = v2 * x\n    v4 = v3 + c3\n    v5 = v4 * x\n    v6 = v5 + c4\n    v7 = v6 * x\n    v8 = v7 + c5\n    v9 = v8 * x\n    v10 = v9 + c6\n    return v10",
+          "theta": [
+            0.0013333558146428443,
+            0.009618129107628477,
+            0.05550410866482158,
+            0.24022650695910072,
+            0.6931471805599453,
+            1.0
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 8.535944693055384e-05,
+            "iv_bound_digits": 4.068748407498614,
+            "f64_digits": 4.068748407498607,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "12": {
+          "family": "C1_taylor",
+          "note": "Maclaurin deg=6",
+          "ops": 12,
+          "tree_ops": 12,
+          "n_consts": 7,
+          "error": 8.341794963673266e-06,
+          "digits": 5.0787404890573935,
+          "core_code": "def core(x):\n    c1 = 0.0001540353039338161\n    c2 = 0.0013333558146428443\n    c3 = 0.009618129107628477\n    c4 = 0.05550410866482158\n    c5 = 0.24022650695910072\n    c6 = 0.6931471805599453\n    c7 = 1.0\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = v2 * x\n    v4 = v3 + c3\n    v5 = v4 * x\n    v6 = v5 + c4\n    v7 = v6 * x\n    v8 = v7 + c5\n    v9 = v8 * x\n    v10 = v9 + c6\n    v11 = v10 * x\n    v12 = v11 + c7\n    return v12",
+          "theta": [
+            0.0001540353039338161,
+            0.0013333558146428443,
+            0.009618129107628477,
+            0.05550410866482158,
+            0.24022650695910072,
+            0.6931471805599453,
+            1.0
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 8.341794963636476e-06,
+            "iv_bound_digits": 5.078740489059308,
+            "f64_digits": 5.0787404890573935,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "14": {
+          "family": "C1_taylor",
+          "note": "Maclaurin deg=7",
+          "ops": 14,
+          "tree_ops": 14,
+          "n_consts": 8,
+          "error": 7.154280615706554e-07,
+          "digits": 6.145434029316657,
+          "core_code": "def core(x):\n    c1 = 1.5252733804059841e-05\n    c2 = 0.0001540353039338161\n    c3 = 0.0013333558146428443\n    c4 = 0.009618129107628477\n    c5 = 0.05550410866482158\n    c6 = 0.24022650695910072\n    c7 = 0.6931471805599453\n    c8 = 1.0\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = v2 * x\n    v4 = v3 + c3\n    v5 = v4 * x\n    v6 = v5 + c4\n    v7 = v6 * x\n    v8 = v7 + c5\n    v9 = v8 * x\n    v10 = v9 + c6\n    v11 = v10 * x\n    v12 = v11 + c7\n    v13 = v12 * x\n    v14 = v13 + c8\n    return v14",
+          "theta": [
+            1.5252733804059841e-05,
+            0.0001540353039338161,
+            0.0013333558146428443,
+            0.009618129107628477,
+            0.05550410866482158,
+            0.24022650695910072,
+            0.6931471805599453,
+            1.0
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 7.154280616058477e-07,
+            "iv_bound_digits": 6.145434029295294,
+            "f64_digits": 6.145434029316657,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "16": {
+          "family": "C1_taylor",
+          "note": "Maclaurin deg=8",
+          "ops": 16,
+          "tree_ops": 16,
+          "n_consts": 9,
+          "error": 5.465372210355923e-08,
+          "digits": 7.262380255782139,
+          "core_code": "def core(x):\n    c1 = 1.321548679014431e-06\n    c2 = 1.5252733804059841e-05\n    c3 = 0.0001540353039338161\n    c4 = 0.0013333558146428443\n    c5 = 0.009618129107628477\n    c6 = 0.05550410866482158\n    c7 = 0.24022650695910072\n    c8 = 0.6931471805599453\n    c9 = 1.0\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = v2 * x\n    v4 = v3 + c3\n    v5 = v4 * x\n    v6 = v5 + c4\n    v7 = v6 * x\n    v8 = v7 + c5\n    v9 = v8 * x\n    v10 = v9 + c6\n    v11 = v10 * x\n    v12 = v11 + c7\n    v13 = v12 * x\n    v14 = v13 + c8\n    v15 = v14 * x\n    v16 = v15 + c9\n    return v16",
+          "theta": [
+            1.321548679014431e-06,
+            1.5252733804059841e-05,
+            0.0001540353039338161,
+            0.0013333558146428443,
+            0.009618129107628477,
+            0.05550410866482158,
+            0.24022650695910072,
+            0.6931471805599453,
+            1.0
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 5.4653722098629924e-08,
+            "iv_bound_digits": 7.262380255821309,
+            "f64_digits": 7.262380255782139,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        }
+      }
+    },
+    "C2_minimax": {
+      "hv_raw": {
+        "hv_primary": 104.0279135072031,
+        "hv_full_1_cmax": 120.86012744141804,
+        "hv_floor1": 94.0279135072031,
+        "hv_cap16": 104.0279135072031
+      },
+      "hv_valid": {
+        "hv_primary": 104.0279135072031,
+        "hv_full_1_cmax": 120.86012744141804,
+        "hv_floor1": 94.0279135072031,
+        "hv_cap16": 104.0279135072031
+      },
+      "n_points": 15,
+      "n_poles_excluded": 0,
+      "by_cost": {
+        "2": {
+          "family": "C2_minimax",
+          "note": "poly(1)",
+          "ops": 2,
+          "tree_ops": 2,
+          "n_consts": 2,
+          "error": 0.02982153794690856,
+          "digits": 1.52546996300802,
+          "core_code": "def core(x):\n    c1 = 0.9701779604994627\n    c2 = 0.9701789636067202\n    v1 = c1 * x\n    v2 = v1 + c2\n    return v2",
+          "theta": [
+            0.9701779604994627,
+            0.9701789636067202
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 0.02983008962815704,
+            "iv_bound_digits": 1.5253454417450258,
+            "f64_digits": 1.52546996300802,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "3": {
+          "family": "C2_minimax",
+          "note": "rat_cf[1/1]",
+          "ops": 3,
+          "tree_ops": 3,
+          "n_consts": 3,
+          "error": 0.0008778228921952043,
+          "digits": 3.05659309764869,
+          "core_code": "def core(x):\n    c1 = -3.405270610464832\n    c2 = -8.211641589211453\n    c3 = -1.4122651849909462\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 + v2\n    return v3",
+          "theta": [
+            -3.405270610464832,
+            -8.211641589211453,
+            -1.4122651849909462
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 0.0008790676865709512,
+            "iv_bound_digits": 3.055977683774329,
+            "f64_digits": 3.05659309764869,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "4": {
+          "family": "C2_minimax",
+          "note": "poly(2)",
+          "ops": 4,
+          "tree_ops": 4,
+          "n_consts": 3,
+          "error": 0.0017248156110293072,
+          "digits": 2.7632573257459043,
+          "core_code": "def core(x):\n    c1 = 0.33718947268475175\n    c2 = 0.6576363096064525\n    c3 = 1.001724692941485\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = v2 * x\n    v4 = v3 + c3\n    return v4",
+          "theta": [
+            0.33718947268475175,
+            0.6576363096064525,
+            1.001724692941485
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 0.0017278046947295303,
+            "iv_bound_digits": 2.7625053502801324,
+            "f64_digits": 2.7632573257459043,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "5": {
+          "family": "C2_minimax",
+          "note": "rat_cf[2/1]",
+          "ops": 5,
+          "tree_ops": 5,
+          "n_consts": 4,
+          "error": 2.530586064031226e-05,
+          "digits": 4.596778887954777,
+          "core_code": "def core(x):\n    c1 = -4.838415051656829\n    c2 = -27.648496057159168\n    c3 = -0.4887043466090149\n    c4 = -4.714347281805215\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 + v2\n    return v5",
+          "theta": [
+            -4.838415051656829,
+            -27.648496057159168,
+            -0.4887043466090149,
+            -4.714347281805215
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 2.5373666235232407e-05,
+            "iv_bound_digits": 4.595616777134001,
+            "f64_digits": 4.596778887954777,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "6": {
+          "family": "C2_minimax",
+          "note": "poly(3)",
+          "ops": 6,
+          "tree_ops": 6,
+          "n_consts": 4,
+          "error": 7.47873616317621e-05,
+          "digits": 4.126171787661417,
+          "core_code": "def core(x):\n    c1 = 0.07802432360658365\n    c2 = 0.22606742941882924\n    c3 = 0.6958334583934666\n    c4 = 0.9999252225249355\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = v2 * x\n    v4 = v3 + c3\n    v5 = v4 * x\n    v6 = v5 + c4\n    return v6",
+          "theta": [
+            0.07802432360658365,
+            0.22606742941882924,
+            0.6958334583934666,
+            0.9999252225249355
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 7.50314984565541e-05,
+            "iv_bound_digits": 4.124756380153667,
+            "f64_digits": 4.126171787661417,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "7": {
+          "family": "C2_minimax",
+          "note": "rat_cf[3/1]",
+          "ops": 7,
+          "tree_ops": 7,
+          "n_consts": 5,
+          "error": 6.567838148896499e-07,
+          "digits": 6.182577558066939,
+          "core_code": "def core(x):\n    c1 = -6.27711569086204\n    c2 = -87.2701267313432\n    c3 = -0.11288798541081163\n    c4 = -1.5216747422535861\n    c5 = -12.90290298501906\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 * x\n    v6 = v5 + c5\n    v7 = v6 + v2\n    return v7",
+          "theta": [
+            -6.27711569086204,
+            -87.2701267313432,
+            -0.11288798541081163,
+            -1.5216747422535861,
+            -12.90290298501906
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 6.586243338728149e-07,
+            "iv_bound_digits": 6.181362227660768,
+            "f64_digits": 6.182577558066939,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "8": {
+          "family": "C2_minimax",
+          "note": "rat_cf[3/2]",
+          "ops": 8,
+          "tree_ops": 8,
+          "n_consts": 6,
+          "error": 7.582728667188121e-09,
+          "digits": 8.120174484096681,
+          "core_code": "def core(x):\n    c1 = -3.1577796942679863\n    c2 = 18.033432656247296\n    c3 = -9.397336453800218\n    c4 = 103.56478528465506\n    c5 = 0.3263199534738223\n    c6 = 7.854903608358079\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = c5 * x\n    v7 = v6 + c6\n    v8 = v7 + v5\n    return v8",
+          "theta": [
+            -3.1577796942679863,
+            18.033432656247296,
+            -9.397336453800218,
+            103.56478528465506,
+            0.3263199534738223,
+            7.854903608358079
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 7.676390674143101e-09,
+            "iv_bound_digits": 8.114842930848102,
+            "f64_digits": 8.120174484096681,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "9": {
+          "family": "C2_minimax",
+          "note": "rat_cf[4/1]",
+          "ops": 9,
+          "tree_ops": 9,
+          "n_consts": 6,
+          "error": 1.5156391697246363e-08,
+          "digits": 7.819404179475529,
+          "core_code": "def core(x):\n    c1 = -7.717759401262119\n    c2 = -266.1301864995754\n    c3 = -0.019563813320729293\n    c4 = -0.33868266137528097\n    c5 = -3.7748385271863345\n    c6 = -33.48283012689429\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 * x\n    v6 = v5 + c5\n    v7 = v6 * x\n    v8 = v7 + c6\n    v9 = v8 + v2\n    return v9",
+          "theta": [
+            -7.717759401262119,
+            -266.1301864995754,
+            -0.019563813320729293,
+            -0.33868266137528097,
+            -3.7748385271863345,
+            -33.48283012689429
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 1.5274784300478284e-08,
+            "iv_bound_digits": 7.816024913836534,
+            "f64_digits": 7.819404179475529,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "10": {
+          "family": "C2_minimax",
+          "note": "rat_cf[4/2]",
+          "ops": 10,
+          "tree_ops": 10,
+          "n_consts": 7,
+          "error": 1.2531486959233007e-10,
+          "digits": 9.901997393501071,
+          "core_code": "def core(x):\n    c1 = -5.418142942616505\n    c2 = 15.676702230390731\n    c3 = -10.018461696378278\n    c4 = 374.6544264084587\n    c5 = 0.05652743889593173\n    c6 = 1.740339812724757\n    c7 = 30.016361252901813\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = c5 * x\n    v7 = v6 + c6\n    v8 = v7 * x\n    v9 = v8 + c7\n    v10 = v9 + v5\n    return v10",
+          "theta": [
+            -5.418142942616505,
+            15.676702230390731,
+            -10.018461696378278,
+            374.6544264084587,
+            0.05652743889593173,
+            1.740339812724757,
+            30.016361252901813
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 1.2934634889598013e-10,
+            "iv_bound_digits": 9.88824582575461,
+            "f64_digits": 9.901997393501071,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "11": {
+          "family": "C2_minimax",
+          "note": "rat_cf[4/3]",
+          "ops": 11,
+          "tree_ops": 11,
+          "n_consts": 8,
+          "error": 1.653795508764471e-12,
+          "digits": 11.781518191824336,
+          "core_code": "def core(x):\n    c1 = -2.9640958832270843\n    c2 = 21.902614273811135\n    c3 = -4.172731890827245\n    c4 = 61.48902083636459\n    c5 = -16.04163174488529\n    c6 = -254.0729467381236\n    c7 = -0.24614944350386442\n    c8 = -10.894904884864138\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = x + c5\n    v7 = v6 + v5\n    v8 = c6 / v7\n    v9 = c7 * x\n    v10 = v9 + c8\n    v11 = v10 + v8\n    return v11",
+          "theta": [
+            -2.9640958832270843,
+            21.902614273811135,
+            -4.172731890827245,
+            61.48902083636459,
+            -16.04163174488529,
+            -254.0729467381236,
+            -0.24614944350386442,
+            -10.894904884864138
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 1.6620588070481227e-12,
+            "iv_bound_digits": 11.779353614050903,
+            "f64_digits": 11.781518191824336,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "12": {
+          "family": "C2_minimax",
+          "note": "rat_cf[2/5]",
+          "ops": 12,
+          "tree_ops": 12,
+          "n_consts": 8,
+          "error": 1.9621290651449513e-12,
+          "digits": 11.707272428945513,
+          "core_code": "def core(x):\n    c1 = 6.542253057201239\n    c2 = 15.088670089802957\n    c3 = 9.778513900809939\n    c4 = 158178.39436963657\n    c5 = -40.50212433690614\n    c6 = 878.1210876268377\n    c7 = -13344.122570878571\n    c8 = -255.1456322030945\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = x + c5\n    v7 = v6 * x\n    v8 = v7 + c6\n    v9 = v8 * x\n    v10 = v9 + c7\n    v11 = v10 + v5\n    v12 = c8 / v11\n    return v12",
+          "theta": [
+            6.542253057201239,
+            15.088670089802957,
+            9.778513900809939,
+            158178.39436963657,
+            -40.50212433690614,
+            878.1210876268377,
+            -13344.122570878571,
+            -255.1456322030945
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 2.0216029521413366e-12,
+            "iv_bound_digits": 11.694304136888618,
+            "f64_digits": 11.707272428945513,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "13": {
+          "family": "C2_minimax",
+          "note": "rat_cf[6/1]",
+          "ops": 13,
+          "tree_ops": 13,
+          "n_consts": 8,
+          "error": 5.842640861308758e-12,
+          "digits": 11.233390808323556,
+          "core_code": "def core(x):\n    c1 = -10.600986696217943\n    c2 = -2335.6887348202667\n    c3 = -0.0003133869525002609\n    c4 = -0.00782684790055486\n    c5 = -0.12943558040160874\n    c6 = -1.7203152381624554\n    c7 = -20.090529951392245\n    c8 = -219.32748476644207\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 * x\n    v6 = v5 + c5\n    v7 = v6 * x\n    v8 = v7 + c6\n    v9 = v8 * x\n    v10 = v9 + c7\n    v11 = v10 * x\n    v12 = v11 + c8\n    v13 = v12 + v2\n    return v13",
+          "theta": [
+            -10.600986696217943,
+            -2335.6887348202667,
+            -0.0003133869525002609,
+            -0.00782684790055486,
+            -0.12943558040160874,
+            -1.7203152381624554,
+            -20.090529951392245,
+            -219.32748476644207
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 5.918669648777883e-12,
+            "iv_bound_digits": 11.227775899547773,
+            "f64_digits": 11.233390808323556,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "14": {
+          "family": "C2_minimax",
+          "note": "rat_cf[6/2]",
+          "ops": 14,
+          "tree_ops": 14,
+          "n_consts": 9,
+          "error": 4.063593905812013e-11,
+          "digits": 10.391089699660444,
+          "core_code": "def core(x):\n    c1 = -2.2809172370995032\n    c2 = 3.260156222959608e-05\n    c3 = -8.86343465794129\n    c4 = -650.511761732077\n    c5 = -0.00226839768567754\n    c6 = -0.04987890732042078\n    c7 = -0.6939542957489717\n    c8 = -7.587169298776835\n    c9 = -72.39262236626908\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = c5 * x\n    v7 = v6 + c6\n    v8 = v7 * x\n    v9 = v8 + c7\n    v10 = v9 * x\n    v11 = v10 + c8\n    v12 = v11 * x\n    v13 = v12 + c9\n    v14 = v13 + v5\n    return v14",
+          "theta": [
+            -2.2809172370995032,
+            3.260156222959608e-05,
+            -8.86343465794129,
+            -650.511761732077,
+            -0.00226839768567754,
+            -0.04987890732042078,
+            -0.6939542957489717,
+            -7.587169298776835,
+            -72.39262236626908
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 4.18823638480666e-11,
+            "iv_bound_digits": 10.377968814643626,
+            "f64_digits": 10.391089699660444,
+            "iv_boxes": 113,
+            "note": "OK"
+          }
+        },
+        "15": {
+          "family": "C2_minimax",
+          "note": "rat_cf[6/3]",
+          "ops": 15,
+          "tree_ops": 15,
+          "n_consts": 10,
+          "error": 5.146850931360248e-13,
+          "digits": 12.288458410072192,
+          "core_code": "def core(x):\n    c1 = -1.527321839219256\n    c2 = -2.409159615725536e-08\n    c3 = -7.425474322787404\n    c4 = 15.094488238014128\n    c5 = -10.651848797011317\n    c6 = 1141.0242663655329\n    c7 = 0.007239029048957807\n    c8 = 0.2736421954652462\n    c9 = 5.843278419210472\n    c10 = 90.95317707592089\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = x + c5\n    v7 = v6 + v5\n    v8 = c6 / v7\n    v9 = c7 * x\n    v10 = v9 + c8\n    v11 = v10 * x\n    v12 = v11 + c9\n    v13 = v12 * x\n    v14 = v13 + c10\n    v15 = v14 + v8\n    return v15",
+          "theta": [
+            -1.527321839219256,
+            -2.409159615725536e-08,
+            -7.425474322787404,
+            15.094488238014128,
+            -10.651848797011317,
+            1141.0242663655329,
+            0.007239029048957807,
+            0.2736421954652462,
+            5.843278419210472,
+            90.95317707592089
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 5.085839708056911e-13,
+            "iv_bound_digits": 12.293637331734708,
+            "f64_digits": 12.288458410072192,
+            "iv_boxes": 113,
+            "note": "OK"
+          }
+        },
+        "16": {
+          "family": "C2_minimax",
+          "note": "rat_cf[7/2]",
+          "ops": 16,
+          "tree_ops": 16,
+          "n_consts": 10,
+          "error": 8.372746247582406e-13,
+          "digits": 12.077132070734221,
+          "core_code": "def core(x):\n    c1 = -2.2271456214058865\n    c2 = 1.4548324304197992e-06\n    c3 = -10.35843606107608\n    c4 = -1979.9559038755096\n    c5 = -0.00026951101542405375\n    c6 = -0.006983852942480922\n    c7 = -0.11647448993419202\n    c8 = -1.5412168541035918\n    c9 = -17.75985175276546\n    c10 = -190.14427770181615\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = c5 * x\n    v7 = v6 + c6\n    v8 = v7 * x\n    v9 = v8 + c7\n    v10 = v9 * x\n    v11 = v10 + c8\n    v12 = v11 * x\n    v13 = v12 + c9\n    v14 = v13 * x\n    v15 = v14 + c10\n    v16 = v15 + v5\n    return v16",
+          "theta": [
+            -2.2271456214058865,
+            1.4548324304197992e-06,
+            -10.35843606107608,
+            -1979.9559038755096,
+            -0.00026951101542405375,
+            -0.006983852942480922,
+            -0.11647448993419202,
+            -1.5412168541035918,
+            -17.75985175276546,
+            -190.14427770181615
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 7.993777581877791e-13,
+            "iv_bound_digits": 12.097247939676985,
+            "f64_digits": 12.077132070734221,
+            "iv_boxes": 115,
+            "note": "OK"
+          }
+        }
+      }
+    },
+    "C3_aaa": {
+      "hv_raw": {
+        "hv_primary": 104.94811435907087,
+        "hv_full_1_cmax": 118.94309533463637,
+        "hv_floor1": 94.94811435907087,
+        "hv_cap16": 104.94811435907087
+      },
+      "hv_valid": {
+        "hv_primary": 45.90624114776972,
+        "hv_full_1_cmax": 57.14899125036048,
+        "hv_floor1": 35.90624114776972,
+        "hv_cap16": 45.90624114776972
+      },
+      "n_points": 6,
+      "n_poles_excluded": 3,
+      "by_cost": {
+        "3": {
+          "family": "C3_aaa",
+          "note": "AAA_cf(m=2)",
+          "ops": 3,
+          "tree_ops": 3,
+          "n_consts": 3,
+          "error": 0.0015463666482995158,
+          "digits": 2.8106875256476878,
+          "core_code": "def core(x):\n    c1 = -3.429514497292485\n    c2 = -8.332056459884834\n    c3 = -1.429514867618386\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 + v2\n    return v3",
+          "theta": [
+            -3.429514497292485,
+            -8.332056459884834,
+            -1.429514867618386
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 0.001546966963878644,
+            "iv_bound_digits": 2.8105189607404544,
+            "f64_digits": 2.8106875256476878,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "5": {
+          "family": "C3_aaa",
+          "note": "AAA_horner(m=2)",
+          "ops": 5,
+          "tree_ops": 5,
+          "n_consts": 4,
+          "error": 0.0015463666482998957,
+          "digits": 2.8106875256475807,
+          "core_code": "def core(x):\n    c1 = -0.4168271831907845\n    c2 = -0.9999999999999848\n    c3 = 0.2915864623956174\n    c4 = -1.0\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v2 / v4\n    return v5",
+          "theta": [
+            -0.4168271831907845,
+            -0.9999999999999848,
+            0.2915864623956174,
+            -1.0
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 0.0015469669638790416,
+            "iv_bound_digits": 2.810518960740343,
+            "f64_digits": 2.8106875256475807,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "6": {
+          "family": "C3_aaa",
+          "note": "AAA_cf(m=3)",
+          "ops": 6,
+          "tree_ops": 6,
+          "n_consts": 5,
+          "error": 2.7357827154910964e-06,
+          "digits": 5.5629183986224335,
+          "core_code": "def core(x):\n    c1 = -0.5664949201549522\n    c2 = 25.061513062304886\n    c3 = -9.251680373328181\n    c4 = 25.725238965518287\n    c5 = 1.4809239011831108\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = c5 + v5\n    return v6",
+          "theta": [
+            -0.5664949201549522,
+            25.061513062304886,
+            -9.251680373328181,
+            25.725238965518287,
+            1.4809239011831108
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": false,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "f64_digits": 5.5629183986224335,
+            "iv_boxes": 79,
+            "note": "POLE/FAIL"
+          }
+        },
+        "9": {
+          "family": "C3_aaa",
+          "note": "AAA_cf(m=5)",
+          "ops": 9,
+          "tree_ops": 9,
+          "n_consts": 7,
+          "error": 1.5765817540346614e-09,
+          "digits": 8.802283503884968,
+          "core_code": "def core(x):\n    c1 = -0.5691089889622853\n    c2 = 20.818434483222465\n    c3 = -0.5690894504826356\n    c4 = 104.23396374139782\n    c5 = -17.901062398229413\n    c6 = -51.42749917801957\n    c7 = -1.4836003195553777\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = x + c5\n    v7 = v6 + v5\n    v8 = c6 / v7\n    v9 = c7 + v8\n    return v9",
+          "theta": [
+            -0.5691089889622853,
+            20.818434483222465,
+            -0.5690894504826356,
+            104.23396374139782,
+            -17.901062398229413,
+            -51.42749917801957,
+            -1.4836003195553777
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": false,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "f64_digits": 8.802283503884968,
+            "iv_boxes": 80,
+            "note": "POLE/FAIL"
+          }
+        },
+        "12": {
+          "family": "C3_aaa",
+          "note": "AAA_cf(m=6)",
+          "ops": 12,
+          "tree_ops": 12,
+          "n_consts": 9,
+          "error": 3.2878696400010447e-14,
+          "digits": 13.48308541003422,
+          "core_code": "def core(x):\n    c1 = -0.4986613574269211\n    c2 = 25.334764918978422\n    c3 = -0.4986635241491332\n    c4 = 62.11272482294755\n    c5 = -0.49866720366836714\n    c6 = 287.5984638944966\n    c7 = -29.37563569961234\n    c8 = 81.6007388197317\n    c9 = 1.4129036144498965\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = x + c5\n    v7 = v6 + v5\n    v8 = c6 / v7\n    v9 = x + c7\n    v10 = v9 + v8\n    v11 = c8 / v10\n    v12 = c9 + v11\n    return v12",
+          "theta": [
+            -0.4986613574269211,
+            25.334764918978422,
+            -0.4986635241491332,
+            62.11272482294755,
+            -0.49866720366836714,
+            287.5984638944966,
+            -29.37563569961234,
+            81.6007388197317,
+            1.4129036144498965
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": false,
+            "iv_bound_err": null,
+            "iv_bound_digits": null,
+            "f64_digits": 13.48308541003422,
+            "iv_boxes": 74,
+            "note": "POLE/FAIL"
+          }
+        },
+        "13": {
+          "family": "C3_aaa",
+          "note": "AAA_horner(m=4)",
+          "ops": 13,
+          "tree_ops": 13,
+          "n_consts": 8,
+          "error": 5.488719054122257e-08,
+          "digits": 7.2605289984709,
+          "core_code": "def core(x):\n    c1 = -0.007474501258278123\n    c2 = -0.08335857122341593\n    c3 = -0.4421694550276878\n    c4 = -1.0\n    c5 = -0.0003768116258443337\n    c6 = -0.01710216660333311\n    c7 = 0.25097771447332523\n    c8 = -1.0\n    v1 = c1 * x\n    v2 = v1 + c2\n    v3 = v2 * x\n    v4 = v3 + c3\n    v5 = v4 * x\n    v6 = v5 + c4\n    v7 = c5 * x\n    v8 = v7 + c6\n    v9 = v8 * x\n    v10 = v9 + c7\n    v11 = v10 * x\n    v12 = v11 + c8\n    v13 = v6 / v12\n    return v13",
+          "theta": [
+            -0.007474501258278123,
+            -0.08335857122341593,
+            -0.4421694550276878,
+            -1.0,
+            -0.0003768116258443337,
+            -0.01710216660333311,
+            0.25097771447332523,
+            -1.0
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 5.493826470335451e-08,
+            "iv_bound_digits": 7.260125062455677,
+            "f64_digits": 7.2605289984709,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        }
+      }
+    },
+    "C4_ss": {
+      "hv_raw": {
+        "hv_primary": 112.52769553131321,
+        "hv_full_1_cmax": 125.94682978091728,
+        "hv_floor1": 102.52769553131321,
+        "hv_cap16": 112.52769553131321
+      },
+      "hv_valid": {
+        "hv_primary": 112.52769553131321,
+        "hv_full_1_cmax": 125.94682978091728,
+        "hv_floor1": 102.52769553131321,
+        "hv_cap16": 112.52769553131321
+      },
+      "n_points": 13,
+      "n_poles_excluded": 0,
+      "by_cost": {
+        "4": {
+          "family": "C4_ss_cf",
+          "note": "k=1 minimax_CF[1/1]",
+          "ops": 4,
+          "tree_ops": 7,
+          "n_consts": 3,
+          "error": 0.00021946801536436598,
+          "digits": 3.658628763635579,
+          "core_code": "def core(x):\n    c1 = -6.279700570101595\n    c2 = -13.74174673973242\n    c3 = -1.1883824470591142\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 + v2\n    v4 = v3 * v3\n    return v4",
+          "theta": [
+            -6.279700570101595,
+            -13.74174673973242,
+            -1.1883824470591142
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 0.00021974655168025028,
+            "iv_bound_digits": 3.6580779312621057,
+            "f64_digits": 3.658628763635579,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "5": {
+          "family": "C4_ss_cf",
+          "note": "k=2 minimax_CF[1/1]",
+          "ops": 5,
+          "tree_ops": 15,
+          "n_consts": 3,
+          "error": 5.486490758062061e-05,
+          "digits": 4.260705348028283,
+          "core_code": "def core(x):\n    c1 = -12.045014740828368\n    c2 = -25.175480121543256\n    c3 = -1.0901289097618567\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 + v2\n    v4 = v3 * v3\n    v5 = v4 * v4\n    return v5",
+          "theta": [
+            -12.045014740828368,
+            -25.175480121543256,
+            -1.0901289097618567
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 5.4937705926210546e-05,
+            "iv_bound_digits": 4.26012947968774,
+            "f64_digits": 4.260705348028283,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "6": {
+          "family": "C4_ss_cf",
+          "note": "k=1 minimax_CF[2/1]",
+          "ops": 6,
+          "tree_ops": 11,
+          "n_consts": 4,
+          "error": 3.1637332733591705e-06,
+          "digits": 5.4998001379402135,
+          "core_code": "def core(x):\n    c1 = -9.160684493535078\n    c2 = -46.35652280452256\n    c3 = -0.2058779522869614\n    c4 = -4.060376169762241\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 + v2\n    v6 = v5 * v5\n    return v6",
+          "theta": [
+            -9.160684493535078,
+            -46.35652280452256,
+            -0.2058779522869614,
+            -4.060376169762241
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 3.1739641923539727e-06,
+            "iv_bound_digits": 5.498397977124586,
+            "f64_digits": 5.4998001379402135,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "7": {
+          "family": "C4_ss_cf",
+          "note": "k=2 minimax_CF[2/1]",
+          "ops": 7,
+          "tree_ops": 23,
+          "n_consts": 4,
+          "error": 3.954450875642834e-07,
+          "digits": 6.40291381513356,
+          "core_code": "def core(x):\n    c1 = -17.813954516086458\n    c2 = -84.96253644301983\n    c3 = -0.0944523117003348\n    c4 = -3.769437058420384\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 + v2\n    v6 = v5 * v5\n    v7 = v6 * v6\n    return v7",
+          "theta": [
+            -17.813954516086458,
+            -84.96253644301983,
+            -0.0944523117003348,
+            -3.769437058420384
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 3.9680341573792113e-07,
+            "iv_bound_digits": 6.401424598035637,
+            "f64_digits": 6.40291381513356,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "8": {
+          "family": "C4_ss_cf",
+          "note": "k=1 minimax_CF[3/1]",
+          "ops": 8,
+          "tree_ops": 15,
+          "n_consts": 5,
+          "error": 4.106510909096528e-08,
+          "digits": 7.386527019115948,
+          "core_code": "def core(x):\n    c1 = -12.044274985111835\n    c2 = -146.47204334157647\n    c3 = -0.02378415241958306\n    c4 = -0.6631278546559796\n    c5 = -11.161134127845186\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 * x\n    v6 = v5 + c5\n    v7 = v6 + v2\n    v8 = v7 * v7\n    return v8",
+          "theta": [
+            -12.044274985111835,
+            -146.47204334157647,
+            -0.02378415241958306,
+            -0.6631278546559796,
+            -11.161134127845186
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 4.1349348136681664e-08,
+            "iv_bound_digits": 7.383531332613819,
+            "f64_digits": 7.386527019115948,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "9": {
+          "family": "C4_ss_cf",
+          "note": "k=1 minimax_CF[2/3]",
+          "ops": 9,
+          "tree_ops": 17,
+          "n_consts": 6,
+          "error": 2.3695900726745637e-10,
+          "digits": 9.62532677828256,
+          "core_code": "def core(x):\n    c1 = 4.816281240127776\n    c2 = 72.08556537468634\n    c3 = 17.2756114390251\n    c4 = 1266.4753145913355\n    c5 = -49.57330936072842\n    c6 = -10.293829771015659\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = x + c5\n    v7 = v6 + v5\n    v8 = c6 / v7\n    v9 = v8 * v8\n    return v9",
+          "theta": [
+            4.816281240127776,
+            72.08556537468634,
+            17.2756114390251,
+            1266.4753145913355,
+            -49.57330936072842,
+            -10.293829771015659
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 2.411206934395889e-10,
+            "iv_bound_digits": 9.617765516039091,
+            "f64_digits": 9.62532677828256,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "10": {
+          "family": "C4_ss_cf",
+          "note": "k=2 minimax_CF[3/2]",
+          "ops": 10,
+          "tree_ops": 35,
+          "n_consts": 6,
+          "error": 7.417330934371544e-12,
+          "digits": 11.129752343913218,
+          "core_code": "def core(x):\n    c1 = -11.129993790621938\n    c2 = 288.2942438365672\n    c3 = -36.03876289243018\n    c4 = 318.8620524847101\n    c5 = 0.06298021919240473\n    c6 = 6.147816366708758\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = c5 * x\n    v7 = v6 + c6\n    v8 = v7 + v5\n    v9 = v8 * v8\n    v10 = v9 * v9\n    return v10",
+          "theta": [
+            -11.129993790621938,
+            288.2942438365672,
+            -36.03876289243018,
+            318.8620524847101,
+            0.06298021919240473,
+            6.147816366708758
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 7.497062301612528e-12,
+            "iv_bound_digits": 11.125108880092382,
+            "f64_digits": 11.129752343913218,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "11": {
+          "family": "C4_ss_cf",
+          "note": "k=3 minimax_CF[3/2]",
+          "ops": 11,
+          "tree_ops": 71,
+          "n_consts": 6,
+          "error": 2.48255074026407e-13,
+          "digits": 12.605101866300256,
+          "core_code": "def core(x):\n    c1 = -21.758452446314877\n    c2 = 1153.1290479854003\n    c3 = -71.57105061716496\n    c4 = 610.5563590369189\n    c5 = 0.03015307069053619\n    c6 = 5.901394696691307\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = c5 * x\n    v7 = v6 + c6\n    v8 = v7 + v5\n    v9 = v8 * v8\n    v10 = v9 * v9\n    v11 = v10 * v10\n    return v11",
+          "theta": [
+            -21.758452446314877,
+            1153.1290479854003,
+            -71.57105061716496,
+            610.5563590369189,
+            0.03015307069053619,
+            5.901394696691307
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 2.4079233393318706e-13,
+            "iv_bound_digits": 12.618357343757701,
+            "f64_digits": 12.605101866300256,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "12": {
+          "family": "C4_ss_cf",
+          "note": "k=3 minimax_CF[4/1]",
+          "ops": 12,
+          "tree_ops": 79,
+          "n_consts": 6,
+          "error": 5.03594106962892e-13,
+          "digits": 12.297919360630244,
+          "core_code": "def core(x):\n    c1 = -58.207490568547556\n    c2 = -1569.270445212049\n    c3 = -2.8298078743515613e-05\n    c4 = -0.00420367712838965\n    c5 = -0.3765261979290936\n    c6 = -25.959939861417116\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 * x\n    v6 = v5 + c5\n    v7 = v6 * x\n    v8 = v7 + c6\n    v9 = v8 + v2\n    v10 = v9 * v9\n    v11 = v10 * v10\n    v12 = v11 * v11\n    return v12",
+          "theta": [
+            -58.207490568547556,
+            -1569.270445212049,
+            -2.8298078743515613e-05,
+            -0.00420367712838965,
+            -0.3765261979290936,
+            -25.959939861417116
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 4.696845485297107e-13,
+            "iv_bound_digits": 12.3281937268056,
+            "f64_digits": 12.297919360630244,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "13": {
+          "family": "C4_ss_cf",
+          "note": "k=6 minimax_CF[3/1]",
+          "ops": 13,
+          "tree_ops": 511,
+          "n_consts": 5,
+          "error": 2.603730331775694e-13,
+          "digits": 12.584403997633174,
+          "core_code": "def core(x):\n    c1 = -369.83317772655073\n    c2 = -3961.0479582623666\n    c3 = -1.9656491501752136e-05\n    c4 = -0.018129562292456738\n    c5 = -9.710364014964359\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 * x\n    v6 = v5 + c5\n    v7 = v6 + v2\n    v8 = v7 * v7\n    v9 = v8 * v8\n    v10 = v9 * v9\n    v11 = v10 * v10\n    v12 = v11 * v11\n    v13 = v12 * v12\n    return v13",
+          "theta": [
+            -369.83317772655073,
+            -3961.0479582623666,
+            -1.9656491501752136e-05,
+            -0.018129562292456738,
+            -9.710364014964359
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 1.0007171561422106e-13,
+            "iv_bound_digits": 12.999688654673042,
+            "f64_digits": 12.584403997633174,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "14": {
+          "family": "C4_ss_cf",
+          "note": "k=3 Pade_CF[3/4]",
+          "ops": 14,
+          "tree_ops": 95,
+          "n_consts": 8,
+          "error": 4.08046829733586e-14,
+          "digits": 13.389289991989052,
+          "core_code": "def core(x):\n    c1 = 19.657281030058947\n    c2 = 1401.8369993667732\n    c3 = 29.306914297081633\n    c4 = 3931.398291248203\n    c5 = 124.15920957953504\n    c6 = 65937.76931825765\n    c7 = -357.7883701404629\n    c8 = 46.16624130844683\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = x + c5\n    v7 = v6 + v5\n    v8 = c6 / v7\n    v9 = x + c7\n    v10 = v9 + v8\n    v11 = c8 / v10\n    v12 = v11 * v11\n    v13 = v12 * v12\n    v14 = v13 * v13\n    return v14",
+          "theta": [
+            19.657281030058947,
+            1401.8369993667732,
+            29.306914297081633,
+            3931.398291248203,
+            124.15920957953504,
+            65937.76931825765,
+            -357.7883701404629,
+            46.16624130844683
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 2.2314390860829916e-14,
+            "iv_bound_digits": 13.651414964050476,
+            "f64_digits": 13.389289991989052,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "15": {
+          "family": "C4_ss_cf",
+          "note": "k=4 Pade_CF[3/4]",
+          "ops": 15,
+          "tree_ops": 191,
+          "n_consts": 8,
+          "error": 4.778610146617073e-14,
+          "digits": 13.320698399083565,
+          "core_code": "def core(x):\n    c1 = 39.31456206011789\n    c2 = 5607.347997467093\n    c3 = 58.613828594163266\n    c4 = 15725.593164992812\n    c5 = 248.3184191590701\n    c6 = 263751.0772730306\n    c7 = -715.5767402809258\n    c8 = 92.33248261689366\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = x + c5\n    v7 = v6 + v5\n    v8 = c6 / v7\n    v9 = x + c7\n    v10 = v9 + v8\n    v11 = c8 / v10\n    v12 = v11 * v11\n    v13 = v12 * v12\n    v14 = v13 * v13\n    v15 = v14 * v14\n    return v15",
+          "theta": [
+            39.31456206011789,
+            5607.347997467093,
+            58.613828594163266,
+            15725.593164992812,
+            248.3184191590701,
+            263751.0772730306,
+            -715.5767402809258,
+            92.33248261689366
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 8.139285270105706e-15,
+            "iv_bound_digits": 14.089413729862319,
+            "f64_digits": 13.320698399083565,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        },
+        "16": {
+          "family": "C4_ss_cf",
+          "note": "k=7 minimax_CF[4/1]",
+          "ops": 16,
+          "tree_ops": 1279,
+          "n_consts": 6,
+          "error": 7.332357294963962e-14,
+          "digits": 13.13475638066419,
+          "core_code": "def core(x):\n    c1 = -185.1661559597927\n    c2 = -7.714934593656487\n    c3 = 1.990401437992215e-08\n    c4 = 1.3447063229090089e-05\n    c5 = 0.00519019861392444\n    c6 = 0.9583350717971821\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 * x\n    v6 = v5 + c5\n    v7 = v6 * x\n    v8 = v7 + c6\n    v9 = v8 + v2\n    v10 = v9 * v9\n    v11 = v10 * v10\n    v12 = v11 * v11\n    v13 = v12 * v12\n    v14 = v13 * v13\n    v15 = v14 * v14\n    v16 = v15 * v15\n    return v16",
+          "theta": [
+            -185.1661559597927,
+            -7.714934593656487,
+            1.990401437992215e-08,
+            1.3447063229090089e-05,
+            0.00519019861392444,
+            0.9583350717971821
+          ],
+          "theta_lo": null,
+          "precision": "f64",
+          "pole_audit": {
+            "covered": true,
+            "pole_free": true,
+            "iv_bound_err": 4.3267067910057013e-14,
+            "iv_bound_digits": 13.363842534744164,
+            "f64_digits": 13.13475638066419,
+            "iv_boxes": 111,
+            "note": "OK"
+          }
+        }
+      }
+    }
+  },
+  "best_envelope_hv_raw": {
+    "hv_primary": 115.29869633789738,
+    "hv_full_1_cmax": 133.69908544876688,
+    "hv_floor1": 105.29869633789738,
+    "hv_cap16": 115.29869633789738
+  },
+  "best_envelope_hv_valid": {
+    "hv_primary": 113.26134299629393,
+    "hv_full_1_cmax": 131.59861384648121,
+    "hv_floor1": 103.26134299629393,
+    "hv_cap16": 113.26134299629393
+  },
+  "best_envelope_front": [
+    [
+      2,
+      0.02982153794690856
+    ],
+    [
+      3,
+      0.0008778228921952043
+    ],
+    [
+      4,
+      0.00021946801536436598
+    ],
+    [
+      5,
+      2.530586064031226e-05
+    ],
+    [
+      6,
+      3.1637332733591705e-06
+    ],
+    [
+      7,
+      3.954450875642834e-07
+    ],
+    [
+      8,
+      7.582728667188121e-09
+    ],
+    [
+      9,
+      2.3695900726745637e-10
+    ],
+    [
+      10,
+      7.417330934371544e-12
+    ],
+    [
+      11,
+      2.48255074026407e-13
+    ],
+    [
+      12,
+      5.03594106962892e-13
+    ],
+    [
+      13,
+      2.603730331775694e-13
+    ],
+    [
+      14,
+      4.08046829733586e-14
+    ],
+    [
+      15,
+      4.778610146617073e-14
+    ],
+    [
+      16,
+      7.332357294963962e-14
+    ]
+  ],
+  "best_envelope_by_cost": {
+    "2": {
+      "family": "C2_minimax",
+      "note": "poly(1)",
+      "ops": 2,
+      "tree_ops": 2,
+      "n_consts": 2,
+      "error": 0.02982153794690856,
+      "digits": 1.52546996300802,
+      "core_code": "def core(x):\n    c1 = 0.9701779604994627\n    c2 = 0.9701789636067202\n    v1 = c1 * x\n    v2 = v1 + c2\n    return v2",
+      "theta": [
+        0.9701779604994627,
+        0.9701789636067202
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 0.02983008962815704,
+        "iv_bound_digits": 1.5253454417450258,
+        "f64_digits": 1.52546996300802,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C2_minimax"
+    },
+    "3": {
+      "family": "C2_minimax",
+      "note": "rat_cf[1/1]",
+      "ops": 3,
+      "tree_ops": 3,
+      "n_consts": 3,
+      "error": 0.0008778228921952043,
+      "digits": 3.05659309764869,
+      "core_code": "def core(x):\n    c1 = -3.405270610464832\n    c2 = -8.211641589211453\n    c3 = -1.4122651849909462\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 + v2\n    return v3",
+      "theta": [
+        -3.405270610464832,
+        -8.211641589211453,
+        -1.4122651849909462
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 0.0008790676865709512,
+        "iv_bound_digits": 3.055977683774329,
+        "f64_digits": 3.05659309764869,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C2_minimax"
+    },
+    "4": {
+      "family": "C4_ss_cf",
+      "note": "k=1 minimax_CF[1/1]",
+      "ops": 4,
+      "tree_ops": 7,
+      "n_consts": 3,
+      "error": 0.00021946801536436598,
+      "digits": 3.658628763635579,
+      "core_code": "def core(x):\n    c1 = -6.279700570101595\n    c2 = -13.74174673973242\n    c3 = -1.1883824470591142\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 + v2\n    v4 = v3 * v3\n    return v4",
+      "theta": [
+        -6.279700570101595,
+        -13.74174673973242,
+        -1.1883824470591142
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 0.00021974655168025028,
+        "iv_bound_digits": 3.6580779312621057,
+        "f64_digits": 3.658628763635579,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C4_ss"
+    },
+    "5": {
+      "family": "C2_minimax",
+      "note": "rat_cf[2/1]",
+      "ops": 5,
+      "tree_ops": 5,
+      "n_consts": 4,
+      "error": 2.530586064031226e-05,
+      "digits": 4.596778887954777,
+      "core_code": "def core(x):\n    c1 = -4.838415051656829\n    c2 = -27.648496057159168\n    c3 = -0.4887043466090149\n    c4 = -4.714347281805215\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 + v2\n    return v5",
+      "theta": [
+        -4.838415051656829,
+        -27.648496057159168,
+        -0.4887043466090149,
+        -4.714347281805215
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 2.5373666235232407e-05,
+        "iv_bound_digits": 4.595616777134001,
+        "f64_digits": 4.596778887954777,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C2_minimax"
+    },
+    "6": {
+      "family": "C4_ss_cf",
+      "note": "k=1 minimax_CF[2/1]",
+      "ops": 6,
+      "tree_ops": 11,
+      "n_consts": 4,
+      "error": 3.1637332733591705e-06,
+      "digits": 5.4998001379402135,
+      "core_code": "def core(x):\n    c1 = -9.160684493535078\n    c2 = -46.35652280452256\n    c3 = -0.2058779522869614\n    c4 = -4.060376169762241\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 + v2\n    v6 = v5 * v5\n    return v6",
+      "theta": [
+        -9.160684493535078,
+        -46.35652280452256,
+        -0.2058779522869614,
+        -4.060376169762241
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 3.1739641923539727e-06,
+        "iv_bound_digits": 5.498397977124586,
+        "f64_digits": 5.4998001379402135,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C4_ss"
+    },
+    "7": {
+      "family": "C4_ss_cf",
+      "note": "k=2 minimax_CF[2/1]",
+      "ops": 7,
+      "tree_ops": 23,
+      "n_consts": 4,
+      "error": 3.954450875642834e-07,
+      "digits": 6.40291381513356,
+      "core_code": "def core(x):\n    c1 = -17.813954516086458\n    c2 = -84.96253644301983\n    c3 = -0.0944523117003348\n    c4 = -3.769437058420384\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 + v2\n    v6 = v5 * v5\n    v7 = v6 * v6\n    return v7",
+      "theta": [
+        -17.813954516086458,
+        -84.96253644301983,
+        -0.0944523117003348,
+        -3.769437058420384
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 3.9680341573792113e-07,
+        "iv_bound_digits": 6.401424598035637,
+        "f64_digits": 6.40291381513356,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C4_ss"
+    },
+    "8": {
+      "family": "C2_minimax",
+      "note": "rat_cf[3/2]",
+      "ops": 8,
+      "tree_ops": 8,
+      "n_consts": 6,
+      "error": 7.582728667188121e-09,
+      "digits": 8.120174484096681,
+      "core_code": "def core(x):\n    c1 = -3.1577796942679863\n    c2 = 18.033432656247296\n    c3 = -9.397336453800218\n    c4 = 103.56478528465506\n    c5 = 0.3263199534738223\n    c6 = 7.854903608358079\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = c5 * x\n    v7 = v6 + c6\n    v8 = v7 + v5\n    return v8",
+      "theta": [
+        -3.1577796942679863,
+        18.033432656247296,
+        -9.397336453800218,
+        103.56478528465506,
+        0.3263199534738223,
+        7.854903608358079
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 7.676390674143101e-09,
+        "iv_bound_digits": 8.114842930848102,
+        "f64_digits": 8.120174484096681,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C2_minimax"
+    },
+    "9": {
+      "family": "C4_ss_cf",
+      "note": "k=1 minimax_CF[2/3]",
+      "ops": 9,
+      "tree_ops": 17,
+      "n_consts": 6,
+      "error": 2.3695900726745637e-10,
+      "digits": 9.62532677828256,
+      "core_code": "def core(x):\n    c1 = 4.816281240127776\n    c2 = 72.08556537468634\n    c3 = 17.2756114390251\n    c4 = 1266.4753145913355\n    c5 = -49.57330936072842\n    c6 = -10.293829771015659\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = x + c5\n    v7 = v6 + v5\n    v8 = c6 / v7\n    v9 = v8 * v8\n    return v9",
+      "theta": [
+        4.816281240127776,
+        72.08556537468634,
+        17.2756114390251,
+        1266.4753145913355,
+        -49.57330936072842,
+        -10.293829771015659
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 2.411206934395889e-10,
+        "iv_bound_digits": 9.617765516039091,
+        "f64_digits": 9.62532677828256,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C4_ss"
+    },
+    "10": {
+      "family": "C4_ss_cf",
+      "note": "k=2 minimax_CF[3/2]",
+      "ops": 10,
+      "tree_ops": 35,
+      "n_consts": 6,
+      "error": 7.417330934371544e-12,
+      "digits": 11.129752343913218,
+      "core_code": "def core(x):\n    c1 = -11.129993790621938\n    c2 = 288.2942438365672\n    c3 = -36.03876289243018\n    c4 = 318.8620524847101\n    c5 = 0.06298021919240473\n    c6 = 6.147816366708758\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = c5 * x\n    v7 = v6 + c6\n    v8 = v7 + v5\n    v9 = v8 * v8\n    v10 = v9 * v9\n    return v10",
+      "theta": [
+        -11.129993790621938,
+        288.2942438365672,
+        -36.03876289243018,
+        318.8620524847101,
+        0.06298021919240473,
+        6.147816366708758
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 7.497062301612528e-12,
+        "iv_bound_digits": 11.125108880092382,
+        "f64_digits": 11.129752343913218,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C4_ss"
+    },
+    "11": {
+      "family": "C4_ss_cf",
+      "note": "k=3 minimax_CF[3/2]",
+      "ops": 11,
+      "tree_ops": 71,
+      "n_consts": 6,
+      "error": 2.48255074026407e-13,
+      "digits": 12.605101866300256,
+      "core_code": "def core(x):\n    c1 = -21.758452446314877\n    c2 = 1153.1290479854003\n    c3 = -71.57105061716496\n    c4 = 610.5563590369189\n    c5 = 0.03015307069053619\n    c6 = 5.901394696691307\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = c5 * x\n    v7 = v6 + c6\n    v8 = v7 + v5\n    v9 = v8 * v8\n    v10 = v9 * v9\n    v11 = v10 * v10\n    return v11",
+      "theta": [
+        -21.758452446314877,
+        1153.1290479854003,
+        -71.57105061716496,
+        610.5563590369189,
+        0.03015307069053619,
+        5.901394696691307
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 2.4079233393318706e-13,
+        "iv_bound_digits": 12.618357343757701,
+        "f64_digits": 12.605101866300256,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C4_ss"
+    },
+    "12": {
+      "family": "C4_ss_cf",
+      "note": "k=3 minimax_CF[4/1]",
+      "ops": 12,
+      "tree_ops": 79,
+      "n_consts": 6,
+      "error": 5.03594106962892e-13,
+      "digits": 12.297919360630244,
+      "core_code": "def core(x):\n    c1 = -58.207490568547556\n    c2 = -1569.270445212049\n    c3 = -2.8298078743515613e-05\n    c4 = -0.00420367712838965\n    c5 = -0.3765261979290936\n    c6 = -25.959939861417116\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 * x\n    v6 = v5 + c5\n    v7 = v6 * x\n    v8 = v7 + c6\n    v9 = v8 + v2\n    v10 = v9 * v9\n    v11 = v10 * v10\n    v12 = v11 * v11\n    return v12",
+      "theta": [
+        -58.207490568547556,
+        -1569.270445212049,
+        -2.8298078743515613e-05,
+        -0.00420367712838965,
+        -0.3765261979290936,
+        -25.959939861417116
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 4.696845485297107e-13,
+        "iv_bound_digits": 12.3281937268056,
+        "f64_digits": 12.297919360630244,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C4_ss"
+    },
+    "13": {
+      "family": "C4_ss_cf",
+      "note": "k=6 minimax_CF[3/1]",
+      "ops": 13,
+      "tree_ops": 511,
+      "n_consts": 5,
+      "error": 2.603730331775694e-13,
+      "digits": 12.584403997633174,
+      "core_code": "def core(x):\n    c1 = -369.83317772655073\n    c2 = -3961.0479582623666\n    c3 = -1.9656491501752136e-05\n    c4 = -0.018129562292456738\n    c5 = -9.710364014964359\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 * x\n    v6 = v5 + c5\n    v7 = v6 + v2\n    v8 = v7 * v7\n    v9 = v8 * v8\n    v10 = v9 * v9\n    v11 = v10 * v10\n    v12 = v11 * v11\n    v13 = v12 * v12\n    return v13",
+      "theta": [
+        -369.83317772655073,
+        -3961.0479582623666,
+        -1.9656491501752136e-05,
+        -0.018129562292456738,
+        -9.710364014964359
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 1.0007171561422106e-13,
+        "iv_bound_digits": 12.999688654673042,
+        "f64_digits": 12.584403997633174,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C4_ss"
+    },
+    "14": {
+      "family": "C4_ss_cf",
+      "note": "k=3 Pade_CF[3/4]",
+      "ops": 14,
+      "tree_ops": 95,
+      "n_consts": 8,
+      "error": 4.08046829733586e-14,
+      "digits": 13.389289991989052,
+      "core_code": "def core(x):\n    c1 = 19.657281030058947\n    c2 = 1401.8369993667732\n    c3 = 29.306914297081633\n    c4 = 3931.398291248203\n    c5 = 124.15920957953504\n    c6 = 65937.76931825765\n    c7 = -357.7883701404629\n    c8 = 46.16624130844683\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = x + c5\n    v7 = v6 + v5\n    v8 = c6 / v7\n    v9 = x + c7\n    v10 = v9 + v8\n    v11 = c8 / v10\n    v12 = v11 * v11\n    v13 = v12 * v12\n    v14 = v13 * v13\n    return v14",
+      "theta": [
+        19.657281030058947,
+        1401.8369993667732,
+        29.306914297081633,
+        3931.398291248203,
+        124.15920957953504,
+        65937.76931825765,
+        -357.7883701404629,
+        46.16624130844683
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 2.2314390860829916e-14,
+        "iv_bound_digits": 13.651414964050476,
+        "f64_digits": 13.389289991989052,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C4_ss"
+    },
+    "15": {
+      "family": "C4_ss_cf",
+      "note": "k=4 Pade_CF[3/4]",
+      "ops": 15,
+      "tree_ops": 191,
+      "n_consts": 8,
+      "error": 4.778610146617073e-14,
+      "digits": 13.320698399083565,
+      "core_code": "def core(x):\n    c1 = 39.31456206011789\n    c2 = 5607.347997467093\n    c3 = 58.613828594163266\n    c4 = 15725.593164992812\n    c5 = 248.3184191590701\n    c6 = 263751.0772730306\n    c7 = -715.5767402809258\n    c8 = 92.33248261689366\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = x + c3\n    v4 = v3 + v2\n    v5 = c4 / v4\n    v6 = x + c5\n    v7 = v6 + v5\n    v8 = c6 / v7\n    v9 = x + c7\n    v10 = v9 + v8\n    v11 = c8 / v10\n    v12 = v11 * v11\n    v13 = v12 * v12\n    v14 = v13 * v13\n    v15 = v14 * v14\n    return v15",
+      "theta": [
+        39.31456206011789,
+        5607.347997467093,
+        58.613828594163266,
+        15725.593164992812,
+        248.3184191590701,
+        263751.0772730306,
+        -715.5767402809258,
+        92.33248261689366
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 8.139285270105706e-15,
+        "iv_bound_digits": 14.089413729862319,
+        "f64_digits": 13.320698399083565,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C4_ss"
+    },
+    "16": {
+      "family": "C4_ss_cf",
+      "note": "k=7 minimax_CF[4/1]",
+      "ops": 16,
+      "tree_ops": 1279,
+      "n_consts": 6,
+      "error": 7.332357294963962e-14,
+      "digits": 13.13475638066419,
+      "core_code": "def core(x):\n    c1 = -185.1661559597927\n    c2 = -7.714934593656487\n    c3 = 1.990401437992215e-08\n    c4 = 1.3447063229090089e-05\n    c5 = 0.00519019861392444\n    c6 = 0.9583350717971821\n    v1 = x + c1\n    v2 = c2 / v1\n    v3 = c3 * x\n    v4 = v3 + c4\n    v5 = v4 * x\n    v6 = v5 + c5\n    v7 = v6 * x\n    v8 = v7 + c6\n    v9 = v8 + v2\n    v10 = v9 * v9\n    v11 = v10 * v10\n    v12 = v11 * v11\n    v13 = v12 * v12\n    v14 = v13 * v13\n    v15 = v14 * v14\n    v16 = v15 * v15\n    return v16",
+      "theta": [
+        -185.1661559597927,
+        -7.714934593656487,
+        1.990401437992215e-08,
+        1.3447063229090089e-05,
+        0.00519019861392444,
+        0.9583350717971821
+      ],
+      "theta_lo": null,
+      "precision": "f64",
+      "pole_audit": {
+        "covered": true,
+        "pole_free": true,
+        "iv_bound_err": 4.3267067910057013e-14,
+        "iv_bound_digits": 13.363842534744164,
+        "f64_digits": 13.13475638066419,
+        "iv_boxes": 111,
+        "note": "OK"
+      },
+      "source_family": "C4_ss"
+    }
+  }
+}
