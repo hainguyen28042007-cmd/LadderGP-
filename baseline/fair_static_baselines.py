@@ -28,8 +28,9 @@ for p in (REPO_ROOT, REPO_ROOT / "proposed"):
         sys.path.insert(0, str(p))
 
 from laddergp.benchmarks import discrete_hv_from_points
-from laddergp.fitting import fit_minimax, max_err
+from laddergp.fitting import fit_minimax, max_err, pullback
 from laddergp.screen import (
+    VARIABLES,
     _cheb_vander,
     _fit_rational,
     _pullback_dd,
@@ -39,6 +40,7 @@ from laddergp.screen import (
     _err,
     compose_ladder,
     enumerate_amplifiers,
+    rational_ops,
     screen,
     seed_cores_for_entry,
     select_ray_portfolio,
@@ -55,63 +57,70 @@ EXTENDED_NM = (
 
 def _generate_surrogate_cores(tg, amp, betas, k, cmax, precision, seed_style="cf"):
     """Fit all extended (n, m) rational surrogates on pullback target and convert to CF cores."""
-    lo, hi = tg.lo, tg.hi
     n_nodes = 160 if precision == "dd" else 220
-    # Chebyshev nodes on [lo, hi]
-    idx = np.arange(n_nodes)
-    t_cheb = np.cos((2 * idx + 1) * np.pi / (2 * n_nodes))
-    x = 0.5 * (lo + hi) + 0.5 * (hi - lo) * t_cheb
+    x = tg.nodes(n_nodes)
     g = tg.g(x)
+    xt = tg.test(1201)
+    gt = tg.g(xt)
+    amp_cost = k * amp.cost()
+    betas_list = [np.atleast_1d(betas[j]) for j in range(k)] if (k and amp.cost()) else []
 
-    if k == 0:
-        h = g.copy()
-        w = np.ones_like(x)
-    else:
-        # Pullback in f64; for dd we still generate rational coefficients cleanly via f64 pullback
-        # and then refine in dd_polish below.
-        from laddergp.screen import _pullback_and_weight
-        h, w = _pullback_and_weight(amp, betas, g, x, tg.kind)
-        if h is None:
-            return []
-
-    vars_to_try = [("x", x, 0)]
-    if tg.even_sym:
-        vars_to_try.append(("x2", x * x, 1))
-    if tg.odd_sym:
-        vars_to_try.append(("x_x2", x * x, 2))
+    with np.errstate(all="ignore"):
+        if betas_list:
+            h = pullback(amp, betas_list, g, x=x)
+            if h is None or not np.all(np.isfinite(h)):
+                return []
+            eps = 1e-6 * np.maximum(np.abs(h), 1e-3)
+            dA = (compose_ladder(amp, betas_list, h + eps) - compose_ladder(amp, betas_list, h - eps)) / (2 * eps)
+        else:
+            h = g.copy()
+            dA = np.ones_like(h)
+        w0 = np.abs(dA) / (np.abs(g) if tg.kind == "rel" else 1.0)
+    if not np.all(np.isfinite(w0)) or np.max(w0) <= 0:
+        return []
 
     cores = []
-    for var_name, u, extra_ops in vars_to_try:
-        u_lo, u_hi = float(np.min(u)), float(np.max(u))
-        span = u_hi - u_lo
-        if span <= 1e-15:
+    eff_style = "cf" if seed_style == "cf" else "horner"
+    for var_name, extra_ops in VARIABLES.items():
+        if var_name == "x":
+            z, zt, hz, w = x, xt, h, w0
+        else:
+            z, zt = x * x, xt * xt
+            hz, w = (h, w0) if var_name == "x2" else (h / x, w0 * np.abs(x))
+        if not np.all(np.isfinite(hz)) or not np.all(np.isfinite(w)) or np.max(w) <= 0:
             continue
-        tu = (2.0 * u - (u_lo + u_hi)) / span
-        target_h = h / np.where(np.abs(x) > 1e-12, x, 1.0) if var_name == "x_x2" else h
-        w_eff = w * (np.abs(x) if var_name == "x_x2" else 1.0)
+        w = w / np.max(w)
+        u_lo, u_hi = float(np.min(z)), float(np.max(z))
+        if u_hi <= u_lo + 1e-15:
+            continue
+        tu = 2.0 * (z - u_lo) / (u_hi - u_lo) - 1.0
+        tt = 2.0 * (zt - u_lo) / (u_hi - u_lo) - 1.0
+        mult = xt if var_name == "x_x2" else 1.0
 
         for n, m in EXTENDED_NM:
-            if n + m == 0:
+            if n == 0 and m == 0:
                 continue
-            # Rough op budget check before fitting
-            if (n + m) + k * amp.cost() > cmax + 3:
+            if rational_ops(n, m, eff_style) + extra_ops + amp_cost > cmax:
                 continue
-            res = _fit_rational(tu, target_h, w_eff, n, m, lawson=4, sk=0)
-            if res is None:
+            fit = _fit_rational(tu, hz, w, n, m, lawson=6, sk=3)
+            if fit is None:
                 continue
-            p_t, q_t = res
-            entry = {
-                "n": n,
-                "m": m,
-                "var": var_name,
-                "u_lo": u_lo,
-                "u_hi": u_hi,
-                "p_t": p_t,
-                "q_t": q_t,
-            }
-            for core in seed_cores_for_entry(entry, seed_style):
-                if core.cost() + k * amp.cost() <= cmax:
-                    cores.append(core)
+            a, b = fit
+            with np.errstate(all="ignore"):
+                q = _cheb_vander(tt, m) @ b
+                if m and np.min(q) <= 0:
+                    continue
+                f = compose_ladder(amp, betas_list, mult * (_cheb_vander(tt, n) @ a) / q)
+            e = float(_err(f, gt, tg.kind))
+            if not np.isfinite(e):
+                continue
+            entry = (e, n, m, a, b, u_lo, u_hi, var_name)
+            try:
+                for core in seed_cores_for_entry(entry, seed_style):
+                    if core.cost() + amp_cost <= cmax:
+                        cores.append(core)
+            except (ZeroDivisionError, ValueError):
+                continue
     return cores
 
 
@@ -154,6 +163,7 @@ def run_fair_baseline(
     xt = tg.test(4001)
     gt = tg.g(xt)
     evals = 0
+    extended_cores_count = 0
 
     # Phase A: Full (n, m) x (A, k) ray sweep with minimax polish
     for r in port:
@@ -177,11 +187,11 @@ def run_fair_baseline(
                     if cprog.cost() + k * amp_cost <= cmax:
                         seen_cores.append(cprog)
 
-            # 2) Include full extended (n, m) surrogate sweep
-            try:
-                seen_cores.extend(_generate_surrogate_cores(tg, amp, betas, k, cmax, precision, "cf"))
-            except Exception:
-                pass
+            # 2) Include full extended (n, m) surrogate sweep (screen_only reproduces the screened front alone)
+            if mode != "screen_only":
+                ext_cores = _generate_surrogate_cores(tg, amp, betas, k, cmax, precision, "cf")
+                extended_cores_count += len(ext_cores)
+                seen_cores.extend(ext_cores)
 
             for core in seen_cores:
                 cost = core.cost() + k * amp_cost
@@ -299,6 +309,7 @@ def run_fair_baseline(
         "seed": seed,
         "elapsed_s": round(elapsed, 2),
         "evals": evals,
+        "extended_cores_generated": extended_cores_count,
         "hv_high": round(float(hv_high), 4),
         "cert_hv_high": round(float(cert_hv_high), 4) if cert_hv_high is not None else None,
         "failed_costs": failed_costs,
@@ -311,13 +322,13 @@ def run_fair_baseline(
         out_file = outdir / f"{tgt}_{precision}_{mode}_s{seed}.json"
         out_file.write_text(json.dumps(out, indent=2), encoding="utf-8")
     cert_str = f"{cert_hv_high:.2f}" if cert_hv_high is not None else "N/A"
-    print(f"[{mode}] {tgt} ({precision}) RawHV={hv_high:.2f} | CertHV={cert_str} (fail={failed_costs}) | evals={evals} | time={elapsed:.1f}s", flush=True)
+    print(f"[{mode}] {tgt} ({precision}) RawHV={hv_high:.2f} | CertHV={cert_str} (fail={failed_costs}) | evals={evals} (ext_cores={extended_cores_count}) | time={elapsed:.1f}s", flush=True)
     return out
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["full_nm", "polish_300s"], required=True)
+    ap.add_argument("--mode", choices=["screen_only", "full_nm", "polish_300s"], required=True)
     ap.add_argument("--targets", nargs="+", default=["exp2_wide", "exp2"])
     ap.add_argument("--precision", choices=["f64", "dd"], default="f64")
     ap.add_argument("--budget", type=float, default=300.0)

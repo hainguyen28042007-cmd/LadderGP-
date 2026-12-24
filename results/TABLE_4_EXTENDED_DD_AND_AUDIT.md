@@ -7,7 +7,7 @@
 | Method (`exp2 dd`, `7..16`) | Med `Raw HV_dd` | Med `Cert HV_dd` | Projected `HV_f64` | Max Dig | `ns/eval` (`f64` $\to$ `dd`) | Overhead (`dd/f64`) | Notes |
 |---|---:|---:|---:|---:|---:|---:|---|
 | **`pulse_ray_cf dd`** (`N=10`) | **144.73** (143.81–151.81) | **143.16** | 127.42 | **18.50** | 80.9 $\to$ 1,295.7 | **16.0×** | 10/10 inherit 15-op `18.50`-dig certified peak; GP lifts `7..14` ops |
-| `polish_300s dd` (`300s`) | 139.60 | **87.29** *(fail `6..13`)* | 123.12 | 18.50 | — | — | `1,480` evals / `300.0s` (`+5.13` raw, `+55.87` cert vs `PULSE-Ray`, `10/10`) |
+| `polish_300s dd` (`300s`) | 139.60 | **87.29** *(fail `6..13`)* | 123.12 | 18.50 | — | — | `1,065` evals (`ext=592`) / `300.3s` (`+5.13` raw, `+55.87` cert vs `PULSE-Ray`, `10/10`) |
 | `screen_only_ray_cf_dd` | 139.59 | **87.27** *(fail `6..13`)* | 123.12 | 18.50 | 83.1 $\to$ 1,601.5 | **19.3×** | Strongest static minimax+CF+S&S baseline in `dd` (unguided CF fails `6..13`) |
 | `pulse_noscreen_cf dd` (`N=10`) | 132.28 | 127.15 | 125.48 | 17.81 | 85.8 $\to$ 1,342.2 | **15.7×** | `+16.01` Cert HV in `dd`, only `+1.94` in `f64` |
 | `flat_clean dd` (`N=10`) | 120.41 | 120.14 | 117.86 | 15.25 | 83.5 $\to$ 997.0 | **11.9×** | From-scratch flat GP in `dd` |
