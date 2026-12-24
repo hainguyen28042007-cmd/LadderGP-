@@ -269,10 +269,11 @@ def make_fig2():
     _, ray_r, _, _ = _cum_front_from_seed_files(CONFIRM / "exp2_f64_pulse_ray_cf", None, 7, 16)
     _, nos_c, _, _ = _cum_front_from_seed_files(CONFIRM / "exp2_f64_pulse_noscreen_cf", fail_map, 7, 16)
     _, op64, _, _ = _cum_front_from_seed_files(CONFIRM / "sota_external" / "exp2_pyoperon_f64_polish_300s", None, 7, 16)
+    _, pol_pf = _cum_front_from_fair_static(CONFIRM / "fair_static" / "exp2_f64_polish_300s_pf_s200.json", 7, 16, cert_only=True)
     _, pol_c = _cum_front_from_fair_static(CONFIRM / "fair_static" / "exp2_f64_polish_300s_s200.json", 7, 16, cert_only=True)
     _, cls_exp2 = _cum_front_from_classical(CLS_DIR / "classical_exp2.json", 7, 16)
 
-    # Single-seed PySR Float64 & eggp from trial_sota_new
+    # Single-seed PySR Float64 from trial_sota_new
     _, pysr_d, _, _ = _cum_front_from_seed_files(TRIAL_DIR / "exp2_pysr_polish_300s", None, 7, 16)
 
     ax1.fill_between(cs, ray_clo, ray_chi, color=C_RAY, alpha=0.14, label="_nolegend_")
@@ -280,9 +281,10 @@ def make_fig2():
     ax1.plot(an0_cs[3:], an0_digs[3:], ":s", color=C_AN0, alpha=0.75, markersize=3.0, label="_nolegend_")
     ax1.plot(cs, ray_c, "-o", color=C_RAY, label="PULSE-Ray (Cert med + min–max)", zorder=6)
     ax1.plot(cs, ray_r, "--", color=C_RAY, alpha=0.65, linewidth=1.1, label="PULSE-Ray (Raw, uncert. c=13)")
+    ax1.plot(cs, pol_pf, "-P", color=C_STAT, markersize=3.8, linewidth=1.35, label="polish_300s_pf (pole-filt. Cert)")
     ax1.plot(cs, nos_c, "-^", color=C_NOS, markersize=3.5, label="noscreen_cf (Cert med)")
     ax1.plot(cs, cls_exp2, "-.", color=C_CLS, linewidth=1.15, label="Best Classical (C1–C4 Cert)")
-    ax1.plot(cs, pol_c, ":v", color=C_FAIL, markersize=3.5, label="polish_300s (Cert collapse)")
+    ax1.plot(cs, pol_c, ":v", color=C_FAIL, markersize=3.5, label="polish_300s (unfiltered Cert)")
     ax1.plot(cs, op64, "-d", color=C_SR, markersize=3.4, label="Operon f64 (+$L_\\infty$ Cert)")
     ax1.plot(cs, pysr_d, "--x", color="#94A3B8", markersize=3.5, linewidth=1.0, label="PySR f64 (1-seed probe)")
 
@@ -303,24 +305,24 @@ def make_fig2():
     _, nos_wc, _, _ = _cum_front_from_seed_files(CONFIRM / "exp2_wide_f64_pulse_noscreen_cf", fail_map, 7, 16)
     _, flat_wc, _, _ = _cum_front_from_seed_files(CONFIRM / "exp2_wide_f64_flat_clean", fail_map, 7, 16)
     _, op64_w, _, _ = _cum_front_from_seed_files(CONFIRM / "sota_external" / "exp2_wide_pyoperon_f64_polish_300s", None, 7, 16)
-    _, pol_wr = _cum_front_from_fair_static(CONFIRM / "fair_static" / "exp2_wide_f64_polish_300s_s200.json", 7, 16, cert_only=False)
+    _, pol_wpf = _cum_front_from_fair_static(CONFIRM / "fair_static" / "exp2_wide_f64_polish_300s_pf_s200.json", 7, 16, cert_only=True)
     _, pol_wc = _cum_front_from_fair_static(CONFIRM / "fair_static" / "exp2_wide_f64_polish_300s_s200.json", 7, 16, cert_only=True)
     _, cls_w = _cum_front_from_classical(CLS_DIR / "classical_exp2_wide.json", 7, 16)
 
     ax2.fill_between(cs_w, ray_wlo, ray_whi, color=C_RAY, alpha=0.14)
     ax2.plot(cs_w, ray_wc, "-o", color=C_RAY, zorder=6)
-    ax2.plot(cs_w, pol_wr, "--", color=C_STAT, linewidth=1.15, label="polish_300s (Raw: 87.92)")
+    ax2.plot(cs_w, pol_wpf, "-P", color=C_STAT, markersize=3.8, linewidth=1.35)
     ax2.plot(cs_w, pol_wc, ":v", color=C_FAIL, markersize=3.5)
     ax2.plot(cs_w, cls_w, "-.", color=C_CLS, linewidth=1.15)
     ax2.plot(cs_w, nos_wc, "-^", color=C_NOS, markersize=3.5)
     ax2.plot(cs_w, flat_wc, "-p", color=C_FLAT, markersize=3.3, label="flat_clean (Cert med)")
     ax2.plot(cs_w, op64_w, "-d", color=C_SR, markersize=3.4)
 
-    ax2.annotate("polish_300s Cert\ncollapse (21.55)", xy=(12, pol_wc[5]), xytext=(12.2, 4.3),
-                 fontsize=6.5, fontweight="bold", color=C_FAIL, ha="center",
+    ax2.annotate("unfiltered Cert\ncollapse (21.55)", xy=(12, pol_wc[5]), xytext=(12.2, 4.3),
+                 fontsize=6.4, fontweight="bold", color=C_FAIL, ha="center",
                  arrowprops=dict(arrowstyle="->", color=C_FAIL, lw=0.75))
-    ax2.annotate("+30.8 Cert HV\nover noscreen_cf", xy=(15, ray_wc[8]), xytext=(11.0, 14.3),
-                 fontsize=6.5, fontweight="bold", color=C_RAY, ha="center",
+    ax2.annotate("+9.9 Cert HV over\npolish_300s_pf (80.7)", xy=(14, ray_wc[7]), xytext=(10.7, 14.5),
+                 fontsize=6.4, fontweight="bold", color=C_RAY, ha="center",
                  arrowprops=dict(arrowstyle="->", color=C_RAY, lw=0.75))
     ax2.set_title("(b) exp2_wide on (0, 8] (f64, Specialist Regime)", pad=6)
     ax2.set_xlabel("DAG Operation Count $c$")
@@ -431,41 +433,39 @@ def make_fig4():
     _clean_ax(ax1)
     _clean_ax(ax2)
 
-    # --- Panel (a): Raw vs Cert Collapse across Static vs GP + Exact v1 = x - mid root ---
+    # --- Panel (a): Separating Pole-Filter Recovery vs. True GP Structural Lift (Cert HV) ---
     regimes = ["exp2_wide\n(f64)", "exp2\n(f64)", "exp2\n(106-bit dd)"]
-    pol_raw = [87.92, 127.53, 139.60]
-    pol_cert = [21.55, 45.99, 87.29]
-    ray_raw = [91.68, 132.31, 144.73]
+    pol_unfilt = [21.55, 45.99, 87.29]
+    pol_pf = [80.65, 119.38, 133.00]
     ray_cert = [90.53, 129.14, 143.16]
+    lifts = ["+9.9*", "+9.8", "+10.2*"]
 
     x = np.arange(len(regimes))
-    w = 0.19
-    ax1.bar(x - 1.5 * w, pol_raw, w, color=C_STAT, alpha=0.55, edgecolor=C_STAT, hatch="///", label="polish_300s Raw")
-    ax1.bar(x - 0.5 * w, pol_cert, w, color=C_FAIL, alpha=0.90, label="polish_300s Cert (v1=x−mid)")
-    ax1.bar(x + 0.5 * w, ray_raw, w, color=C_RAY, alpha=0.45, edgecolor=C_RAY, hatch="///", label="PULSE-Ray Raw")
-    ax1.bar(x + 1.5 * w, ray_cert, w, color=C_RAY, alpha=0.95, label="PULSE-Ray Cert (GP mutated)")
+    w = 0.24
+    ax1.bar(x - w, pol_unfilt, w, color=C_FAIL, alpha=0.88, label="polish_300s (unfiltered Cert)")
+    ax1.bar(x, pol_pf, w, color=C_STAT, alpha=0.92, label="polish_300s_pf (pole-filtered Cert)")
+    ax1.bar(x + w, ray_cert, w, color=C_RAY, alpha=0.95, label="PULSE-Ray (GP Cert med)")
 
-    # Annotate collapse arrows directly from real numbers
-    for i, (pr, pc, rc) in enumerate(zip(pol_raw, pol_cert, ray_cert)):
-        ax1.annotate("", xy=(i - 0.5 * w, pc + 2.5), xytext=(i - 1.5 * w, pr - 2.0),
-                     arrowprops=dict(arrowstyle="->", color=C_FAIL, lw=1.0))
-        ax1.text(i - 0.5 * w, pc + 3.0, f"{pc:.1f}", ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=C_FAIL)
-        ax1.text(i + 1.5 * w, rc + 2.5, f"{rc:.1f}", ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=C_RAY)
+    for i, (pu, pf, rc, dl) in enumerate(zip(pol_unfilt, pol_pf, ray_cert, lifts)):
+        ax1.text(i - w, pu + 2.5, f"{pu:.1f}", ha="center", va="bottom", fontsize=6.2, fontweight="bold", color=C_FAIL)
+        ax1.text(i, pf + 2.5, f"{pf:.1f}", ha="center", va="bottom", fontsize=6.2, fontweight="bold", color="#7E225B")
+        ax1.text(i + w, rc + 2.5, f"{rc:.1f}", ha="center", va="bottom", fontsize=6.2, fontweight="bold", color=C_RAY)
+        ax1.text(i + w, rc + 11.5, dl, ha="center", va="bottom", fontsize=6.1, fontweight="bold", color=C_RAY)
 
     # Extract exact recorded c1 from FAILING_ASTS_STATIC_CF.json for callout cleanly in open top-left
     ex_rec = next(r for r in fail_asts["exp2_wide"] if r["ops"] == 14)
     c1_line = next(ln.strip() for ln in ex_rec["core_code"].splitlines() if "c1 =" in ln)
     c1_val = float(c1_line.split("=")[1].strip())
-    ax1.text(0.02, 0.97, f"Static CF root: $v_1 = x {c1_val:+.3f} = 0$\n(IEEE $c/0\\!=\\!\\infty \\to c/\\infty\\!=\\!0$; breaks -ffast-math)",
-             transform=ax1.transAxes, va="top", ha="left", fontsize=5.9,
+    ax1.text(0.02, 0.97, f"Unfiltered static CF root: $v_1 = x {c1_val:+.3f} = 0$\n(hazard under -ffast-math; * $p_{{\\mathrm{{Holm}}}}{{=}}0.0059$)",
+             transform=ax1.transAxes, va="top", ha="left", fontsize=5.8,
              bbox=dict(boxstyle="round,pad=0.22", facecolor="#FEF2F2", edgecolor="#FECACA", lw=0.7))
 
     ax1.set_xticks(x)
     ax1.set_xticklabels(regimes)
-    ax1.set_ylim(0, 190)
-    ax1.set_ylabel("Hypervolume HV(7..16)")
-    ax1.set_title("(a) Removable CF Zero: Static Collapse vs. GP", pad=22)
-    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=2, frameon=False, fontsize=5.8, columnspacing=0.8, handlelength=1.4)
+    ax1.set_ylim(0, 192)
+    ax1.set_ylabel("Certified Hypervolume (Cert HV)")
+    ax1.set_title("(a) Pole-Filter Effect vs. GP Search Lift", pad=22)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=2, frameon=False, fontsize=5.7, columnspacing=0.8, handlelength=1.4)
 
     # --- Panel (b): AN0 Shared-DAG vs Tree Blowup + 9.20x Error Reduction over [3/3] Pade ---
     progs = an0_dag["an0_programs"]

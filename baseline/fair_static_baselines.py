@@ -55,6 +55,9 @@ EXTENDED_NM = (
 )
 
 
+PF_MAX_TRIES = 30  # candidates certified per cost (most accurate first) before giving up on that cost
+
+
 def _generate_surrogate_cores(tg, amp, betas, k, cmax, precision, seed_style="cf"):
     """Fit all extended (n, m) rational surrogates on pullback target and convert to CF cores."""
     n_nodes = 160 if precision == "dd" else 220
@@ -124,6 +127,27 @@ def _generate_surrogate_cores(tg, amp, betas, k, cmax, precision, seed_style="cf
     return cores
 
 
+def _cert_pass(tgt, ind, rp):
+    """TaylorModel (DEG=10, dps=60) pole-free check of one (core, amp, ray point), as in the front audit."""
+    from experiments.certify_programs import certify_program
+    k = rp.k
+    core = ind.core.copy()
+    core.set_consts(rp.theta)
+    amp = ind.amp.copy()
+    has_b = k > 0 and len(rp.betas)
+    if has_b:
+        amp.set_consts(rp.betas[-1])
+    res = certify_program(
+        tgt, core.to_code("core", "x"), amp.to_code("amp", "y"),
+        rp.betas.tolist() if has_b else ([[] for _ in range(k)] if k > 0 else None),
+        theta=rp.theta.tolist(),
+        theta_lo=rp.theta_lo.tolist() if rp.theta_lo is not None else None,
+        betas_lo=rp.betas_lo.tolist() if rp.betas_lo is not None else None,
+        dps=60, n_iv=48, max_boxes=160, n_ulp=51, rel_tol=0.05,
+    )
+    return bool(res["iv_pole_free"])
+
+
 def run_fair_baseline(
     tgt: str,
     mode: str,
@@ -164,6 +188,11 @@ def run_fair_baseline(
     gt = tg.g(xt)
     evals = 0
     extended_cores_count = 0
+    pole_filter = mode == "polish_300s_pf"
+    if pole_filter and tgt in ("bessel", "airy"):
+        raise ValueError("polish_300s_pf needs TaylorModel, which has no sqrt support")
+    cands = []  # pole_filter: Phase A candidates, certified per cost after the sweep
+    cert_calls = 0
 
     # Phase A: Full (n, m) x (A, k) ray sweep with minimax polish
     for r in port:
@@ -216,12 +245,28 @@ def run_fair_baseline(
                 evals += 1
                 if np.isfinite(err):
                     rp = RayPoint(k, cost, err, th_f.copy(), np.array(betas_f), err, th_lo, b_lo)
-                    arch.add(Individual(core.copy(), amp.copy(), [rp]))
+                    ind_new = Individual(core.copy(), amp.copy(), [rp])
+                    if pole_filter:
+                        cands.append((cost, err, ind_new, rp))
+                    else:
+                        arch.add(ind_new)
+
+    # Pole-aware static pipeline: per cost, keep the most accurate candidate that passes TaylorModel
+    if pole_filter:
+        for c in sorted({cand[0] for cand in cands}):
+            ranked = sorted((cd for cd in cands if cd[0] == c), key=lambda cd: cd[1])
+            for _, _, ind_c, rp_c in ranked[:PF_MAX_TRIES]:
+                cert_calls += 1
+                if _cert_pass(tgt, ind_c, rp_c):
+                    arch.add(ind_c)
+                    break
 
     # Phase B: Optional equal-budget (300s) multi-restart hill-climb / LM+Lawson polish
-    if mode == "polish_300s":
+    if mode in ("polish_300s", "polish_300s_pf"):
         rng = np.random.default_rng(seed)
-        while time.perf_counter() - t_start < budget_s:
+        # pole filter: the 300s polish clock starts after certification (generous to the baseline)
+        t_b = time.perf_counter() if pole_filter else t_start
+        while time.perf_counter() - t_b < budget_s:
             front_items = [
                 (ind, next(q for q in ind.ray if q.k == k))
                 for _, (_, ind, k) in sorted(arch.best.items())
@@ -259,7 +304,15 @@ def run_fair_baseline(
             evals += 1
             if np.isfinite(err):
                 new_rp = RayPoint(k, cost, err, th_f.copy(), np.array(betas_f), err, th_lo, b_lo)
-                arch.add(Individual(core, amp, [new_rp]))
+                new_ind = Individual(core, amp, [new_rp])
+                if pole_filter:
+                    old = arch.best.get(cost)
+                    if old is not None and err >= old[0]:
+                        continue
+                    cert_calls += 1
+                    if not _cert_pass(tgt, new_ind, new_rp):
+                        continue
+                arch.add(new_ind)
 
     elapsed = time.perf_counter() - t_start
     unseen_best, unseen_front = arch.evaluate_unseen(
@@ -273,28 +326,13 @@ def run_fair_baseline(
         hv_high_f64 = discrete_hv_from_points([(c, v[0]) for c, v in ub64.items()], cmax, cmin=cmin)
 
     # Full-front TaylorModel certification (DEG=10, dps=60)
-    from experiments.certify_programs import certify_program
     cert_pts, failed_costs = [], []
     if tgt not in ("bessel", "airy"):
         for c, e in unseen_front:
             if c > cmax:
                 continue
             _, ind, k_pt = unseen_best[c]
-            rp_pt = next(q for q in ind.ray if q.k == k_pt)
-            core_cp = ind.core.copy()
-            core_cp.set_consts(rp_pt.theta)
-            amp_cp = ind.amp.copy()
-            if k_pt > 0 and len(rp_pt.betas):
-                amp_cp.set_consts(rp_pt.betas[-1])
-            betas_arg = rp_pt.betas.tolist() if (k_pt > 0 and len(rp_pt.betas)) else ([[] for _ in range(k_pt)] if k_pt > 0 else None)
-            th_lo_arg = rp_pt.theta_lo.tolist() if rp_pt.theta_lo is not None else None
-            b_lo_arg = rp_pt.betas_lo.tolist() if rp_pt.betas_lo is not None else None
-            res_tm = certify_program(
-                tgt, core_cp.to_code("core", "x"), amp_cp.to_code("amp", "y"),
-                betas_arg, theta=rp_pt.theta.tolist(), theta_lo=th_lo_arg, betas_lo=b_lo_arg,
-                dps=60, n_iv=48, max_boxes=160, n_ulp=51, rel_tol=0.05,
-            )
-            if res_tm["iv_pole_free"]:
+            if _cert_pass(tgt, ind, next(q for q in ind.ray if q.k == k_pt)):
                 cert_pts.append((int(c), float(e)))
             else:
                 failed_costs.append(int(c))
@@ -310,6 +348,7 @@ def run_fair_baseline(
         "elapsed_s": round(elapsed, 2),
         "evals": evals,
         "extended_cores_generated": extended_cores_count,
+        "cert_calls_in_search": cert_calls,
         "hv_high": round(float(hv_high), 4),
         "cert_hv_high": round(float(cert_hv_high), 4) if cert_hv_high is not None else None,
         "failed_costs": failed_costs,
@@ -328,7 +367,7 @@ def run_fair_baseline(
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["screen_only", "full_nm", "polish_300s"], required=True)
+    ap.add_argument("--mode", choices=["screen_only", "full_nm", "polish_300s", "polish_300s_pf"], required=True)
     ap.add_argument("--targets", nargs="+", default=["exp2_wide", "exp2"])
     ap.add_argument("--precision", choices=["f64", "dd"], default="f64")
     ap.add_argument("--budget", type=float, default=300.0)
