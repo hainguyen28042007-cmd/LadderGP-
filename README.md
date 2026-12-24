@@ -62,20 +62,25 @@ python experiments/compute_certified_hv.py --workers 8
 # 3. Uniform best_program TaylorModel audit & vectorized ns/eval benchmark (dd vs f64)
 python experiments/audit_confirm_200_209.py
 
-# 4. Fair static equal-budget baselines (full (n,m) sweep & 300s hill-climb/LM polish)
+# 4. Fair static equal-budget baselines (full (n,m), 300s polish, and pole-filtered polish_300s_pf)
 python baseline/fair_static_baselines.py --mode full_nm --targets exp2_wide exp2 --precision f64
-python baseline/fair_static_baselines.py --mode polish_300s --targets exp2_wide exp2 --precision f64 --budget 300
+python baseline/fair_static_baselines.py --mode polish_300s_pf --targets exp2_wide exp2 cos erf tanh cos_wide log1p --precision f64 --budget 300
 
-# 5. Standalone independent classical baselines (C1-C4) & AN0 reproduction harness
+# 5. Standalone independent classical baselines (C1-C4) & certified AN0 reproduction
 python baseline/classical_independent.py
 python experiments/eval_harness.py --reproduce-an0 --out figs/ch1_an0_reproduction.md
+python experiments/certify_an0_published.py
 
-# 6. External SOTA competitors (Operon 0.6.1 & official AN0 8acf6c8 via WSL2)
+# 6. External SR context (Operon 0.6.1 f32/f64, PySR, eggp, & official AN0 8acf6c8 via WSL2)
 python baseline/run_external.py --methods pyoperon --targets exp2 cos erf exp2_wide tanh --seed0 200 --seeds 5 --budget 300 --workers 8
+python baseline/run_operon_f64_wsl.py --targets exp2 cos erf exp2_wide tanh --seed0 200 --seeds 5 --budget 300 --workers 8
 python baseline/run_an0_official.py --targets exp2 exp2_wide erf --seed0 200 --seeds 5 --budget 300 --workers 8
 
-# 7. Post-hoc Ray Slope Law (H4) & Domain x Precision crossover table
+# 7. A priori H4 verification (cos/tanh), H4 crossover, AN0 7-op DAG analysis, & 4 ACM PDF figures
 python experiments/verify_slope_law_h4.py
+python experiments/verify_h4_apriori_cos_tanh.py
+python experiments/analyze_an0_shared_dag.py
+python experiments/make_paper_figures.py
 ```
 
 ---

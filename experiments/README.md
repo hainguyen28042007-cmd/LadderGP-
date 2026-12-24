@@ -7,9 +7,12 @@ workspace path from their own location.
 
 | Purpose | Modules |
 |---|---|
-| PULSE, ablations, `screen_only`, `LadderGP-AOS (full)`, `legacy`, `flat` | `run_search_techniques` |
-| Statistical analysis (Holm-Bonferroni, Cliff's delta) | `analyze_10seeds` |
-| Continuous pole-free Taylor Model audit & certification | `audit_poles_and_dd`, `certify_programs` |
+| GECCO 2027 `seeds 200..209` confirmation runner (410 runs) | `run_confirm_200_209` |
+| Full-front `TaylorModel` Cert HV, peak audit, `ns/eval`, AN0 certification | `compute_certified_hv`, `audit_confirm_200_209`, `certify_an0_published`, `certify_programs` |
+| Unified evaluation harness & exact AN0 reproduction | `eval_harness` |
+| *A priori* H4 verification (`cos`/`tanh`), H4 crossover, AN0 7-op DAG analysis | `verify_h4_apriori_cos_tanh`, `verify_slope_law_h4`, `analyze_an0_shared_dag` |
+| Publication vector PDF figures (ACM 2-column) | `make_paper_figures` |
+| Historical `seeds 100..109` study, stats, and initial pole audit | `run_search_techniques`, `analyze_10seeds`, `audit_poles_and_dd` |
 
 ```powershell
 python -m experiments.run_search_techniques --phase pulse_main --jobs 1 --workers 8
