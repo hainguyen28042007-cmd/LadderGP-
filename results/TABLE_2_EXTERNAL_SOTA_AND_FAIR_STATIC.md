@@ -28,9 +28,9 @@ Under the primary **Certified HV** metric (`DEG=10, dps=60`), **9/9** of AN0's p
 
 | Regime (`2^x`) | `screen_only` (rebuilt Raw / **Cert**) | `full_nm` (`ext=581–593`) Raw / **Cert** | `polish_300s` (`300s`, `ext=581–593`) Raw / **Cert** | **`polish_300s_pf`** (pole-filtered) Raw = **Cert** | `PULSE-Ray` (`N=10`) **Raw** (Min–Max) | `PULSE-Ray` (`N=10`) **Cert** (Min–Max) | `Best Classical` (Valid Cert) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `exp2_wide` (`f64`) | 87.69 / **21.54** *(orig `87.22`)* | 87.80 / **21.54** *(fail `7..16`, `780` evals)* | 87.92 / **21.55** *(fail `7..16`, `2,263` evals)* | **80.65** | **91.68** (`89.48–96.91`) | **90.53** (`86.20–95.83`) | 78.15 |
-| `exp2` (`f64`) | 126.03 / **45.99** *(orig `117.10`)* | 127.04 / **45.99** *(fail `6..13`, `769` evals)* | 127.53 / **45.99** *(fail `6..13`, `2,900` evals)* | **119.38** | **132.31** (`129.13–136.39`) | **129.14** (`111.49–134.48`) | 113.26 |
-| `exp2` (`106-bit dd`) | 139.59 / **87.27** *(fail `6..13`)* | 139.60 / **87.28** *(fail `6..13`, `773` evals)* | 139.60 / **87.29** *(fail `6..13`, `1,065` evals)* | **133.00** | **144.73** (`143.81–151.81`) | **143.16** (`137.83–150.95`) | 103.88 *(Padé-0)* |
+| `exp2_wide` (`f64`) | 87.69 / **21.54** *(orig `87.22`)* | 87.80 / **21.54** *(fail `7..16`, `780` evals)* | 87.92 / **21.55** *(fail `7..16`, `2,263` evals)* | **80.65** (`80.63–80.68`, `N=5`) | **91.68** (`89.48–96.91`) | **90.53** (`86.20–95.83`) | 78.15 |
+| `exp2` (`f64`) | 126.03 / **45.99** *(orig `117.10`)* | 127.04 / **45.99** *(fail `6..13`, `769` evals)* | 127.53 / **45.99** *(fail `6..13`, `2,900` evals)* | **119.37** (`119.21–119.43`, `N=5`) | **132.31** (`129.13–136.39`) | **129.14** (`111.49–134.48`) | 113.26 |
+| `exp2` (`106-bit dd`) | 139.59 / **87.27** *(fail `6..13`)* | 139.60 / **87.28** *(fail `6..13`, `773` evals)* | 139.60 / **87.29** *(fail `6..13`, `1,065` evals)* | **133.01** (`133.00–133.14`, `N=5`) | **144.73** (`143.81–151.81`) | **143.16** (`137.83–150.95`) | 103.88 *(Padé-0)* |
 
 ### Key Findings from Fair Static Comparison (Raw vs Cert, 8 Certifiable Regimes, `Holm m = 8`)
 
@@ -38,11 +38,11 @@ Under the primary **Certified HV** metric (`DEG=10, dps=60`), **9/9** of AN0's p
 
    | Regime | `polish_300s_pf` Cert | `Best Classical` | Strongest Static | `PULSE-Ray` Cert Med (Min–Max) | Lift vs Strongest Static | Seeds Above | Exact `p` | `p_Holm` (`m=8`) |
    |---|---:|---:|---:|---:|---:|---:|---:|---:|
-   | `exp2_wide f64` | **80.65** | 78.15 | 80.65 | **90.53** (`86.20–95.83`) | **+9.88** | **10/10** | 0.0020 | **0.0156** |
-   | `exp2 dd` | **133.00** | 103.88 | 133.00 | **143.16** (`137.83–150.95`) | **+10.17** | **10/10** | 0.0020 | **0.0156** |
+   | `exp2_wide f64` | **80.65** *(80.63–80.68, `N=5`)* | 78.15 | 80.65 | **90.53** (`86.20–95.83`) | **+9.88** | **10/10** | 0.0020 | **0.0156** *(MWU `p_Holm=0.0020, δ=+1.000`)* |
+   | `exp2 dd` | **133.01** *(133.00–133.14, `N=5`)* | 103.88 | 133.01 | **143.16** (`137.83–150.95`) | **+10.16** | **10/10** | 0.0020 | **0.0156** *(MWU `p_Holm=0.0020, δ=+1.000`)* |
    | `cos_wide f64` | **89.95** | 88.66 | 89.95 | **92.31** (`91.12–93.86`) | **+2.36** | **10/10** | 0.0020 | **0.0156** *(small; matched by `noscreen_cf`)* |
    | `erf f64` | 75.93 | **75.95** | 75.95 | **77.75** (`77.51–77.79`) | **+1.80** | **10/10** | 0.0020 | **0.0156** *(small; matched by `noscreen_cf`)* |
-   | `exp2 f64` | **119.38** | 113.26 | 119.38 | 129.14 (`111.49–134.48`) | +9.76 | 8/10 | 0.1094 | 0.2188 *(ns)* |
+   | `exp2 f64` | **119.37** *(119.21–119.43, `N=5`)* | 113.26 | 119.37 | 129.14 (`111.49–134.48`) | +9.77 | 8/10 | 0.1094 | 0.2188 *(MWU `p_Holm=0.0753, δ=+0.600`, ns)* |
    | `cos f64` | **117.43** | 114.67 | 117.43 | 111.79 (`110.36–120.80`) | -5.64 | 2/10 | 0.1094 | 0.2188 *(ns)* |
    | `tanh f64` | **129.55** | 126.47 | 129.55 | 129.15 (`129.01–129.29`) | **-0.40** | **0/10** | 0.0020 | **0.0156** *(loss)* |
    | `log1p f64` | 58.34 | **90.92** | 90.92 | 74.25 (`65.28–84.62`) | **-16.67** | **0/10** | 0.0020 | **0.0156** *(loss)* |
@@ -51,7 +51,7 @@ Under the primary **Certified HV** metric (`DEG=10, dps=60`), **9/9** of AN0's p
 2. **Unfiltered static CF baselines on $2^x$ (illustration of a deployment hazard, not search lift):** `screen_only`, `full_nm` and `polish_300s` collapse to `21.55` / `45.99` / `87.29` Cert HV because Chebyshev-centred Euclidean CF places a partial denominator `v1 = x - mid` inside the domain (see `FAILING_ASTS_STATIC_CF.json`). The corresponding `+68.98 / +83.15 / +55.87` differences measure the missing pole filter, **not** search quality. Their Raw HV (`87.92 / 127.53 / 139.60`) trails `PULSE-Ray` Raw by `+3.76 / +4.78 / +5.13`, but includes uncertifiable points; filtering costs the baseline `7.27 / 8.15 / 6.60` HV on $2^x$.
 3. **Exp2 `f64` Cert min:** `exp2` `Cert HV` has `min = 111.49` (`s205 = 112.33`, `s209 = 111.49`); these two seeds fall below both `polish_300s_pf` (`119.38`) and `Best Classical` (`113.26`).
 4. **Root cause & limitation on `log1p`:** `polish_300s_pf` scores only `58.34` on `log1p` (so `Best Classical = 90.92` is the strongest control there) because `VARIABLES` in `laddergp.screen`/`fair_static_baselines.py` only sweeps `R(x)`, `R(x²)`, and `x·R(x²)`—omitting the asymmetric zero-at-origin family `x·R(x)` that `Best Classical C2` hardcodes (`classical_independent.py:470`, a target-specific choice) for relative error on `[1e-6, 1]`. This handicaps both `PULSE-Ray`/`noscreen_cf` and `polish_300s_pf`: at the rational-fit stage alone (no CF core or full pipeline), `(3,3)` gives `3.81` digits as `R(x)` vs `9.02` as `x·R(x)` (`(2,2)`: `2.90` vs `6.28`; `(4,4)`: `4.32` vs `11.76`). Moreover, in `polish_300s_pf` without `x·R(x)`, all deep unfactored Chebyshev-centered CF cores in `x` contain `v1 = x - 0.5` and fail `TaylorModel`, leaving only even-cost unfactored polynomials/shallow rationals (`c = 2, 4, 6, 8, 10, 16`) capped at `6.71` digits (whereas GP organically evolves `x·R(x)` / `c1/x` pole-free DAGs).
-5. **Caveats on `polish_300s_pf`:** designed *after* seeing the unfiltered collapse (post hoc, not pre-registered); `N = 1` baseline seed (`200`) against `10` `PULSE-Ray` seeds; its `300 s` polish clock starts after filtering, so total wall-clock is `350–830 s` (favours the baseline); polishing added only `+0.01 / +0.29 / +0.00` HV over filtering alone on $2^x$.
+5. **Caveats & Multi-Seed Verification (`N = 5` on $2^x$):** `polish_300s_pf` was designed post hoc after diagnosing the unfiltered collapse, and its `300 s` polish clock starts after filtering (`350–830 s` total wall clock, favouring the baseline). On all three $2^x$ regimes, running **`N = 5` independent seeds (`200..204`)** confirms near-zero seed variance (`80.63–80.68` on `exp2_wide`, `119.21–119.43` on `exp2 f64`, `133.00–133.14` on `exp2 dd`, `0` failed costs across all `15` fronts), yielding exact two-sample Mann–Whitney U (`10 vs 5`, Holm `m=3`) results of **`p_Holm = 0.0020`, $\delta = +1.000$** on `exp2_wide` and `exp2 dd`, and `p_Holm = 0.0753` (ns, $\delta = +0.600$) on `exp2 f64`. The five narrow `f64` targets use `N = 1` (`seed 200`).
 
 ---
 

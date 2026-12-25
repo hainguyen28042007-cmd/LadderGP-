@@ -444,15 +444,15 @@ def make_fig4():
     # --- Panel (a): Separating Pole-Filter Recovery vs. True GP Structural Lift (Cert HV) ---
     regimes = ["exp2_wide\n(f64)", "exp2\n(f64)", "exp2\n(106-bit dd)"]
     pol_unfilt = [21.55, 45.99, 87.29]
-    pol_pf = [80.65, 119.38, 133.00]
+    pol_pf = [80.65, 119.37, 133.01]
     ray_cert = [90.53, 129.14, 143.16]
     lifts = ["+9.9*", "+9.8", "+10.2*"]
 
     x = np.arange(len(regimes))
     w = 0.24
     ax1.bar(x - w, pol_unfilt, w, color=C_FAIL, alpha=0.88, label="polish_300s (unfiltered Cert)")
-    ax1.bar(x, pol_pf, w, color=C_STAT, alpha=0.92, label="polish_300s_pf (pole-filtered Cert)")
-    ax1.bar(x + w, ray_cert, w, color=C_RAY, alpha=0.95, label="PULSE-Ray (GP Cert med)")
+    ax1.bar(x, pol_pf, w, color=C_STAT, alpha=0.92, label="polish_300s_pf (N=5, pole-filt.)")
+    ax1.bar(x + w, ray_cert, w, color=C_RAY, alpha=0.95, label="PULSE-Ray (N=10, GP Cert med)")
 
     for i, (pu, pf, rc, dl) in enumerate(zip(pol_unfilt, pol_pf, ray_cert, lifts)):
         ax1.text(i - w, pu + 2.5, f"{pu:.1f}", ha="center", va="bottom", fontsize=6.2, fontweight="bold", color=C_FAIL)
@@ -464,7 +464,7 @@ def make_fig4():
     ex_rec = next(r for r in fail_asts["exp2_wide"] if r["ops"] == 14)
     c1_line = next(ln.strip() for ln in ex_rec["core_code"].splitlines() if "c1 =" in ln)
     c1_val = float(c1_line.split("=")[1].strip())
-    ax1.text(0.02, 0.97, f"Unfiltered static CF root: $v_1 = x {c1_val:+.3f} = 0$\n(hazard under -ffast-math; * $p_{{\\mathrm{{Holm}}}}{{=}}0.0156$, $m{{=}}8$)",
+    ax1.text(0.02, 0.97, f"Unfiltered static CF root: $v_1 = x {c1_val:+.3f} = 0$\n(MWU 10 vs 5: * $p_{{\\mathrm{{Holm}}}}{{=}}0.0020$, $\\delta{{=}}+1.0$)",
              transform=ax1.transAxes, va="top", ha="left", fontsize=5.8,
              bbox=dict(boxstyle="round,pad=0.22", facecolor="#FEF2F2", edgecolor="#FECACA", lw=0.7))
 
